@@ -1,0 +1,3746 @@
+{
+  "schema": 1,
+  "common": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "app_version": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "platform": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "arch": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "os_release": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "install_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "session_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "channel": {
+        "type": "string",
+        "enum": [
+          "stable",
+          "rc",
+          "dev"
+        ]
+      },
+      "locale": {
+        "type": "string",
+        "maxLength": 16
+      }
+    },
+    "required": [
+      "app_version",
+      "platform",
+      "arch",
+      "os_release",
+      "install_id",
+      "session_id",
+      "channel",
+      "locale"
+    ],
+    "additionalProperties": false
+  },
+  "events": {
+    "activation_checklist_item_completed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "string",
+          "enum": [
+            "addedRepo",
+            "addedFolder",
+            "choseAgent",
+            "ranFirstAgent",
+            "ranSecondAgentOnSameTask",
+            "triedCmdJ",
+            "shapedSidebar",
+            "reviewedDiff",
+            "openedPr",
+            "openedFile",
+            "ranAgentOnFile"
+          ]
+        },
+        "time_since_completed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "item",
+        "time_since_completed_ms"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_default_checkout_handoff": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "local_folder_picker",
+            "runtime_server_path",
+            "ssh_remote_path",
+            "clone_url",
+            "create_project",
+            "onboarding_open_folder",
+            "onboarding_clone_url",
+            "project_added_compat"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "opened_default_checkout",
+            "revealed_project"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "loaded_default_checkout",
+            "detected_default_checkout",
+            "no_authoritative_detection",
+            "no_default_checkout",
+            "show_detected_default_failed",
+            "show_detected_linked_failed",
+            "authoritative_refresh_failed",
+            "linked_external_refresh_failed",
+            "refreshed_default_missing"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source",
+        "result",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_existing_workspaces_detected": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "local_folder_picker",
+            "runtime_server_path",
+            "ssh_remote_path",
+            "clone_url",
+            "create_project"
+          ]
+        },
+        "existing_workspace_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "existing_linked_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "main_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "branch_named_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "detached_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "custom_named_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "sparse_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source",
+        "existing_workspace_count",
+        "existing_linked_workspace_count",
+        "main_workspace_count",
+        "branch_named_workspace_count",
+        "detached_workspace_count",
+        "custom_named_workspace_count",
+        "sparse_workspace_count"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_nested_import_action": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "onboarding",
+            "sidebar"
+          ]
+        },
+        "runtime_kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "runtime",
+            "ssh"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "import_group",
+            "import_separate",
+            "open_as_folder",
+            "back"
+          ]
+        },
+        "found_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "found_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "selected_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "all_selected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "surface",
+        "runtime_kind",
+        "action",
+        "found_count",
+        "found_count_bucket",
+        "selected_count",
+        "selected_count_bucket",
+        "all_selected"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_nested_import_result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "onboarding",
+            "sidebar"
+          ]
+        },
+        "runtime_kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "runtime",
+            "ssh"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "group",
+            "separate"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "success",
+            "partial_failure",
+            "failed"
+          ]
+        },
+        "found_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "found_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "selected_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "imported_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "imported_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "already_known_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "already_known_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "failed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "failed_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "all_selected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "surface",
+        "runtime_kind",
+        "mode",
+        "outcome",
+        "found_count",
+        "found_count_bucket",
+        "selected_count",
+        "selected_count_bucket",
+        "imported_count",
+        "imported_count_bucket",
+        "already_known_count",
+        "already_known_count_bucket",
+        "failed_count",
+        "failed_count_bucket",
+        "all_selected"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_nested_scan_result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attempt_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "onboarding",
+            "sidebar"
+          ]
+        },
+        "runtime_kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "runtime",
+            "ssh"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "review_shown",
+            "git_repo",
+            "no_nested_repos",
+            "scan_failed"
+          ]
+        },
+        "selected_path_kind": {
+          "type": "string",
+          "enum": [
+            "git_repo",
+            "non_git_folder"
+          ]
+        },
+        "found_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "found_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4-7",
+            "8-15",
+            "16+"
+          ]
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "timed_out": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "attempt_id",
+        "surface",
+        "runtime_kind",
+        "result",
+        "found_count",
+        "found_count_bucket",
+        "truncated",
+        "timed_out"
+      ],
+      "additionalProperties": false
+    },
+    "add_repo_setup_step_action": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "open_primary",
+            "create_worktree",
+            "configure",
+            "skip",
+            "open_existing",
+            "back"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "local_folder_picker",
+            "runtime_server_path",
+            "ssh_remote_path",
+            "clone_url",
+            "create_project"
+          ]
+        },
+        "existing_workspace_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "existing_linked_workspace_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "agent_error": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "binary_not_found",
+            "paste_readiness_timeout",
+            "unknown"
+          ]
+        },
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "error_class",
+        "agent_kind"
+      ],
+      "additionalProperties": false
+    },
+    "agent_hook_install_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "openclaude",
+            "codex",
+            "gemini",
+            "antigravity",
+            "amp",
+            "cursor",
+            "droid",
+            "command-code",
+            "grok",
+            "copilot",
+            "hermes",
+            "devin",
+            "kimi"
+          ]
+        },
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "permission_denied",
+            "not_found",
+            "read_only",
+            "busy",
+            "invalid_config",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "agent",
+        "error_class"
+      ],
+      "additionalProperties": false
+    },
+    "agent_hook_unattributed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "empty_pane_key",
+            "unknown_tab_id"
+          ]
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "agent_prompt_sent": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "launch_source": {
+          "type": "string",
+          "enum": [
+            "command_palette",
+            "sidebar",
+            "quick_command",
+            "tab_bar_quick_launch",
+            "task_page",
+            "new_workspace_composer",
+            "workspace_jump_palette",
+            "shortcut",
+            "onboarding",
+            "diff_notes_send",
+            "notes_send",
+            "conflict_resolution",
+            "source_control_recovery",
+            "terminal_context_menu",
+            "unknown"
+          ]
+        },
+        "request_kind": {
+          "type": "string",
+          "enum": [
+            "new",
+            "resume",
+            "followup"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "agent_kind",
+        "launch_source",
+        "request_kind"
+      ],
+      "additionalProperties": false
+    },
+    "agent_started": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "launch_source": {
+          "type": "string",
+          "enum": [
+            "command_palette",
+            "sidebar",
+            "quick_command",
+            "tab_bar_quick_launch",
+            "task_page",
+            "new_workspace_composer",
+            "workspace_jump_palette",
+            "shortcut",
+            "onboarding",
+            "diff_notes_send",
+            "notes_send",
+            "conflict_resolution",
+            "source_control_recovery",
+            "terminal_context_menu",
+            "unknown"
+          ]
+        },
+        "request_kind": {
+          "type": "string",
+          "enum": [
+            "new",
+            "resume",
+            "followup"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "agent_kind",
+        "launch_source",
+        "request_kind"
+      ],
+      "additionalProperties": false
+    },
+    "app_opened": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "app_session_ended": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "duration_bucket": {
+          "type": "string",
+          "enum": [
+            "<1m",
+            "1-10m",
+            "10-60m",
+            "1-4h",
+            "4h+"
+          ]
+        }
+      },
+      "required": [
+        "duration_bucket"
+      ],
+      "additionalProperties": false
+    },
+    "app_starred_orca": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "landing"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "bots_sidecar_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "spawn_failed",
+            "exited",
+            "health_timeout",
+            "other"
+          ]
+        },
+        "restart_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-5",
+            "6-20",
+            "21+"
+          ]
+        }
+      },
+      "required": [
+        "error_class",
+        "restart_count_bucket"
+      ],
+      "additionalProperties": false
+    },
+    "bots_sidecar_started": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "duration_bucket": {
+          "type": "string",
+          "enum": [
+            "<1m",
+            "1-10m",
+            "10-60m",
+            "1-4h",
+            "4h+"
+          ]
+        },
+        "restart_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-5",
+            "6-20",
+            "21+"
+          ]
+        }
+      },
+      "required": [
+        "duration_bucket",
+        "restart_count_bucket"
+      ],
+      "additionalProperties": false
+    },
+    "cmd_j_palette_feature_tip_acknowledged": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "app_open",
+            "manual"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "cmd_j_palette_feature_tip_shown": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "app_open",
+            "manual"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "codex_trust_grant": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "granted",
+            "fallback",
+            "verify_failed"
+          ]
+        },
+        "host_kind": {
+          "type": "string",
+          "enum": [
+            "native",
+            "wsl"
+          ]
+        },
+        "lane": {
+          "type": "string",
+          "enum": [
+            "real-home",
+            "managed"
+          ]
+        },
+        "fallback_reason": {
+          "type": "string",
+          "enum": [
+            "disabled",
+            "no-managed-entries",
+            "unsupported",
+            "unsupported-cached",
+            "verify-failed",
+            "retry-cached",
+            "error"
+          ]
+        },
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "binary-missing",
+            "timeout",
+            "entry-failed",
+            "early-exit",
+            "rpc-failed",
+            "unexpected"
+          ]
+        },
+        "verify_class": {
+          "type": "string",
+          "enum": [
+            "list-mismatch",
+            "post-grant-untrusted",
+            "post-grant-mismatch",
+            "unexpected-key",
+            "duplicate-key",
+            "coverage"
+          ]
+        }
+      },
+      "required": [
+        "outcome",
+        "host_kind",
+        "lane"
+      ],
+      "additionalProperties": false
+    },
+    "contextual_tour_outcome": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "tour_id": {
+          "type": "string",
+          "enum": [
+            "workspace-board",
+            "workspace-agent-sessions",
+            "browser",
+            "tasks",
+            "automations",
+            "floating-workspace",
+            "workspace-creation",
+            "chat-mode",
+            "sites"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "workspace_board_visible",
+            "workspace_agent_sessions_visible",
+            "browser_visible",
+            "tasks_open",
+            "automations_open",
+            "floating_workspace_visible",
+            "workspace_creation_visible",
+            "workspace_creation_modal",
+            "setup_guide_parallel_work",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "skipped",
+            "cancelled"
+          ]
+        },
+        "steps_seen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "total_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "furthest_step_index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "defined_step_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      "required": [
+        "tour_id",
+        "source",
+        "outcome",
+        "steps_seen",
+        "total_steps"
+      ],
+      "additionalProperties": false
+    },
+    "contextual_tour_shown": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "tour_id": {
+          "type": "string",
+          "enum": [
+            "workspace-board",
+            "workspace-agent-sessions",
+            "browser",
+            "tasks",
+            "automations",
+            "floating-workspace",
+            "workspace-creation",
+            "chat-mode",
+            "sites"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "workspace_board_visible",
+            "workspace_agent_sessions_visible",
+            "browser_visible",
+            "tasks_open",
+            "automations_open",
+            "floating_workspace_visible",
+            "workspace_creation_visible",
+            "workspace_creation_modal",
+            "setup_guide_parallel_work",
+            "unknown"
+          ]
+        },
+        "was_feature_previously_interacted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tour_id",
+        "source",
+        "was_feature_previously_interacted"
+      ],
+      "additionalProperties": false
+    },
+    "daemon_start_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "binary_not_found",
+            "paste_readiness_timeout",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "error_class"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostics_uploaded": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "crash_dialog"
+          ]
+        },
+        "size_bucket": {
+          "type": "string",
+          "enum": [
+            "<100KB",
+            "100KB-1MB",
+            "1-4MB",
+            "4MB+"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "size_bucket"
+      ],
+      "additionalProperties": false
+    },
+    "editor_external_change_conflict_action": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "reload",
+            "keep",
+            "compare",
+            "undo_reload",
+            "save_overwrite"
+          ]
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "edit",
+            "unstaged-diff"
+          ]
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "local",
+            "ssh",
+            "runtime"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "surface",
+        "transport"
+      ],
+      "additionalProperties": false
+    },
+    "editor_external_change_conflict_shown": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "enum": [
+            "edit",
+            "unstaged-diff"
+          ]
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "local",
+            "ssh",
+            "runtime"
+          ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "live",
+            "restore"
+          ]
+        }
+      },
+      "required": [
+        "surface",
+        "transport",
+        "origin"
+      ],
+      "additionalProperties": false
+    },
+    "error_captured": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "process": {
+          "type": "string",
+          "enum": [
+            "main",
+            "renderer",
+            "utility",
+            "gpu",
+            "other"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "uncaught_exception",
+            "unhandled_rejection",
+            "render_process_gone",
+            "child_process_gone",
+            "react_boundary",
+            "renderer_error"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "crashed",
+            "oom",
+            "killed",
+            "abnormal_exit",
+            "launch_failed",
+            "integrity_failure",
+            "memory_eviction",
+            "error",
+            "other"
+          ]
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "process",
+        "kind",
+        "reason",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "feature_interaction_usage_bucket_reached": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "feature_id": {
+          "type": "string",
+          "enum": [
+            "workspace-board",
+            "workspace-agent-sessions",
+            "workspace-board-actions",
+            "cmd-j",
+            "cmd-j-workspace-open",
+            "cmd-j-browser-page-open",
+            "cmd-j-settings-open",
+            "cmd-j-quick-action",
+            "cmd-j-create-workspace",
+            "browser",
+            "browser-tab-created",
+            "tasks",
+            "github-tasks",
+            "gitlab-tasks",
+            "linear-tasks",
+            "jira-tasks",
+            "automations",
+            "automation-created",
+            "automation-run",
+            "browser-annotations",
+            "browser-annotations-sent-to-agent",
+            "browser-grab",
+            "markdown-file-created",
+            "workspace-creation",
+            "agent-browser-use",
+            "ephemeral-vm-setup",
+            "agent-orchestration-setup",
+            "agent-orchestration",
+            "ai-commit-generation",
+            "ai-pr-generation",
+            "claude-account-switching",
+            "codex-account-switching",
+            "cookie-import",
+            "floating-workspace",
+            "floating-workspace-hidden",
+            "mobile-pairing",
+            "notifications",
+            "ports",
+            "quick-commands",
+            "resource-manager",
+            "review-notes",
+            "ssh",
+            "terminal-pane-split",
+            "terminal-panes",
+            "terminal-tabs",
+            "tab-splits",
+            "usage-tracking",
+            "voice-dictation",
+            "workspace-cleanup",
+            "chat-mode",
+            "sites"
+          ]
+        },
+        "feature_category": {
+          "type": "string",
+          "enum": [
+            "workspace",
+            "agent",
+            "browser",
+            "launcher",
+            "task_management",
+            "notes",
+            "review",
+            "setup",
+            "settings",
+            "automation",
+            "terminal",
+            "collaboration",
+            "resource_management",
+            "voice",
+            "source_control"
+          ]
+        },
+        "count_bucket": {
+          "type": "string",
+          "enum": [
+            "count_1",
+            "count_2",
+            "count_3_4",
+            "count_5_9",
+            "count_10_19",
+            "count_20_49",
+            "count_50_99",
+            "count_100_199",
+            "count_200_499",
+            "count_500_999",
+            "count_1000_plus"
+          ]
+        },
+        "bucket_source": {
+          "type": "string",
+          "enum": [
+            "crossed_now",
+            "observed_existing"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "feature_id",
+        "feature_category",
+        "count_bucket",
+        "bucket_source"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_closed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "dwell_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "help_menu",
+            "popup",
+            "onboarding",
+            "unknown"
+          ]
+        },
+        "exit_action": {
+          "type": "string",
+          "enum": [
+            "done",
+            "dismissed",
+            "onboarding_continue"
+          ]
+        },
+        "furthest_step": {
+          "type": "string",
+          "enum": [
+            "workspaces",
+            "tasks",
+            "sites",
+            "agents_statuses",
+            "agents_usage",
+            "agents_orchestration",
+            "workbench_terminal",
+            "workbench_editor",
+            "workbench_browser",
+            "review_notes",
+            "review_pr_view",
+            "review_ship"
+          ]
+        },
+        "last_group_id": {
+          "type": "string",
+          "enum": [
+            "tasks",
+            "workspaces",
+            "agents-orchestration",
+            "workbench",
+            "review",
+            "sites"
+          ]
+        },
+        "visited_workflow_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "visited_substep_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "completed_workflow_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "completed_substep_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        }
+      },
+      "required": [
+        "dwell_ms"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_docs_clicked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "enum": [
+            "tasks",
+            "workspaces",
+            "agents-orchestration",
+            "workbench",
+            "review",
+            "sites"
+          ]
+        },
+        "tile_id": {
+          "type": "string",
+          "enum": [
+            "tile-01",
+            "tile-02",
+            "tile-03",
+            "tile-04",
+            "tile-05",
+            "tile-07",
+            "tile-08",
+            "tile-10",
+            "tile-11",
+            "tile-12",
+            "tile-13"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "help_menu",
+            "popup",
+            "onboarding",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "group_id",
+        "tile_id",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_feature_selected": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "enum": [
+            "tasks",
+            "workspaces",
+            "agents-orchestration",
+            "workbench",
+            "review",
+            "sites"
+          ]
+        },
+        "tile_id": {
+          "type": "string",
+          "enum": [
+            "tile-01",
+            "tile-02",
+            "tile-03",
+            "tile-04",
+            "tile-05",
+            "tile-07",
+            "tile-08",
+            "tile-10",
+            "tile-11",
+            "tile-12",
+            "tile-13"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "help_menu",
+            "popup",
+            "onboarding",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "group_id",
+        "tile_id",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_group_selected": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "enum": [
+            "tasks",
+            "workspaces",
+            "agents-orchestration",
+            "workbench",
+            "review",
+            "sites"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "help_menu",
+            "popup",
+            "onboarding",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "group_id",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_opened": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "help_menu",
+            "popup",
+            "onboarding",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_tile_clicked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "tile_id": {
+          "type": "string",
+          "enum": [
+            "tile-01",
+            "tile-02",
+            "tile-03",
+            "tile-04",
+            "tile-05",
+            "tile-07",
+            "tile-08",
+            "tile-10",
+            "tile-11",
+            "tile-12",
+            "tile-13"
+          ]
+        }
+      },
+      "required": [
+        "tile_id"
+      ],
+      "additionalProperties": false
+    },
+    "feature_wall_tile_focused": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "tile_id": {
+          "type": "string",
+          "enum": [
+            "tile-01",
+            "tile-02",
+            "tile-03",
+            "tile-04",
+            "tile-05",
+            "tile-07",
+            "tile-08",
+            "tile-10",
+            "tile-11",
+            "tile-12",
+            "tile-13"
+          ]
+        }
+      },
+      "required": [
+        "tile_id"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_message_sent": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "local",
+            "remote",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "runtime"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_picker_item_accepted": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "item_kind": {
+          "type": "string",
+          "enum": [
+            "command",
+            "skill"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "item_kind"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_picker_opened": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "prefix": {
+          "type": "string",
+          "enum": [
+            "slash",
+            "dollar"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "prefix"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_send_classified": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "command",
+            "unknown-token"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_skill_discovery": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "error",
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "execution_host_kind": {
+          "type": "string",
+          "enum": [
+            "local",
+            "runtime",
+            "ssh"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "outcome",
+        "execution_host_kind"
+      ],
+      "additionalProperties": false
+    },
+    "native_chat_toggled": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from_mode": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "chat"
+          ]
+        },
+        "to_mode": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "chat"
+          ]
+        },
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "from_mode",
+        "to_mode",
+        "agent_kind"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_agent_picked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "agent_kind": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "claude-agent-teams",
+            "openclaude",
+            "codex",
+            "autohand",
+            "opencode",
+            "mimo-code",
+            "pi",
+            "omp",
+            "gemini",
+            "antigravity",
+            "aider",
+            "goose",
+            "amp",
+            "kilo",
+            "kiro",
+            "crush",
+            "aug",
+            "cline",
+            "codebuff",
+            "command-code",
+            "continue",
+            "cursor",
+            "droid",
+            "kimi",
+            "mistral-vibe",
+            "qwen-code",
+            "rovo",
+            "hermes",
+            "openclaw",
+            "copilot",
+            "grok",
+            "devin",
+            "ante",
+            "other"
+          ]
+        },
+        "on_path": {
+          "type": "boolean"
+        },
+        "detected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "detection_state": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "pending"
+          ]
+        },
+        "from_collapsed_section": {
+          "type": "boolean"
+        },
+        "path_source": {
+          "type": "string",
+          "enum": [
+            "shell_hydrate",
+            "sync_seed_only"
+          ]
+        },
+        "path_failure_reason": {
+          "type": "string",
+          "enum": [
+            "none",
+            "no_shell",
+            "timeout",
+            "spawn_error",
+            "empty_path"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "agent_kind",
+        "on_path",
+        "detected_count",
+        "detection_state",
+        "from_collapsed_section"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_completed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "enum": [
+            "open_folder",
+            "clone_url",
+            "add_project_modal",
+            "done"
+          ]
+        },
+        "total_duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "total_duration_ms"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_dismissed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "last_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "last_step"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_feature_setup_run": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "linear_tickets": {
+          "type": "boolean"
+        },
+        "orchestration": {
+          "type": "boolean"
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cli_touched": {
+          "type": "boolean"
+        },
+        "skill_commands_copied": {
+          "type": "boolean"
+        },
+        "skill_install_command_prepared": {
+          "type": "boolean"
+        },
+        "warning_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "linear_tickets",
+        "orchestration",
+        "selected_count",
+        "cli_touched",
+        "skill_commands_copied",
+        "skill_install_command_prepared",
+        "warning_count"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_feature_setup_terminal_interacted": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "linear_tickets": {
+          "type": "boolean"
+        },
+        "orchestration": {
+          "type": "boolean"
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "keyboard",
+            "pointer"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "linear_tickets",
+        "orchestration",
+        "selected_count",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_feature_setup_terminal_opened": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "linear_tickets": {
+          "type": "boolean"
+        },
+        "orchestration": {
+          "type": "boolean"
+        },
+        "selected_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "linear_tickets",
+        "orchestration",
+        "selected_count"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_feature_setup_toggled": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": "string",
+          "enum": [
+            "orchestration",
+            "linear_tickets"
+          ]
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "feature",
+        "selected"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_ghostty_discovered": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "found",
+            "absent",
+            "imported"
+          ]
+        },
+        "field_group_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1-3",
+            "4-7",
+            "8+"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "field_group_count_bucket"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_ghostty_import_clicked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "onboarding_ghostty_import_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "no_config",
+            "empty_diff",
+            "unknown"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_started": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "resumed_from_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "onboarding_step4_path_clicked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "enum": [
+            "open_folder",
+            "clone_url",
+            "add_project_modal",
+            "done"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_step4_path_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "enum": [
+            "open_folder",
+            "clone_url",
+            "add_project_modal",
+            "done"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "invalid_path",
+            "clone_failed",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_step_completed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "value_kind": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "theme",
+            "default_view",
+            "notifications",
+            "agent_setup",
+            "integrations",
+            "site_sources",
+            "site_mcp",
+            "windows_terminal",
+            "tour",
+            "repo"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "step",
+        "value_kind"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_step_skipped": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "value_kind": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "theme",
+            "default_view",
+            "notifications",
+            "agent_setup",
+            "integrations",
+            "site_sources",
+            "site_mcp",
+            "windows_terminal",
+            "tour",
+            "repo"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "step",
+        "value_kind"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_step_viewed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "value_kind": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "theme",
+            "default_view",
+            "notifications",
+            "agent_setup",
+            "integrations",
+            "site_sources",
+            "site_mcp",
+            "windows_terminal",
+            "tour",
+            "repo"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "step",
+        "value_kind"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_task_sources_snapshot": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "github_status": {
+          "type": "string",
+          "enum": [
+            "connected",
+            "not_authenticated",
+            "not_installed",
+            "checking",
+            "unknown"
+          ]
+        },
+        "linear_status": {
+          "type": "string",
+          "enum": [
+            "connected",
+            "not_connected",
+            "checking",
+            "unknown"
+          ]
+        },
+        "exit_action": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "skip_to_project_setup"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "github_status",
+        "linear_status",
+        "exit_action"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_tour_outcome": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "skipped_intro",
+            "started_partial",
+            "completed_inline"
+          ]
+        },
+        "intro_duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "tour_dwell_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000
+        },
+        "furthest_step": {
+          "type": "string",
+          "enum": [
+            "workspaces",
+            "tasks",
+            "sites",
+            "agents_statuses",
+            "agents_usage",
+            "agents_orchestration",
+            "workbench_terminal",
+            "workbench_editor",
+            "workbench_browser",
+            "review_notes",
+            "review_pr_view",
+            "review_ship"
+          ]
+        },
+        "visited_workflow_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "visited_substep_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "completed_workflow_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "completed_substep_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "onboarding_windows_terminal_snapshot": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "default_shell": {
+          "type": "string",
+          "enum": [
+            "powershell",
+            "command_prompt",
+            "git_bash",
+            "wsl",
+            "other"
+          ]
+        },
+        "right_click_behavior": {
+          "type": "string",
+          "enum": [
+            "paste",
+            "menu"
+          ]
+        },
+        "exit_action": {
+          "type": "string",
+          "enum": [
+            "continue",
+            "skip_to_project_setup"
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "advanced_via": {
+          "type": "string",
+          "enum": [
+            "button",
+            "keyboard"
+          ]
+        },
+        "cohort": {
+          "type": "string",
+          "enum": [
+            "fresh_install",
+            "upgrade_backfill"
+          ]
+        }
+      },
+      "required": [
+        "default_shell",
+        "right_click_behavior",
+        "exit_action"
+      ],
+      "additionalProperties": false
+    },
+    "orca_cli_feature_tip_setup_clicked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "app_open",
+            "manual"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "orca_cli_feature_tip_setup_result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "app_open",
+            "manual"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "installed",
+            "needs_attention",
+            "dev_preview",
+            "failed"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "orca_cli_feature_tip_shown": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "app_open",
+            "manual"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "page_created": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "page",
+            "folder",
+            "diagram",
+            "database"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "repo_added": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "folder_picker",
+            "clone_url",
+            "drag_drop"
+          ]
+        },
+        "is_git_repo": {
+          "type": "boolean"
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "settings_changed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "setting_key": {
+          "type": "string",
+          "enum": [
+            "editorAutoSave",
+            "openLinksInApp",
+            "experimentalMobile",
+            "experimentalPet",
+            "experimentalNativeChat",
+            "experimentalActivity",
+            "experimentalAgentDashboardPopout",
+            "experimentalTerminalAttention",
+            "experimentalAgentHibernation",
+            "experimentalEphemeralVms",
+            "geminiCliOAuthEnabled",
+            "openAgentTabsInChatByDefault"
+          ]
+        },
+        "value_kind": {
+          "type": "string",
+          "enum": [
+            "bool",
+            "enum"
+          ]
+        }
+      },
+      "required": [
+        "setting_key",
+        "value_kind"
+      ],
+      "additionalProperties": false
+    },
+    "setup_guide_closed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "sidebar",
+            "contextual_tour",
+            "settings",
+            "feature_wall",
+            "help_menu",
+            "unknown"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "dismissed",
+            "interrupted"
+          ]
+        },
+        "initial_completed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "final_completed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "total_steps": {
+          "type": "number",
+          "const": 8
+        },
+        "active_step_id": {
+          "type": "string",
+          "enum": [
+            "browser",
+            "first-site",
+            "site-tools",
+            "notifications",
+            "default-agent",
+            "task-sources",
+            "setup-script",
+            "two-worktrees",
+            "add-two-repos",
+            "create-first-workspace",
+            "start-first-thread",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "outcome",
+        "initial_completed_count",
+        "final_completed_count",
+        "total_steps",
+        "active_step_id"
+      ],
+      "additionalProperties": false
+    },
+    "setup_guide_opened": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "sidebar",
+            "contextual_tour",
+            "settings",
+            "feature_wall",
+            "help_menu",
+            "unknown"
+          ]
+        },
+        "initial_completed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "total_steps": {
+          "type": "number",
+          "const": 8
+        },
+        "first_incomplete_step_id": {
+          "type": "string",
+          "enum": [
+            "browser",
+            "first-site",
+            "site-tools",
+            "notifications",
+            "default-agent",
+            "task-sources",
+            "setup-script",
+            "two-worktrees",
+            "add-two-repos",
+            "create-first-workspace",
+            "start-first-thread",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "initial_completed_count",
+        "total_steps",
+        "first_incomplete_step_id"
+      ],
+      "additionalProperties": false
+    },
+    "setup_guide_step_completed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "enum": [
+            "browser",
+            "first-site",
+            "site-tools",
+            "notifications",
+            "default-agent",
+            "task-sources",
+            "setup-script",
+            "two-worktrees",
+            "add-two-repos",
+            "create-first-workspace",
+            "start-first-thread"
+          ]
+        },
+        "section_id": {
+          "type": "string",
+          "enum": [
+            "parallel-work",
+            "setup"
+          ]
+        },
+        "completed_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "total_steps": {
+          "type": "number",
+          "const": 8
+        },
+        "setup_guide_visible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step_id",
+        "section_id",
+        "completed_count",
+        "total_steps",
+        "setup_guide_visible"
+      ],
+      "additionalProperties": false
+    },
+    "setup_script_prompt_action": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "import_available",
+            "configure_needed"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "superset",
+            "conductor",
+            "codex",
+            "cmux",
+            "package-manager"
+          ]
+        },
+        "file_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4+"
+          ]
+        },
+        "unsupported_field_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4+"
+          ]
+        },
+        "has_shared_hooks": {
+          "type": "boolean"
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "import_completed",
+            "import_failed",
+            "configure_clicked",
+            "dismissed",
+            "save_detected_setup_clicked",
+            "save_detected_setup_completed",
+            "save_detected_setup_failed"
+          ]
+        },
+        "edited_before_save": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "file_count_bucket",
+        "unsupported_field_count_bucket",
+        "has_shared_hooks",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "setup_script_prompt_shown": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "import_available",
+            "configure_needed"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "superset",
+            "conductor",
+            "codex",
+            "cmux",
+            "package-manager"
+          ]
+        },
+        "file_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4+"
+          ]
+        },
+        "unsupported_field_count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-3",
+            "4+"
+          ]
+        },
+        "has_shared_hooks": {
+          "type": "boolean"
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "mode",
+        "file_count_bucket",
+        "unsupported_field_count_bucket",
+        "has_shared_hooks"
+      ],
+      "additionalProperties": false
+    },
+    "site_repos_linked": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "count_bucket": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1",
+            "2-5",
+            "6-20",
+            "21+"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "failed",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "count_bucket",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "site_setup_finished": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "clone_provider": {
+          "type": "string",
+          "enum": [
+            "github",
+            "bitbucket",
+            "gitlab",
+            "other",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "result",
+        "clone_provider"
+      ],
+      "additionalProperties": false
+    },
+    "site_setup_started": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string",
+          "enum": [
+            "deep_link",
+            "manual"
+          ]
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "smart_sort_class_1_promotion": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "cause": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "waiting",
+            "title-heuristic"
+          ]
+        }
+      },
+      "required": [
+        "cause"
+      ],
+      "additionalProperties": false
+    },
+    "smart_sort_class_distribution": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "class_1": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "class_2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "class_3": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "class_4": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "total_worktrees": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "class_1",
+        "class_2",
+        "class_3",
+        "class_4",
+        "total_worktrees"
+      ],
+      "additionalProperties": false
+    },
+    "smart_to_recent_switch": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "_v": {
+          "type": "number",
+          "const": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "telemetry_opted_in": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "via": {
+          "type": "string",
+          "enum": [
+            "first_launch_banner",
+            "first_launch_notice",
+            "settings"
+          ]
+        }
+      },
+      "required": [
+        "via"
+      ],
+      "additionalProperties": false
+    },
+    "telemetry_opted_out": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "via": {
+          "type": "string",
+          "enum": [
+            "first_launch_banner",
+            "first_launch_notice",
+            "settings"
+          ]
+        }
+      },
+      "required": [
+        "via"
+      ],
+      "additionalProperties": false
+    },
+    "terminal_pane_split": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "contextual_tour",
+            "keyboard",
+            "context_menu",
+            "command",
+            "unknown"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "direction"
+      ],
+      "additionalProperties": false
+    },
+    "update_check_result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "available",
+            "not_available",
+            "error"
+          ]
+        },
+        "user_initiated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "result",
+        "user_initiated"
+      ],
+      "additionalProperties": false
+    },
+    "update_installed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "from_version": {
+          "type": "string",
+          "pattern": "^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(?:-[0-9A-Za-z.]{1,24})?$"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "ok"
+          ]
+        }
+      },
+      "required": [
+        "from_version",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "view_switched": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "settings",
+            "tasks",
+            "activity",
+            "automations",
+            "space",
+            "skills",
+            "sites",
+            "mobile",
+            "chat",
+            "bots",
+            "pages"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "settings",
+            "tasks",
+            "activity",
+            "automations",
+            "space",
+            "skills",
+            "sites",
+            "mobile",
+            "chat",
+            "bots",
+            "pages"
+          ]
+        }
+      },
+      "required": [
+        "to",
+        "from"
+      ],
+      "additionalProperties": false
+    },
+    "workspace_create_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "command_palette",
+            "sidebar",
+            "shortcut",
+            "drag_drop",
+            "onboarding",
+            "settings",
+            "terminal_context_menu",
+            "activecollab-task",
+            "unknown"
+          ]
+        },
+        "error_class": {
+          "type": "string",
+          "enum": [
+            "git_failed",
+            "path_collision",
+            "permission_denied",
+            "base_ref_missing",
+            "unknown"
+          ]
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source",
+        "error_class"
+      ],
+      "additionalProperties": false
+    },
+    "workspace_created": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "command_palette",
+            "sidebar",
+            "shortcut",
+            "drag_drop",
+            "onboarding",
+            "settings",
+            "terminal_context_menu",
+            "activecollab-task",
+            "unknown"
+          ]
+        },
+        "from_existing_branch": {
+          "type": "boolean"
+        },
+        "nth_repo_added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "source",
+        "from_existing_branch"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
