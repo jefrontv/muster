@@ -832,11 +832,7 @@ function createWebPreloadApi(): Partial<PreloadApi> {
       exportSentEvents: () => Promise.resolve({ ok: true as const, saved: false }),
       getInstallId: () => Promise.resolve(null),
       resetInstallId: () => Promise.resolve(null),
-      deleteMyData: () =>
-        Promise.resolve({
-          ok: false as const,
-          error: 'Usage data controls are unavailable on web.'
-        })
+      deleteMyData: () => Promise.reject(new Error('Usage data controls are unavailable on web.'))
     }
   }
 }

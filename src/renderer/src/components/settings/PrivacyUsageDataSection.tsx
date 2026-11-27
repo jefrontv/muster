@@ -71,6 +71,16 @@ export function PrivacyUsageDataSection(): React.JSX.Element {
     }
   }
 
+  const showDeleteFailure = (reason: string): void => {
+    toast.error(
+      translate(
+        'auto.components.settings.PrivacyUsageDataSection.4a91aca544',
+        'Could not delete usage data: {{value0}}',
+        { value0: reason }
+      )
+    )
+  }
+
   const deleteMyData = async (): Promise<void> => {
     setBusy(true)
     try {
@@ -84,16 +94,10 @@ export function PrivacyUsageDataSection(): React.JSX.Element {
           )
         )
       } else {
-        toast.error(
-          translate(
-            'auto.components.settings.PrivacyUsageDataSection.4a91aca544',
-            'Could not delete usage data: {{value0}}',
-            {
-              value0: result.error
-            }
-          )
-        )
+        showDeleteFailure(result.error)
       }
+    } catch (error) {
+      showDeleteFailure(error instanceof Error ? error.message : String(error))
     } finally {
       setBusy(false)
       setConfirmingDelete(false)

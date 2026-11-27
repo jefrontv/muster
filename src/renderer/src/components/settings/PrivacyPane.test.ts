@@ -195,9 +195,7 @@ describe('PrivacyPane — markup respects blocked state', () => {
   })
 
   it('leaves the toggle enabled for an existing user awaiting the banner (flip dismisses the banner)', () => {
-    // Flipping the toggle moves `optedIn` off `null`, which un-mounts the
-    // notice via TelemetryFirstLaunchSurface's cohort check. The Settings
-    // toggle is one of the valid ways to resolve the notice.
+    // The toggle stays usable; only TelemetryNoticeDialog records the notice answer.
     const markup = renderToStaticMarkup(
       React.createElement(PrivacyPane, {
         settings: buildSettings({

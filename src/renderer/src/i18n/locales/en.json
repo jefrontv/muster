@@ -778,13 +778,10 @@
         "6133594b12": "Keep old account"
       },
       "FirstLaunchBanner": {
-        "b9e1b966c7": "Dismiss notice",
         "94cc673726": "Got it",
         "fc5cc29955": "Opt out",
         "d1deebb050": "Privacy policy",
-        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.",
-        "9784b4d7bc": "Help us decide what to build next",
-        "fcbee32f08": "Telemetry notice"
+        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry."
       },
       "GitHubItemDialog": {
         "3ab6ac0fc8": "Preview and edit the selected GitHub issue or pull request.",
@@ -6106,26 +6103,27 @@
         "PrivacyDiagnosticBundleControls": {
           "dc8404a930": "Create diagnostic file",
           "a5acaffdb6": "Discard",
-          "aca2c8a367": "Send to support",
           "798b6f0be5": "Open review file",
           "2ae9a6b63e": "Done",
           "7f14a1733c": "Delete sent file",
           "2801d4ce22": "Copy reference ID",
           "d8be621237": "Open the review file first.",
-          "61676df223": "Diagnostics sent. Share this reference ID with support: {{value0}}.",
-          "fd7b3891af": "You opened the review file ({{value0}}). Send that file to support, or discard it.",
-          "62340d4439": "Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to support.",
-          "19ec5e29b3": "Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it."
+          "6fd48e943d": "Copy support code",
+          "b092a5c499": "Send to efront",
+          "8adda8df3d": "Diagnostics sent. Your support code is {{value0}}. Quote it when you contact efront support.",
+          "bb3e0268fe": "You opened the review file ({{value0}}). Send that file to efront support, or discard it.",
+          "e03fffe82e": "Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to efront support.",
+          "bf09bb753c": "Collects recent app activity and errors into a file with secrets, paths and your username removed. You review it first, and nothing is uploaded until you choose to send it."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Send app diagnostics to support",
           "c18cbe45df": "Sent diagnostics deleted",
-          "7a4944595b": "Could not copy reference ID",
-          "13eb2c65a1": "Reference ID copied",
           "860bca9ec9": "Review file discarded",
           "49fc6c80e8": "Diagnostics sent",
           "db3228e01a": "Review file opened",
-          "a2b3505c77": "Review file created"
+          "a2b3505c77": "Review file created",
+          "bd8e0194d2": "Support code copied",
+          "333a58560b": "Could not copy support code",
+          "369d1009bd": "Send app diagnostics to efront support"
         },
         "PrivacyPane": {
           "36e0e2e63b": "environment variable. Unset it and restart to re-enable.",
@@ -6133,8 +6131,8 @@
           "e3970bbbf5": "Telemetry is disabled because a CI environment variable is set. Unset it and restart.",
           "fe904ac984": "Share anonymous usage data",
           "77410e0566": "Privacy policy",
-          "8bfdd23a88": "Help us figure out what to build next. Muster sends anonymous counts of which features you use and where things break.",
-          "afec8b03be": "ci"
+          "afec8b03be": "ci",
+          "44ad0bd3ea": "Help efront improve Muster. When on, Muster sends anonymous counts of which features you use and where errors happen. It never sends file contents, paths, names, prompts or terminal output."
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "Remove {{value0}}",
@@ -9693,6 +9691,26 @@
             "seconds": "{{value0}}s",
             "minutes": "{{value0}}m"
           }
+        },
+        "PrivacyUsageDataSection": {
+          "c71988f28e": "Could not export usage data",
+          "06b65182e1": "Usage data exported",
+          "5e6f194494": "Install ID reset",
+          "3b6f7bcd3c": "Your usage data was deleted",
+          "4a91aca544": "Could not delete usage data: {{value0}}",
+          "7ce1eba9f3": "Install ID",
+          "5d587e17fa": "A random ID that groups this install's events. It is not linked to you, your account or this computer.",
+          "a6685604d3": "Reset ID",
+          "1dde58b440": "View what's sent",
+          "bec7c1a1da": "Export",
+          "6c79d1b9e1": "Delete my data",
+          "448d47a7f4": "Recently sent usage data",
+          "8e9b3dafbd": "The last 200 events this install sent, exactly as they left Muster.",
+          "e218355d52": "Nothing has been sent yet.",
+          "2314ac221a": "Delete usage data from efront",
+          "005da99b0c": "Asks the server to delete every event sent under this install ID, then gives this install a new ID.",
+          "c7be3a29bc": "Cancel",
+          "b931614659": "Delete"
         }
       },
       "right": {
@@ -15567,6 +15585,13 @@
           "attachHint": "Attach image, or drop or paste one",
           "removeAttachment": "Remove attachment"
         }
+      },
+      "TelemetryNoticeDialog": {
+        "51efc49071": "Help improve Muster",
+        "30c99d7c83": "Muster can send efront anonymous usage data: which features you use, your app version and operating system, and error counts. It never sends file contents, paths, project, site or page names, prompts, chat or terminal output.",
+        "3b76393e2d": "Diagnostics are separate. You only send them yourself, after reviewing the file, and you get a support code to quote.",
+        "e183cbc4e6": "You can change this anytime in Settings > Privacy.",
+        "63ef955bf3": "Continue"
       }
     },
     "i18n": {

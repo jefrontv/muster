@@ -755,13 +755,10 @@
         "6133594b12": "Keep old account"
       },
       "FirstLaunchBanner": {
-        "b9e1b966c7": "Descartar aviso",
         "94cc673726": "Entiendo",
         "fc5cc29955": "Optar por no participar",
         "d1deebb050": "Política de privacidad",
-        "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes -> Privacidad y telemetría.",
-        "9784b4d7bc": "Ayúdanos a decidir qué crear a continuación",
-        "fcbee32f08": "Aviso de telemetría"
+        "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes -> Privacidad y telemetría."
       },
       "GitHubItemDialog": {
         "3ab6ac0fc8": "Previsualiza y edita el issue o pull request de GitHub seleccionado.",
@@ -6046,26 +6043,27 @@
         "PrivacyDiagnosticBundleControls": {
           "dc8404a930": "Crear archivo de diagnóstico",
           "a5acaffdb6": "Desechar",
-          "aca2c8a367": "Enviar a soporte",
           "798b6f0be5": "Abrir archivo de revisión",
           "2ae9a6b63e": "Hecho",
           "7f14a1733c": "Eliminar archivo enviado",
           "2801d4ce22": "Copiar ID de referencia",
           "d8be621237": "Abre primero el archivo de revisión.",
-          "61676df223": "Diagnósticos enviados. Comparte este ID de referencia con soporte: {{value0}}.",
-          "fd7b3891af": "Abriste el archivo de revisión ({{value0}}). Envía ese archivo a soporte o descártalo.",
-          "62340d4439": "Tu archivo de revisión está listo ({{value0}}). Ábrelo para ver qué se enviaría y luego elige si quieres enviarlo a soporte.",
-          "19ec5e29b3": "Recopila actividad reciente y errores de la app en un archivo depurado que puedes revisar antes de enviarlo. Nada se sube hasta que elijas enviarlo."
+          "6fd48e943d": "Copiar código de soporte",
+          "b092a5c499": "Enviar a efront",
+          "8adda8df3d": "Diagnóstico enviado. Tu código de soporte es {{value0}}. Indícalo cuando contactes con el soporte de efront.",
+          "bb3e0268fe": "Abriste el archivo de revisión ({{value0}}). Envía ese archivo al soporte de efront o descártalo.",
+          "e03fffe82e": "Tu archivo de revisión está listo ({{value0}}). Ábrelo para ver lo que se enviaría y decide si enviarlo al soporte de efront.",
+          "bf09bb753c": "Reúne la actividad y los errores recientes de la app en un archivo sin secretos, rutas ni tu nombre de usuario. Primero lo revisas, y no se sube nada hasta que decidas enviarlo."
         },
         "PrivacyDiagnosticsSection": {
-          "af2fc82cde": "Enviar diagnósticos de la app a soporte",
           "c18cbe45df": "Se eliminaron los diagnósticos enviados",
-          "7a4944595b": "No se pudo copiar el ID de referencia",
-          "13eb2c65a1": "ID de referencia copiado",
           "860bca9ec9": "Archivo de revisión descartado",
           "49fc6c80e8": "Diagnósticos enviados",
           "db3228e01a": "Archivo de revisión abierto",
-          "a2b3505c77": "Archivo de revisión creado"
+          "a2b3505c77": "Archivo de revisión creado",
+          "bd8e0194d2": "Código de soporte copiado",
+          "333a58560b": "No se pudo copiar el código de soporte",
+          "369d1009bd": "Enviar diagnóstico de la app al soporte de efront"
         },
         "PrivacyPane": {
           "36e0e2e63b": "variable de entorno. Quítala y reinicia para volver a habilitarla.",
@@ -6073,8 +6071,8 @@
           "e3970bbbf5": "La telemetría está desactivada porque hay una variable de entorno de CI configurada. Quítala y reinicia.",
           "fe904ac984": "Compartir datos de uso anónimos",
           "77410e0566": "Política de privacidad",
-          "8bfdd23a88": "Ayúdanos a descubrir qué crear a continuación. Muster envía recuentos anónimos de qué funciones usas y dónde fallan las cosas.",
-          "afec8b03be": "ci"
+          "afec8b03be": "ci",
+          "44ad0bd3ea": "Ayuda a efront a mejorar Muster. Si está activado, Muster envía recuentos anónimos de las funciones que usas y de dónde ocurren errores. Nunca envía contenido de archivos, rutas, nombres, prompts ni salida del terminal."
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "Quitar {{value0}}",
@@ -9670,6 +9668,26 @@
             "seconds": "{{value0}}s",
             "minutes": "{{value0}}m"
           }
+        },
+        "PrivacyUsageDataSection": {
+          "c71988f28e": "No se pudieron exportar los datos de uso",
+          "06b65182e1": "Datos de uso exportados",
+          "5e6f194494": "ID de instalación restablecido",
+          "3b6f7bcd3c": "Se eliminaron tus datos de uso",
+          "4a91aca544": "No se pudieron eliminar los datos de uso: {{value0}}",
+          "7ce1eba9f3": "ID de instalación",
+          "5d587e17fa": "Un ID aleatorio que agrupa los eventos de esta instalación. No está vinculado a ti, a tu cuenta ni a este equipo.",
+          "a6685604d3": "Restablecer ID",
+          "1dde58b440": "Ver lo que se envía",
+          "bec7c1a1da": "Exportar",
+          "6c79d1b9e1": "Eliminar mis datos",
+          "448d47a7f4": "Datos de uso enviados recientemente",
+          "8e9b3dafbd": "Los últimos 200 eventos que envió esta instalación, tal como salieron de Muster.",
+          "e218355d52": "Todavía no se ha enviado nada.",
+          "2314ac221a": "Eliminar datos de uso de efront",
+          "005da99b0c": "Pide al servidor que elimine todos los eventos enviados con este ID de instalación y luego asigna un ID nuevo a esta instalación.",
+          "c7be3a29bc": "Cancelar",
+          "b931614659": "Eliminar"
         }
       },
       "right": {
@@ -15544,6 +15562,13 @@
           "attachHint": "Attach image, or drop or paste one",
           "removeAttachment": "Remove attachment"
         }
+      },
+      "TelemetryNoticeDialog": {
+        "51efc49071": "Ayuda a mejorar Muster",
+        "30c99d7c83": "Muster puede enviar a efront datos de uso anónimos: qué funciones usas, la versión de la app y el sistema operativo, y recuentos de errores. Nunca envía contenido de archivos, rutas, nombres de proyectos, sitios o páginas, prompts, chats ni salida del terminal.",
+        "3b76393e2d": "El diagnóstico es aparte. Solo lo envías tú, después de revisar el archivo, y recibes un código de soporte para indicarlo.",
+        "e183cbc4e6": "Puedes cambiarlo cuando quieras en Ajustes > Privacidad.",
+        "63ef955bf3": "Continuar"
       }
     },
     "i18n": {
