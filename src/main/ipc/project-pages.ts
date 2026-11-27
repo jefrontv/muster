@@ -15,6 +15,7 @@ import { registerProjectPagesTransferHandlers } from './project-pages-transfer'
 import { registerProjectPagesAttachmentHandlers } from './project-pages-attachments'
 import { registerProjectPagesCommentHandlers } from './project-pages-comments'
 import { sendToTrustedUIRenderer } from './ui'
+import { track } from '../telemetry/client'
 
 const CHANNELS = [
   'projectPages:list',
@@ -119,7 +120,7 @@ export function registerProjectPagesHandlers(): void {
   ipcMain.handle('projectPages:create', (_e, key: unknown, args: unknown) =>
     guarded(() => {
       const input = (args ?? {}) as Record<string, unknown>
-      return pages().createPage(
+      const created = pages().createPage(
         scope(key),
         {
           parentId: parentId(input.parentId),
@@ -129,6 +130,8 @@ export function registerProjectPagesHandlers(): void {
         },
         USER
       )
+      track('page_created', { kind: input.folder === true ? 'folder' : 'page' })
+      return created
     })
   )
   ipcMain.handle('projectPages:update', (_e, key: unknown, id: unknown, args: unknown) =>

@@ -38,6 +38,7 @@ import { generateSiteBindUrl, parseSiteBindUrl } from '../sites/site-bind-url'
 import { setSiteSecret } from '../sites/site-secret-store'
 import { buildSiteSummary } from '../sites/site-summary'
 import { failure, requireSite } from './sites-result'
+import { trackSiteSetupFinished, trackSiteSetupStarted } from '../sites/site-setup-telemetry'
 
 const SITE_BIND_CHANNELS = [
   'siteBind:pending',
@@ -105,6 +106,7 @@ export function handleSiteBindUrl(url: string): { ok: boolean; error: string } {
     broadcast(REJECTED_EVENT_CHANNEL, received.error)
     return { ok: false, error: received.error }
   }
+  trackSiteSetupStarted()
   broadcast(REQUEST_EVENT_CHANNEL, received.pending)
   return { ok: true, error: '' }
 }
@@ -174,7 +176,9 @@ export function registerSiteBindHandlers(store: Store): void {
   if (bufferedUrl !== null) {
     const replayed = bufferedUrl
     bufferedUrl = null
-    active.receive(replayed)
+    if (active.receive(replayed).ok) {
+      trackSiteSetupStarted()
+    }
   }
 
   // The catch-up call: a link can arrive before the renderer has mounted, so the dialog asks for
@@ -185,6 +189,9 @@ export function registerSiteBindHandlers(store: Store): void {
   })
 
   ipcMain.handle('siteBind:dismiss', (_event, requestId: unknown): SiteResult<null> => {
+    if (active.getPending()) {
+      trackSiteSetupFinished('cancelled')
+    }
     active.dismiss(typeof requestId === 'string' ? requestId : undefined)
     return { ok: true, value: null }
   })
@@ -196,6 +203,7 @@ export function registerSiteBindHandlers(store: Store): void {
       _event,
       args: unknown
     ): Promise<SiteResult<{ applied: SiteBindApplied; summary: SiteSummary }>> => {
+      const cloneUrl = active.getPending()?.suggestedCloneUrl
       try {
         const input = (args ?? {}) as { requestId?: unknown; path?: unknown }
         if (typeof input.requestId !== 'string' || typeof input.path !== 'string') {
@@ -203,8 +211,10 @@ export function registerSiteBindHandlers(store: Store): void {
         }
         const applied = active.confirm(input.requestId, input.path)
         const summary = await buildSiteSummary(requireSite(store, applied.siteId))
+        trackSiteSetupFinished('ok', cloneUrl)
         return { ok: true, value: { applied, summary } }
       } catch (error) {
+        trackSiteSetupFinished('failed', cloneUrl)
         return failure(error)
       }
     }

@@ -13,6 +13,8 @@ import { readBotsCredentialEnv, writeBotsCredentialEnv } from './bots-credential
 import { reportBotsOwnListeners } from './bots-own-listeners'
 import { pickBotsPort, waitForBotsServer } from './bots-sidecar-port'
 import { resolveBotsResources } from './bots-resources'
+import { track } from '../telemetry/client'
+import { countBucket, durationBucket } from '../../shared/telemetry-events-muster'
 import type { CommitMessageAgentEnvironmentResolvers } from '../text-generation/commit-message-agent-environment'
 
 const MAX_RESTARTS = 3
@@ -130,6 +132,8 @@ async function launch(): Promise<BotsSidecarStatus> {
     return status
   }
   setStatus({ state: 'starting' })
+  const launchedAt = Date.now()
+  let spawned = false
   try {
     const dataDir = botsDataDir()
     mkdirSync(dataDir, { recursive: true })
@@ -164,6 +168,7 @@ async function launch(): Promise<BotsSidecarStatus> {
     proc.on('message', onServerMessage)
     proc.once('exit', (code) => onExit(proc, code))
     current = { proc, port, token }
+    spawned = true
     await waitForBotsServer(port, () => proc.pid)
     if (current?.proc !== proc) {
       return status
@@ -181,8 +186,16 @@ async function launch(): Promise<BotsSidecarStatus> {
       url: `http://127.0.0.1:${port}/?embed=muster`,
       partition: BOTS_PARTITION
     })
+    track('bots_sidecar_started', {
+      duration_bucket: durationBucket(Date.now() - launchedAt),
+      restart_count_bucket: countBucket(restarts.length)
+    })
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
+    track('bots_sidecar_failed', {
+      error_class: spawned ? 'health_timeout' : 'spawn_failed',
+      restart_count_bucket: countBucket(restarts.length)
+    })
     current?.proc.kill()
     current = null
     setStatus({ state: 'failed', error: [reason, ...logTail.slice(-5)].join('\n') })
@@ -278,6 +291,10 @@ function onExit(proc: UtilityProcess, code: number): void {
     void startBotsSidecar()
     return
   }
+  track('bots_sidecar_failed', {
+    error_class: 'exited',
+    restart_count_bucket: countBucket(restarts.length)
+  })
   setStatus({
     state: 'failed',
     error: [`The bots server exited (code ${code}).`, ...logTail.slice(-5)].join('\n')

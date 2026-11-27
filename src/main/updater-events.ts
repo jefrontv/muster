@@ -14,6 +14,7 @@ import { fetchChangelog } from './updater-changelog'
 import { hasMacUpdateAssetForHost, isArm64MacHost } from './updater-mac-arch-assets'
 import type { ElectronAutoUpdater } from './electron-updater-loader'
 import { recordUpdaterLifecycle } from './updater-lifecycle-diagnostics'
+import { trackUpdateCheckResult } from './telemetry/update-telemetry'
 
 type UpdaterHandlerContext = {
   autoUpdater: ElectronAutoUpdater
@@ -178,6 +179,7 @@ export function registerAutoUpdaterHandlers({
           scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
+      trackUpdateCheckResult('not_available', wasUserInitiated)
       sendStatus({ state: 'not-available', userInitiated: wasUserInitiated || undefined })
       return
     }
@@ -209,6 +211,7 @@ export function registerAutoUpdaterHandlers({
           }
         }
 
+        trackUpdateCheckResult('available', wasUserInitiated)
         sendStatus({ state: 'available', version: info.version, changelog })
       } finally {
         clearUpdateAvailableEventPending(attemptId)
@@ -236,6 +239,7 @@ export function registerAutoUpdaterHandlers({
         scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
       }
     }
+    trackUpdateCheckResult('not_available', wasUserInitiated)
     sendStatus({ state: 'not-available', userInitiated: wasUserInitiated || undefined })
   })
 
@@ -291,6 +295,7 @@ export function registerAutoUpdaterHandlers({
     const missingManifestFallback = consumeMissingManifestPrereleaseFallbackResult()
     const wasUserInitiated = missingManifestFallback?.userInitiated ?? getUserInitiatedCheck()
     setUserInitiatedCheck(false)
+    trackUpdateCheckResult('error', wasUserInitiated)
     if (getCurrentStatus().state === 'checking') {
       void sendCheckFailureStatus(message, wasUserInitiated || undefined, 'event', err)
       return

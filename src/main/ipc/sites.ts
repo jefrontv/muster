@@ -29,6 +29,15 @@ import {
 } from './sites-payload-validation'
 import { adoptOrCreateSite } from '../sites/site-create'
 import { failure, requireSite, type SiteResult } from './sites-result'
+import { track } from '../telemetry/client'
+import { countBucket } from '../../shared/telemetry-events-muster'
+
+function trackReposLinked(linked: number | null): void {
+  track('site_repos_linked', {
+    count_bucket: countBucket(linked ?? 0),
+    result: linked === null ? 'failed' : 'ok'
+  })
+}
 
 export type { SiteResult } from './sites-result'
 
@@ -244,8 +253,11 @@ export function registerSiteHandlers(store: Store): void {
   // Re-runnable on its own: picks up sites whose volume was offline at import time.
   ipcMain.handle('sites:linkRepos', async (): Promise<SiteResult<SiteRepoLinkResult>> => {
     try {
-      return { ok: true, value: await linkSitesToRepos(store) }
+      const value = await linkSitesToRepos(store)
+      trackReposLinked(value.linked)
+      return { ok: true, value }
     } catch (error) {
+      trackReposLinked(null)
       return failure(error)
     }
   })
@@ -257,8 +269,11 @@ export function registerSiteHandlers(store: Store): void {
     'sites:addDiscoveredToSidebar',
     async (): Promise<SiteResult<SiteSidebarSyncResult>> => {
       try {
-        return { ok: true, value: await addDiscoveredSitesToSidebar(store) }
+        const value = await addDiscoveredSitesToSidebar(store)
+        trackReposLinked(value.linked)
+        return { ok: true, value }
       } catch (error) {
+        trackReposLinked(null)
         return failure(error)
       }
     }

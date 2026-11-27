@@ -1212,7 +1212,13 @@ export const createUISlice: StateCreator<AppState, [], [], UISlice> = (set, get)
   previousViewBeforeChat: 'terminal',
   previousViewBeforeBots: 'terminal',
   botsOpenedFromChat: false,
-  setActiveView: (view) => set({ activeView: view }),
+  setActiveView: (view) => {
+    const from = get().activeView
+    set({ activeView: view })
+    if (from !== view) {
+      void import('@/lib/telemetry').then(({ track }) => track('view_switched', { to: view, from }))
+    }
+  },
   taskPageData: {},
   taskResumeState: undefined,
   githubTaskDrawerWorkItem: null,

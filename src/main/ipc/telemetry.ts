@@ -26,7 +26,18 @@ let storeRef: Store | null = null
 
 const MAIN_OWNED_TELEMETRY_EVENTS = new Set<EventName>([
   'app_starred_orca',
-  'feature_interaction_usage_bucket_reached'
+  'feature_interaction_usage_bucket_reached',
+  'app_session_ended',
+  'site_repos_linked',
+  'site_setup_started',
+  'site_setup_finished',
+  'page_created',
+  'bots_sidecar_started',
+  'bots_sidecar_failed',
+  'update_check_result',
+  'update_installed',
+  'error_captured',
+  'diagnostics_uploaded'
 ])
 
 /**

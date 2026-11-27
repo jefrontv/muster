@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { projectPagesDiagrams } from '../project-pages/project-pages'
 import { ProjectPagesError } from '../project-pages/project-pages-store'
 import { guarded, pageId, scope } from './project-pages'
+import { track } from '../telemetry/client'
 
 const CHANNELS = [
   'projectPages:diagram',
@@ -65,7 +66,11 @@ export function registerProjectPagesDiagramHandlers(): void {
     guarded(() => diagrams().readDiagram(scope(key), pageId(id)))
   )
   ipcMain.handle('projectPages:enableDiagram', (_e, key: unknown, id: unknown) =>
-    guarded(() => diagrams().enableDiagram(scope(key), pageId(id), USER))
+    guarded(() => {
+      const enabled = diagrams().enableDiagram(scope(key), pageId(id), USER)
+      track('page_created', { kind: 'diagram' })
+      return enabled
+    })
   )
   ipcMain.handle('projectPages:saveDiagram', (_e, key: unknown, id: unknown, input: unknown) =>
     guarded(() => diagrams().saveDiagram(scope(key), pageId(id), saveInput(input), USER))

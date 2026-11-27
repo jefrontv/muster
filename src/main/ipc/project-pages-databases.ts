@@ -3,6 +3,7 @@ import { ipcMain } from 'electron'
 import { projectPagesDatabases } from '../project-pages/project-pages'
 import { ProjectPagesError } from '../project-pages/project-pages-store'
 import { guarded, pageId, scope } from './project-pages'
+import { track } from '../telemetry/client'
 
 const CHANNELS = [
   'projectPages:database',
@@ -30,7 +31,11 @@ export function registerProjectPagesDatabaseHandlers(): void {
     guarded(() => databases().readDatabase(scope(key), pageId(id)))
   )
   ipcMain.handle('projectPages:enableDatabase', (_e, key: unknown, id: unknown) =>
-    guarded(() => databases().enableDatabase(scope(key), pageId(id), USER))
+    guarded(() => {
+      const enabled = databases().enableDatabase(scope(key), pageId(id), USER)
+      track('page_created', { kind: 'database' })
+      return enabled
+    })
   )
   ipcMain.handle('projectPages:updateDatabase', (_e, key: unknown, id: unknown, schema: unknown) =>
     guarded(() => databases().updateSchema(scope(key), pageId(id), schema, USER))
