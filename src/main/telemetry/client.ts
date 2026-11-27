@@ -1,56 +1,64 @@
-// Main-process telemetry transport: one posthog-node client, one `track()` entry that every
-// event (main + IPC) funnels through. The ordering inside `track()` — shutdown gate, burst cap,
-// consent, validator, capture — MUST be preserved: burst cap runs before consent so a compromised
-// opted-out renderer can't force a settings read per event.
-// `$process_person_profile: false` is attached per capture because posthog-node has no init-time
-// equivalent of posthog-js's `person_profiles: 'identified_only'` (no PostHog person per install_id).
+// Main-process telemetry: one `track()` entry that every event (main + IPC) funnels through,
+// feeding a batched HTTP transport to muster.tools. The ordering inside `track()` — shutdown gate,
+// burst cap, consent, validator, enqueue — MUST be preserved: burst cap runs before consent so a
+// compromised opted-out renderer can't force a settings read per event.
 
 import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
 import { arch as osArch, platform as osPlatform, release as osRelease } from 'node:os'
-import { app } from 'electron'
-import { PostHog } from 'posthog-node'
+import { app, net } from 'electron'
 import type { CommonProps, EventName, EventProps, OptInVia } from '../../shared/telemetry-events'
+import { TELEMETRY_NOTICE_VERSION } from '../../shared/telemetry-consent-types'
+import { durationBucket } from '../../shared/telemetry-events-muster'
 import type { Store } from '../persistence'
 import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
 import { getCohortAtEmit } from './cohort-classifier'
-import { resolveConsent, type ConsentState } from './consent'
+import { resolveConsent } from './consent'
+import { TelemetryEventQueue, type QueuedEvent } from './event-queue'
+import { TelemetryHttpTransport, type TelemetryFetch } from './http-transport'
+import { SentEventsLog } from './sent-events-log'
+import { envelopeCommonFrom } from './telemetry-envelope'
+import {
+  resolveTelemetryIngestUrl,
+  resolveTelemetryKey,
+  telemetryKeyHeaders
+} from './telemetry-endpoint'
 import { commonPropsSchema, validate } from './validator'
 
-// Compile-time feature flag, independent of the build-identity gate — both must be satisfied to transmit.
 // NOTE: config/scripts/verify-telemetry-constants.mjs greps `const TELEMETRY_ENABLED = true|false`; keep that shape or update its regex.
-const TELEMETRY_ENABLED = false
+const TELEMETRY_ENABLED = true
 
-// Eligible to transmit only if CI injected BOTH build-identity and write key; either alone fails closed, with no runtime env-var override (dev/contributor builds get `null`).
-// The `globalThis` reads are for vitest, which skips electron-vite's `define` pass — resolving to `IS_OFFICIAL_BUILD === false` there.
+// The `globalThis` read is for vitest, which skips electron-vite's `define` pass.
 const BUILD_IDENTITY: 'stable' | 'rc' | null =
   typeof ORCA_BUILD_IDENTITY !== 'undefined'
     ? ORCA_BUILD_IDENTITY
     : ((globalThis as { ORCA_BUILD_IDENTITY?: 'stable' | 'rc' | null }).ORCA_BUILD_IDENTITY ?? null)
-const WRITE_KEY: string | null =
-  typeof ORCA_POSTHOG_WRITE_KEY !== 'undefined'
-    ? ORCA_POSTHOG_WRITE_KEY
-    : ((globalThis as { ORCA_POSTHOG_WRITE_KEY?: string | null }).ORCA_POSTHOG_WRITE_KEY ?? null)
-const IS_OFFICIAL_BUILD: boolean =
-  (BUILD_IDENTITY === 'stable' || BUILD_IDENTITY === 'rc') &&
-  typeof WRITE_KEY === 'string' &&
-  WRITE_KEY.length > 0
+
+/** Sink seam so tests observe enqueued events without a network. */
+export type TelemetrySink = {
+  enqueue(event: QueuedEvent): void
+  shutdown(timeoutMs: number): Promise<void>
+}
 
 // Module-level singletons — one Store / process / telemetry session; threading `store` everywhere buys nothing.
-let posthog: PostHog | null = null
+let sink: TelemetrySink | null = null
+let transport: TelemetryHttpTransport | null = null
+let queue: TelemetryEventQueue | null = null
+let sentLog: SentEventsLog | null = null
 let sessionId: string | null = null
+let sessionStartedAt = 0
+let seq = 0
 let commonProps: CommonProps | null = null
 let shuttingDown = false
 let storeRef: Store | null = null
 
-const OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS = 1_000
-
-// Test-only transport-gate override (`_enableTransportForTests`) so tests exercise the full pipeline without a real CI build.
+// Test-only transport-gate override (`_enableTransportForTests`) so tests exercise the full pipeline without a key.
 let testTransportEnabled = false
 
-// First-launch `app_opened` gate: no events transmit until the banner resolves; keep mark+emit atomic.
+// First-launch `app_opened` gate: no events transmit until the notice resolves; keep mark+emit atomic.
 let appOpenedTrackedThisSession = false
 
-function buildCommonProps(installId: string, sid: string, channel: 'stable' | 'rc'): CommonProps {
+function buildCommonProps(installId: string, sid: string): CommonProps {
   // Don't truncate here; the validator's `.max(64)` is authoritative, so an over-long string drops rather than being silently masked.
   return {
     app_version: app.getVersion(),
@@ -59,118 +67,108 @@ function buildCommonProps(installId: string, sid: string, channel: 'stable' | 'r
     os_release: osRelease(),
     install_id: installId,
     session_id: sid,
-    orca_channel: channel
+    channel: BUILD_IDENTITY ?? 'dev',
+    locale: app.getLocale().slice(0, 16)
   }
+}
+
+function telemetryFilePath(name: string): string | null {
+  try {
+    return join(app.getPath('userData'), name)
+  } catch {
+    return null
+  }
+}
+
+function isTransportEnabled(): boolean {
+  return testTransportEnabled || (TELEMETRY_ENABLED && resolveTelemetryKey() !== null)
 }
 
 export function initTelemetry(store: Store): void {
-  // Set unconditionally so `setOptIn` can persist opt-out to disk even on contributor / non-official builds.
+  // Set unconditionally so `setOptIn` can persist opt-out to disk even when the transport is off.
   storeRef = store
   resetBurstCapsForSession()
   shuttingDown = false
-  // Reset per session: the "no app_opened until banner resolution" invariant is per-launch, not per-install.
+  sessionStartedAt = Date.now()
+  seq = 0
+  // Reset per session: the "no app_opened until the notice resolves" invariant is per-launch, not per-install.
   appOpenedTrackedThisSession = false
 
-  if (!TELEMETRY_ENABLED || !IS_OFFICIAL_BUILD) {
+  sentLog = new SentEventsLog(telemetryFilePath('telemetry-sent.json'))
+  sentLog.load()
+  if (!isTransportEnabled()) {
     return
   }
 
-  const settings = store.getSettings()
-  const installId = settings.telemetry?.installId
+  const installId = store.getSettings().telemetry?.installId
   if (!installId) {
-    // Migration guarantees installId; if missing, don't transmit with an absent distinct_id.
+    // Migration guarantees installId; if missing, don't transmit with an absent identity.
     console.warn('[telemetry] installId missing after migration; skipping transport init')
     return
   }
-
   sessionId = randomUUID()
-  commonProps = buildCommonProps(
-    installId,
-    sessionId,
-    // Non-null here: `IS_OFFICIAL_BUILD` gated this branch to the `'stable' | 'rc'` arm.
-    BUILD_IDENTITY as 'stable' | 'rc'
-  )
+  if (!applyCommonProps(installId)) {
+    return
+  }
 
-  // Fail-closed: a bad `install_id` (e.g. empty from a migration bug) would collapse all events into one distinct_id.
-  // Validated once here (not per `track()`): `commonProps` is a session-lifetime singleton that can't drift.
-  const parsedCommon = commonPropsSchema.safeParse(commonProps)
-  if (!parsedCommon.success) {
+  queue = new TelemetryEventQueue({ filePath: telemetryFilePath('telemetry-queue.ndjson') })
+  queue.load()
+  const log = sentLog
+  transport = new TelemetryHttpTransport({
+    queue,
+    // Why net.fetch: it follows the OS proxy settings client networks depend on.
+    fetch: ((url, init) =>
+      net.fetch(url, { ...init, body: new Uint8Array(init.body) })) as TelemetryFetch,
+    url: resolveTelemetryIngestUrl,
+    headers: telemetryKeyHeaders,
+    identity: () =>
+      commonProps
+        ? { installId: commonProps.install_id, common: envelopeCommonFrom(commonProps) }
+        : null,
+    onSent: (envelope) => log.recordBatch(envelope)
+  })
+  transport.start()
+  sink = transport
+  // Why: events queued by an earlier session go out soon after launch rather than a minute later.
+  void transport.flush()
+}
+
+// Fail-closed: a bad identity would collapse all events into one install, so validate once per identity.
+function applyCommonProps(installId: string): boolean {
+  const next = buildCommonProps(installId, sessionId ?? randomUUID())
+  if (!commonPropsSchema.safeParse(next).success) {
     console.warn('[telemetry] common props failed schema validation; skipping transport init')
     commonProps = null
+    return false
+  }
+  commonProps = next
+  return true
+}
+
+function enqueueValidated(name: EventName, props: Record<string, unknown>): void {
+  if (!sink || !commonProps) {
     return
   }
-
-  posthog = new PostHog(WRITE_KEY as string, {
-    host: 'https://us.i.posthog.com',
-    flushAt: 20,
-    flushInterval: 10_000,
-    // Strip SDK-auto GeoIP / client-IP enrichment; our wire is exactly CommonProps ∪ EventProps ∪ a small allow-list.
-    disableGeoip: true,
-    // Bumped from the default 1000 (drops oldest-first past cap) to 5000 to tolerate long-offline sessions.
-    maxQueueSize: 5000
-  })
-
-  if (shouldOptOutSdkAtInit(resolveConsent(settings))) {
-    posthog.optOut()
-  }
-}
-
-/**
- * Whether to flip the PostHog SDK's in-memory `optedOut` flag at boot.
- *
- * True for DISABLED cohorts only, re-applied every boot (the flag doesn't persist) so any direct
- * `posthog.capture()` bypassing `track()` still drops for an opted-out user. Deliberately excludes
- * `pending_banner`: the direct `telemetry_opted_out` capture in `setOptIn(_, false)` must not drop,
- * or we'd lose the one signal that the opt-out flow works.
- */
-export function shouldOptOutSdkAtInit(consent: ConsentState): boolean {
-  return consent.effective === 'disabled'
-}
-
-function waitForCaptureEnqueue(client: PostHog, event: EventName, uuid: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    let settled = false
-    let stopListening: (() => void) | null = null
-    let timeout: ReturnType<typeof setTimeout> | null = null
-
-    const settle = (enqueued: boolean): void => {
-      if (settled) {
-        return
-      }
-      settled = true
-      if (timeout) {
-        clearTimeout(timeout)
-      }
-      stopListening?.()
-      resolve(enqueued)
-    }
-
-    // Why: posthog-node capture() enqueues async; this SDK event is the durable boundary before optOut().
-    stopListening = client.on('capture', (payload: unknown) => {
-      if (!payload || typeof payload !== 'object') {
-        return
-      }
-      const message = payload as { event?: unknown; uuid?: unknown }
-      if (message.event === event && message.uuid === uuid) {
-        settle(true)
-      }
-    })
-
-    timeout = setTimeout(() => settle(false), OPT_OUT_CAPTURE_ENQUEUE_TIMEOUT_MS)
+  sink.enqueue({
+    name,
+    ts: new Date().toISOString(),
+    session_id: commonProps.session_id,
+    seq: seq++,
+    props
   })
 }
 
-// No-op in contributor / non-official builds; only official stable/rc builds (CI-injected `ORCA_BUILD_IDENTITY` + `ORCA_POSTHOG_WRITE_KEY`) transmit.
+// No-op unless the transport is enabled (release key baked in, or MUSTER_TELEMETRY_KEY set at runtime).
 export function track<N extends EventName>(name: N, props: EventProps<N>): void {
-  if (!testTransportEnabled && (!IS_OFFICIAL_BUILD || !TELEMETRY_ENABLED)) {
+  if (!isTransportEnabled()) {
     return
   }
 
-  // (1) Shutdown gate: late IPC arrivals must not enqueue against a flushing client.
+  // (1) Shutdown gate: late IPC arrivals must not enqueue against a flushing transport.
   if (shuttingDown) {
     return
   }
-  if (!posthog || !commonProps || !storeRef) {
+  if (!sink || !commonProps || !storeRef) {
     return
   }
 
@@ -191,14 +189,20 @@ export function track<N extends EventName>(name: N, props: EventProps<N>): void 
     return
   }
 
-  // (5) Capture. `$process_person_profile: false` stops posthog-node creating a person per install_id (no init-time equivalent).
-  posthog.capture({
-    distinctId: commonProps.install_id,
-    event: name,
-    properties: {
-      ...commonProps,
-      ...result.props,
-      $process_person_profile: false
+  // (5) Enqueue. The transport batches and retries; the disk queue survives quits.
+  enqueueValidated(name, result.props as Record<string, unknown>)
+}
+
+function persistTelemetry(update: { optedIn: boolean; noticeVersion?: number }): void {
+  if (!storeRef) {
+    return
+  }
+  const settings = storeRef.getSettings()
+  // Deep-merge (persistence.ts updateSettings) so flipping `optedIn` won't clobber `installId`.
+  storeRef.updateSettings({
+    telemetry: {
+      ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
+      ...update
     }
   })
 }
@@ -207,83 +211,39 @@ export async function setOptIn(via: OptInVia, optedIn: boolean): Promise<void> {
   if (!storeRef) {
     return
   }
-  const settings = storeRef.getSettings()
-  const telemetryBeforeUpdate = settings.telemetry
-  const wasPendingBanner =
-    telemetryBeforeUpdate?.existedBeforeTelemetryRelease === true &&
-    telemetryBeforeUpdate.optedIn === null
-  // Deep-merge (persistence.ts:552) so flipping `optedIn` won't clobber `installId` / `existedBeforeTelemetryRelease`.
-  storeRef.updateSettings({
-    telemetry: {
-      ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
-      optedIn
-    }
-  })
-
-  const client = posthog
   if (optedIn) {
-    if (client) {
-      await client.optIn()
-    }
-    if (wasPendingBanner) {
-      trackAppOpenedOnce()
-    }
+    persistTelemetry({ optedIn })
     track('telemetry_opted_in', { via })
-  } else {
-    if (!client) {
-      return
-    }
-    // Fire before disabling the SDK — the one event that must transmit against the new preference. Capture directly (not
-    // `track()`, which would drop it on `user_opt_out`); await enqueue since posthog-node captures async and must confirm before optOut().
-    try {
-      if (!shuttingDown && commonProps && consumeBurstToken('telemetry_opted_out')) {
-        const validated = validate('telemetry_opted_out', { via })
-        if (validated.ok) {
-          const uuid = randomUUID()
-          const enqueued = waitForCaptureEnqueue(client, 'telemetry_opted_out', uuid)
-          client.capture({
-            distinctId: commonProps.install_id,
-            event: 'telemetry_opted_out',
-            uuid,
-            properties: {
-              ...commonProps,
-              ...validated.props,
-              $process_person_profile: false
-            }
-          })
-          if (!(await enqueued)) {
-            console.warn('[telemetry] telemetry_opted_out did not enqueue before SDK opt-out')
-          }
-        }
-      }
-    } catch (err) {
-      console.warn('[telemetry] telemetry_opted_out capture failed before SDK opt-out:', err)
-    } finally {
-      await client.optOut()
+    return
+  }
+  // The one event that must go out against the new preference, so the opt-out flow is measurable.
+  // Validated and enqueued directly because `track()` would drop it once consent flips.
+  const consentBefore = resolveConsent(storeRef.getSettings())
+  persistTelemetry({ optedIn })
+  if (
+    consentBefore.effective === 'enabled' &&
+    !shuttingDown &&
+    isTransportEnabled() &&
+    consumeBurstToken('telemetry_opted_out')
+  ) {
+    const validated = validate('telemetry_opted_out', { via })
+    if (validated.ok) {
+      enqueueValidated('telemetry_opted_out', validated.props as Record<string, unknown>)
     }
   }
 }
 
-// Banner ✕: silent persisted opt-in. Separate from `setOptIn` because that always emits a
-// `telemetry_opted_in/out` event; here `app_opened` fires but no opt-in event does. Don't add a
-// `via`/emit param — give a new silent-opt-in surface its own named function.
-export async function persistBannerAcknowledgeWithoutEmitting(): Promise<void> {
+/** First-launch notice: records the answer; nothing was sent before it. */
+export async function answerTelemetryNotice(optedIn: boolean): Promise<void> {
   if (!storeRef) {
     return
   }
-  const settings = storeRef.getSettings()
-  // Fallback only used if the `telemetry` block is absent (migration invariant broken); updateSettings deep-merges it (persistence.ts:560).
-  storeRef.updateSettings({
-    telemetry: {
-      ...(settings.telemetry ?? { installId: '', existedBeforeTelemetryRelease: true }),
-      optedIn: true
-    }
-  })
-  if (posthog) {
-    await posthog.optIn()
+  persistTelemetry({ optedIn, noticeVersion: TELEMETRY_NOTICE_VERSION })
+  if (optedIn) {
+    track('telemetry_opted_in', { via: 'first_launch_notice' })
+    // Why: the notice is the first eligible moment for app_opened this session.
+    trackAppOpenedOnce()
   }
-  // Why: banner resolution is the first eligible moment for app_opened; SDK re-enabled above so capture sees the new consent.
-  trackAppOpenedOnce()
 }
 
 export function trackAppOpenedOnce(): void {
@@ -295,10 +255,43 @@ export function trackAppOpenedOnce(): void {
   track('app_opened', { ...getCohortAtEmit() })
 }
 
+export function getSentEvents(): ReturnType<SentEventsLog['list']> {
+  return sentLog?.list() ?? []
+}
+
+/** New random install ID; queued events tied to the old ID are discarded, not re-labelled. */
+export function resetInstallId(): string | null {
+  if (!storeRef) {
+    return null
+  }
+  const installId = randomUUID()
+  const settings = storeRef.getSettings()
+  storeRef.updateSettings({
+    telemetry: {
+      ...(settings.telemetry ?? { optedIn: true, existedBeforeTelemetryRelease: false }),
+      installId
+    }
+  })
+  queue?.clear()
+  sentLog?.clear()
+  transport?.resetBackoff()
+  if (commonProps) {
+    applyCommonProps(installId)
+  }
+  return installId
+}
+
+export function getInstallId(): string | null {
+  return storeRef?.getSettings().telemetry?.installId ?? null
+}
+
 export async function shutdownTelemetry(): Promise<void> {
   // Set the gate before flush so late IPC-arrived tracks drop instead of enqueuing mid-flush.
+  if (!shuttingDown && sink && commonProps) {
+    track('app_session_ended', { duration_bucket: durationBucket(Date.now() - sessionStartedAt) })
+  }
   shuttingDown = true
-  const instance = posthog
+  const instance = sink
   if (!instance) {
     return
   }
@@ -311,10 +304,10 @@ export async function shutdownTelemetry(): Promise<void> {
   }
 }
 
-// Test-only introspection: `_`-prefixed helpers inject a fake PostHog and observe captures; not a runtime API.
+// Test-only introspection: `_`-prefixed helpers inject a fake sink and observe enqueues; not a runtime API.
 
-export function _setPostHogClientForTests(client: PostHog | null): void {
-  posthog = client
+export function _setSinkForTests(next: TelemetrySink | null): void {
+  sink = next
 }
 
 export function _setCommonPropsForTests(props: CommonProps | null): void {

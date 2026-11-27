@@ -10,6 +10,11 @@ import type {
 } from '../shared/hosted-review'
 import type { WhatsNewGetResult } from '../shared/whats-new'
 import type {
+  SentEventRecord,
+  TelemetryDeletionResult,
+  TelemetryExportResult
+} from '../shared/telemetry-privacy-types'
+import type {
   ProjectPageCreateInput,
   ProjectPageDocument,
   ProjectPageMeta,
@@ -2996,9 +3001,15 @@ export type PreloadApi = {
   }
   /** Read-only effective consent state (+ reason if disabled) — env vars are main-side state the renderer can't read directly. */
   telemetryGetConsentState: () => Promise<TelemetryConsentState>
-  /** Banner ✕ — persist `optedIn = true` silently. Separate channel from `telemetrySetOptIn`,
-   *  whose `via` derivation would wrongly fire `telemetry_opted_in`. Same per-session rate limit. */
-  telemetryAcknowledgeBanner: () => Promise<void>
+  /** First-launch notice answer; ignored unless the notice is pending. Same per-session rate limit. */
+  telemetryAnswerNotice: (optedIn: boolean) => Promise<void>
+  telemetryPrivacy: {
+    getSentEvents: () => Promise<SentEventRecord[]>
+    exportSentEvents: () => Promise<TelemetryExportResult>
+    getInstallId: () => Promise<string | null>
+    resetInstallId: () => Promise<string | null>
+    deleteMyData: () => Promise<TelemetryDeletionResult>
+  }
   settings: {
     get: () => Promise<GlobalSettings>
     /** Synchronous persisted-settings read for startup decisions that can't wait for async hydration. Blocking IPC — call sparingly. */

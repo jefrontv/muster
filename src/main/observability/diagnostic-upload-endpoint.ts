@@ -1,5 +1,8 @@
-// Build-time diagnostic upload routing. Kept outside ipc/diagnostics.ts so
-// crash reporting can attach logs through the same pinned endpoint rules.
+// Diagnostic upload routing. Kept outside ipc/diagnostics.ts so crash
+// reporting can attach logs through the same endpoint rules.
+
+/** Deployed alongside the download page; env overrides let a dev build aim at a local PHP server. */
+export const DEFAULT_DIAGNOSTICS_TOKEN_URL = 'https://muster.tools.efront.dev/diagnostics/token'
 
 export function resolveDiagnosticBuildTokenEndpoint(): string | null {
   const endpoint =
@@ -20,17 +23,13 @@ export function resolveDiagnosticBuildIdentity(): 'stable' | 'rc' | null {
 }
 
 export function resolveDiagnosticTokenEndpoint(): string | null {
-  const buildEndpoint = resolveDiagnosticBuildTokenEndpoint()
-  // Official builds must stay pinned to the CI-substituted endpoint; user env
-  // cannot redirect uploads that the UI labels as going to Orca support.
-  if (resolveDiagnosticBuildIdentity()) {
-    return buildEndpoint
+  for (const name of ['MUSTER_DIAGNOSTICS_TOKEN_URL', 'ORCA_DIAGNOSTICS_TOKEN_URL'] as const) {
+    const fromEnv = process.env[name]?.trim()
+    if (fromEnv) {
+      return fromEnv
+    }
   }
-  const fromEnv = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
-  if (fromEnv && fromEnv.length > 0) {
-    return fromEnv
-  }
-  return buildEndpoint
+  return resolveDiagnosticBuildTokenEndpoint() ?? DEFAULT_DIAGNOSTICS_TOKEN_URL
 }
 
 export function resolveDiagnosticOrcaChannel(): 'stable' | 'rc' | 'dev' {

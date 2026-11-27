@@ -1,4 +1,3 @@
-import type { PostHog } from 'posthog-node'
 import { vi } from 'vitest'
 import type { CommonProps } from '../../shared/telemetry-events'
 import type { GlobalSettings } from '../../shared/types'
@@ -8,22 +7,21 @@ import {
   _enableTransportForTests,
   _resetFirstAppOpenedFiredForTests,
   _setCommonPropsForTests,
-  _setPostHogClientForTests,
   _setShuttingDownForTests,
+  _setSinkForTests,
   _setStoreForTests
 } from './client'
+import type { QueuedEvent } from './event-queue'
 
-export type MockPostHog = {
-  capture: ReturnType<typeof vi.fn>
-  optIn: ReturnType<typeof vi.fn>
-  optOut: ReturnType<typeof vi.fn>
-  shutdown: ReturnType<typeof vi.fn>
-  on: ReturnType<typeof vi.fn>
-  emitForTests: (event: string, payload: unknown) => void
+export type MockSink = {
+  enqueue: ReturnType<typeof vi.fn<(event: QueuedEvent) => void>>
+  shutdown: ReturnType<typeof vi.fn<(timeoutMs: number) => Promise<void>>>
+  /** Event names in enqueue order. */
+  names: () => string[]
 }
 
 export type TelemetryClientTestState = {
-  mock: MockPostHog
+  mock: MockSink
   store: Store
   settings: GlobalSettings
   envStash: Record<string, string | undefined>
@@ -36,41 +34,16 @@ export const BASE_COMMON: CommonProps = {
   os_release: '25.3.0',
   install_id: '00000000-0000-4000-8000-000000000000',
   session_id: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
-  orca_channel: 'stable'
+  channel: 'stable',
+  locale: 'en'
 }
 
-export function makeMockPostHog(): MockPostHog {
-  const listeners = new Map<string, Set<(payload: unknown) => void>>()
-  const emitForTests = (event: string, payload: unknown): void => {
-    for (const listener of listeners.get(event) ?? []) {
-      listener(payload)
-    }
-  }
-
+export function makeMockSink(): MockSink {
+  const enqueue = vi.fn<(event: QueuedEvent) => void>()
   return {
-    capture: vi.fn((message: { event?: string; uuid?: string }) => {
-      queueMicrotask(() => {
-        emitForTests('capture', {
-          event: message.event,
-          uuid: message.uuid
-        })
-      })
-    }),
-    optIn: vi.fn(async () => {}),
-    optOut: vi.fn(async () => {}),
-    shutdown: vi.fn(async () => {}),
-    on: vi.fn((event: string, listener: (payload: unknown) => void) => {
-      let eventListeners = listeners.get(event)
-      if (!eventListeners) {
-        eventListeners = new Set()
-        listeners.set(event, eventListeners)
-      }
-      eventListeners.add(listener)
-      return () => {
-        eventListeners?.delete(listener)
-      }
-    }),
-    emitForTests
+    enqueue,
+    shutdown: vi.fn<(timeoutMs: number) => Promise<void>>(async () => {}),
+    names: () => enqueue.mock.calls.map(([event]) => event.name)
   }
 }
 
@@ -95,6 +68,7 @@ export function makeFakeStore(settings: GlobalSettings): Store {
 
 const CONSENT_ENV_VARS = [
   'DO_NOT_TRACK',
+  'MUSTER_TELEMETRY_DISABLED',
   'ORCA_TELEMETRY_DISABLED',
   'CI',
   'GITHUB_ACTIONS',
@@ -130,7 +104,8 @@ export function setupTelemetryClientTest(
   telemetry: GlobalSettings['telemetry'] = {
     optedIn: true,
     installId: BASE_COMMON.install_id,
-    existedBeforeTelemetryRelease: false
+    existedBeforeTelemetryRelease: false,
+    noticeVersion: 1
   }
 ): TelemetryClientTestState {
   const envStash = stashAndClearConsentEnv()
@@ -138,10 +113,10 @@ export function setupTelemetryClientTest(
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   resetBurstCapsForSession()
 
-  const mock = makeMockPostHog()
+  const mock = makeMockSink()
   const settings = makeFakeSettings(telemetry)
   const store = makeFakeStore(settings)
-  _setPostHogClientForTests(mock as unknown as PostHog)
+  _setSinkForTests(mock)
   _setCommonPropsForTests(BASE_COMMON)
   _setStoreForTests(store)
   _setShuttingDownForTests(false)
@@ -153,7 +128,7 @@ export function setupTelemetryClientTest(
 
 export function cleanupTelemetryClientTest(envStash: Record<string, string | undefined>): void {
   _enableTransportForTests(false)
-  _setPostHogClientForTests(null)
+  _setSinkForTests(null)
   _setCommonPropsForTests(null)
   _setStoreForTests(null)
   _resetFirstAppOpenedFiredForTests()

@@ -187,16 +187,16 @@ export function PrivacyDiagnosticsSection(): React.JSX.Element {
       }
       toast.success(
         translate(
-          'auto.components.settings.PrivacyDiagnosticsSection.13eb2c65a1',
-          'Reference ID copied'
+          'auto.components.settings.PrivacyDiagnosticsSection.bd8e0194d2',
+          'Support code copied'
         )
       )
     } catch {
       if (mountedRef.current) {
         toast.error(
           translate(
-            'auto.components.settings.PrivacyDiagnosticsSection.7a4944595b',
-            'Could not copy reference ID'
+            'auto.components.settings.PrivacyDiagnosticsSection.333a58560b',
+            'Could not copy support code'
           )
         )
       }
@@ -244,8 +244,8 @@ export function PrivacyDiagnosticsSection(): React.JSX.Element {
       <PrivacyDiagnosticsRow
         icon={<FileText className="size-4" />}
         title={translate(
-          'auto.components.settings.PrivacyDiagnosticsSection.af2fc82cde',
-          'Send app diagnostics to support'
+          'auto.components.settings.PrivacyDiagnosticsSection.369d1009bd',
+          'Send app diagnostics to efront support'
         )}
         description={getDiagnosticBundleDescription({ bundle, previewOpened, ticketId })}
       >

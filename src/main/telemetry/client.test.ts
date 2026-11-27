@@ -1,21 +1,25 @@
-// End-to-end behavior of the track() wrapper against a mock PostHog. These
-// tests pin capture payload drift, shutdown gating, burst caps, consent order,
-// and the per-session event ceiling.
+// End-to-end behavior of the track() wrapper against a mock sink. These tests
+// pin the enqueued payload, shutdown gating, burst caps, consent order, and the
+// per-session event ceiling.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CommonProps } from '../../shared/telemetry-events'
 import type { Store } from '../persistence'
 import { _setShuttingDownForTests, track, trackAppOpenedOnce } from './client'
 import {
   BASE_COMMON,
   cleanupTelemetryClientTest,
   setupTelemetryClientTest,
-  type MockPostHog,
+  type MockSink,
   type TelemetryClientTestState
 } from './client-test-harness'
 
+vi.mock('electron', () => ({
+  app: { getVersion: () => '1.0.0', getLocale: () => 'en', getPath: () => '/tmp' },
+  net: { fetch: vi.fn() }
+}))
+
 describe('track()', () => {
   let state: TelemetryClientTestState
-  let mock: MockPostHog
+  let mock: MockSink
   let store: Store
 
   beforeEach(() => {
@@ -28,39 +32,40 @@ describe('track()', () => {
     cleanupTelemetryClientTest(state.envStash)
   })
 
-  it('captures a valid event with merged common + event props and $process_person_profile false', () => {
+  it('enqueues a valid event with session, sequence and validated props only', () => {
+    track('workspace_created', { source: 'command_palette', from_existing_branch: true })
     track('app_opened', {})
-    expect(mock.capture).toHaveBeenCalledTimes(1)
-    const call = mock.capture.mock.calls[0]![0]
-    expect(call.event).toBe('app_opened')
-    expect(call.distinctId).toBe(BASE_COMMON.install_id)
-    expect(call.properties.$process_person_profile).toBe(false)
-    for (const key of Object.keys(BASE_COMMON) as (keyof CommonProps)[]) {
-      expect(call.properties[key]).toBe(BASE_COMMON[key])
-    }
+    expect(mock.enqueue).toHaveBeenCalledTimes(2)
+    const [first] = mock.enqueue.mock.calls[0]!
+    expect(first.name).toBe('workspace_created')
+    expect(first.session_id).toBe(BASE_COMMON.session_id)
+    expect(first.props).toEqual({ source: 'command_palette', from_existing_branch: true })
+    expect(Number.isNaN(Date.parse(first.ts))).toBe(false)
+    const [second] = mock.enqueue.mock.calls[1]!
+    expect(second.seq).toBe(first.seq + 1)
   })
 
-  // Drift-check: the full set of keys on the capture payload is bounded by
-  // CommonProps, EventProps, and {$process_person_profile}. A future SDK
-  // upgrade widening `properties` should fail loudly for review.
-  it('serialized property set is exactly CommonProps plus EventProps plus $process_person_profile', () => {
-    track('workspace_created', { source: 'command_palette', from_existing_branch: true })
-    const call = mock.capture.mock.calls[0]![0]
-    const allowed = new Set([
-      ...Object.keys(BASE_COMMON),
-      'source',
-      'from_existing_branch',
-      '$process_person_profile'
-    ])
-    for (const key of Object.keys(call.properties)) {
-      expect(allowed.has(key)).toBe(true)
-    }
+  it('never puts install identity or common props inside event props', () => {
+    track('app_opened', {})
+    const [event] = mock.enqueue.mock.calls[0]!
+    expect(Object.keys(event.props)).not.toContain('install_id')
+    expect(Object.keys(event.props)).not.toContain('app_version')
   })
 
   it('respects the shutdown gate', () => {
     _setShuttingDownForTests(true)
     track('app_opened', {})
-    expect(mock.capture).not.toHaveBeenCalled()
+    expect(mock.enqueue).not.toHaveBeenCalled()
+  })
+
+  it('drops everything until the usage-data notice is answered', () => {
+    state.settings.telemetry = {
+      optedIn: true,
+      installId: BASE_COMMON.install_id,
+      existedBeforeTelemetryRelease: false
+    }
+    track('app_opened', {})
+    expect(mock.enqueue).not.toHaveBeenCalled()
   })
 
   // Core security-ordering invariant: a compromised renderer of an opted-out
@@ -82,14 +87,14 @@ describe('track()', () => {
       track('app_opened', {})
     }
     expect((store.getSettings as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callsAtBoundary)
-    expect(mock.capture).not.toHaveBeenCalled()
+    expect(mock.enqueue).not.toHaveBeenCalled()
   })
 
   it('enforces per-event burst cap (30 per minute default)', () => {
     for (let i = 0; i < 50; i++) {
       track('app_opened', {})
     }
-    expect(mock.capture).toHaveBeenCalledTimes(30)
+    expect(mock.enqueue).toHaveBeenCalledTimes(30)
   })
 
   it('enforces the per-session 1000-event global ceiling across event names', () => {
@@ -101,23 +106,22 @@ describe('track()', () => {
       vi.advanceTimersByTime(10_000)
       track('app_opened', {})
     }
-    expect(mock.capture).toHaveBeenCalledTimes(1000)
+    expect(mock.enqueue).toHaveBeenCalledTimes(1000)
     vi.useRealTimers()
   })
 
-  it('drops invalid events before calling capture', () => {
+  it('drops invalid events before enqueueing', () => {
     track('agent_error', {
       error_class: 'unknown',
       agent_kind: 'claude-code',
       error_message: 'leaked message'
     } as never)
-    expect(mock.capture).not.toHaveBeenCalled()
+    expect(mock.enqueue).not.toHaveBeenCalled()
   })
 
   it('trackAppOpenedOnce emits app_opened at most once per session', () => {
     trackAppOpenedOnce()
     trackAppOpenedOnce()
-    expect(mock.capture).toHaveBeenCalledTimes(1)
-    expect(mock.capture.mock.calls[0]![0].event).toBe('app_opened')
+    expect(mock.names()).toEqual(['app_opened'])
   })
 })

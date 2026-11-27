@@ -3143,10 +3143,12 @@ export type GlobalSettings = {
   /** Anonymous product-telemetry state; optional until the one-shot Store.load() migration populates it.
    *  Holds only consent + identity, not volatile counters — those would amplify the debounced settings write. */
   telemetry?: {
-    /** New users: true at install. Existing users: null until they resolve the first-launch banner. */
+    /** True by default; null only for pre-notice Orca-era profiles. Nothing sends until the notice is answered. */
     optedIn: boolean | null
-    /** Anonymous UUID v4. Generated on first run. Stable across launches; not surfaced in the UI. */
+    /** Anonymous UUID v4. Generated on first run; shown in the Privacy pane, where the user can reset it. */
     installId: string
+    /** Version of the usage-data notice the user answered; below TELEMETRY_NOTICE_VERSION, nothing sends. */
+    noticeVersion?: number
     /** Cohort marker: true for pre-existing profiles (gates the opt-in banner), false for fresh installs. */
     existedBeforeTelemetryRelease: boolean
   }

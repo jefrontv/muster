@@ -54,8 +54,8 @@ export function PrivacyDiagnosticBundleControls({
         >
           <ActionIcon busy={copyingTicket} icon={<Clipboard className="size-3.5" />} />
           {translate(
-            'auto.components.settings.PrivacyDiagnosticBundleControls.2801d4ce22',
-            'Copy reference ID'
+            'auto.components.settings.PrivacyDiagnosticBundleControls.6fd48e943d',
+            'Copy support code'
           )}
         </Button>
         <Button
@@ -108,8 +108,8 @@ export function PrivacyDiagnosticBundleControls({
         >
           <ActionIcon busy={uploading} icon={<UploadCloud className="size-3.5" />} />
           {translate(
-            'auto.components.settings.PrivacyDiagnosticBundleControls.aca2c8a367',
-            'Send to support'
+            'auto.components.settings.PrivacyDiagnosticBundleControls.b092a5c499',
+            'Send to efront'
           )}
         </Button>
         <Button variant="ghost" size="sm" disabled={discarding} onClick={() => void onDiscard()}>
@@ -150,8 +150,8 @@ export function getDiagnosticBundleDescription({
 }): string {
   if (ticketId) {
     return translate(
-      'auto.components.settings.PrivacyDiagnosticBundleControls.61676df223',
-      'Diagnostics sent. Share this reference ID with support: {{value0}}.',
+      'auto.components.settings.PrivacyDiagnosticBundleControls.8adda8df3d',
+      'Diagnostics sent. Your support code is {{value0}}. Quote it when you contact efront support.',
       { value0: ticketId }
     )
   }
@@ -159,20 +159,20 @@ export function getDiagnosticBundleDescription({
     const size = formatBytes(bundle.bytes)
     if (previewOpened) {
       return translate(
-        'auto.components.settings.PrivacyDiagnosticBundleControls.fd7b3891af',
-        'You opened the review file ({{value0}}). Send that file to support, or discard it.',
+        'auto.components.settings.PrivacyDiagnosticBundleControls.bb3e0268fe',
+        'You opened the review file ({{value0}}). Send that file to efront support, or discard it.',
         { value0: size }
       )
     }
     return translate(
-      'auto.components.settings.PrivacyDiagnosticBundleControls.62340d4439',
-      'Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to support.',
+      'auto.components.settings.PrivacyDiagnosticBundleControls.e03fffe82e',
+      'Your review file is ready ({{value0}}). Open it to see what would be sent, then choose whether to send it to efront support.',
       { value0: size }
     )
   }
   return translate(
-    'auto.components.settings.PrivacyDiagnosticBundleControls.19ec5e29b3',
-    'Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it.'
+    'auto.components.settings.PrivacyDiagnosticBundleControls.bf09bb753c',
+    'Collects recent app activity and errors into a file with secrets, paths and your username removed. You review it first, and nothing is uploaded until you choose to send it.'
   )
 }
 

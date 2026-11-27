@@ -599,12 +599,23 @@ describe('uploadBundle and deleteBundle', () => {
   it('posts deletion requests to the diagnostics delete endpoint for a ticket', async () => {
     const ticketId = generateBundleSubmissionId()
     const seen: string[] = []
+    let body = ''
     const baseUrl = await listen((req, res) => {
       seen.push(req.url ?? '')
-      res.setHeader('content-type', 'application/json')
-      res.end('{}')
+      req.on('data', (chunk: Buffer) => {
+        body += chunk.toString('utf8')
+      })
+      req.on('end', () => {
+        res.setHeader('content-type', 'application/json')
+        res.end('{}')
+      })
     })
-    await deleteBundle({ tokenEndpoint: `${baseUrl}/diagnostics/token`, ticketId })
+    await deleteBundle({
+      tokenEndpoint: `${baseUrl}/diagnostics/token`,
+      ticketId,
+      bundleSubmissionId: 'submission-id-12345678'
+    })
     expect(seen).toEqual([`/diagnostics/delete/${ticketId}`])
+    expect(JSON.parse(body)).toEqual({ bundle_submission_id: 'submission-id-12345678' })
   })
 })

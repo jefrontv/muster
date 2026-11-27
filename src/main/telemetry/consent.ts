@@ -7,7 +7,10 @@
 // the variable on the next launch restores the user's stored preference.
 
 import type { GlobalSettings } from '../../shared/types'
-import type { TelemetryConsentState } from '../../shared/telemetry-consent-types'
+import {
+  TELEMETRY_NOTICE_VERSION,
+  type TelemetryConsentState
+} from '../../shared/telemetry-consent-types'
 
 // Discriminated union instead of a boolean: the Privacy pane (PR 3) needs the
 // `reason` to render the correct "disabled because X" helper text, and the
@@ -79,6 +82,9 @@ export function resolveConsent(settings: GlobalSettings): ConsentState {
     return { effective: 'disabled', reason: 'do_not_track' }
   }
   // Precedence 2: product-specific kill switch.
+  if (isEnvVarTruthy('MUSTER_TELEMETRY_DISABLED')) {
+    return { effective: 'disabled', reason: 'muster_disabled' }
+  }
   if (isEnvVarTruthy('ORCA_TELEMETRY_DISABLED')) {
     return { effective: 'disabled', reason: 'orca_disabled' }
   }
@@ -98,13 +104,17 @@ export function resolveConsent(settings: GlobalSettings): ConsentState {
     return { effective: 'pending_banner' }
   }
 
-  if (t.optedIn === true) {
-    return { effective: 'enabled' }
-  }
   if (t.optedIn === false) {
     return { effective: 'disabled', reason: 'user_opt_out' }
   }
+  // Why: the default is on, but nothing may send until the user has seen and answered the notice.
+  if ((t.noticeVersion ?? 0) < TELEMETRY_NOTICE_VERSION) {
+    return { effective: 'pending_banner' }
+  }
+  if (t.optedIn === true) {
+    return { effective: 'enabled' }
+  }
 
-  // `optedIn === null` — existing-user cohort awaiting banner resolution.
+  // `optedIn === null` after the notice should not happen; fail closed.
   return { effective: 'pending_banner' }
 }

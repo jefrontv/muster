@@ -2399,8 +2399,15 @@ const api = {
     ipcRenderer.invoke('telemetry:track', name, props),
   telemetrySetOptIn: (optedIn: boolean): Promise<void> =>
     ipcRenderer.invoke('telemetry:setOptIn', optedIn),
-  telemetryAcknowledgeBanner: (): Promise<void> =>
-    ipcRenderer.invoke('telemetry:acknowledgeBanner'),
+  telemetryAnswerNotice: (optedIn: boolean): Promise<void> =>
+    ipcRenderer.invoke('telemetry:answerNotice', optedIn),
+  telemetryPrivacy: {
+    getSentEvents: (): Promise<unknown> => ipcRenderer.invoke('telemetry:getSentEvents'),
+    exportSentEvents: (): Promise<unknown> => ipcRenderer.invoke('telemetry:exportSentEvents'),
+    getInstallId: (): Promise<unknown> => ipcRenderer.invoke('telemetry:getInstallId'),
+    resetInstallId: (): Promise<unknown> => ipcRenderer.invoke('telemetry:resetInstallId'),
+    deleteMyData: (): Promise<unknown> => ipcRenderer.invoke('telemetry:deleteMyData')
+  },
   telemetryGetConsentState: (): Promise<TelemetryConsentState> =>
     ipcRenderer.invoke('telemetry:getConsentState'),
 

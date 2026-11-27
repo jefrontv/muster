@@ -1,26 +1,30 @@
-import type { PostHog } from 'posthog-node'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   _enableTransportForTests,
-  _setPostHogClientForTests,
   _setShuttingDownForTests,
-  persistBannerAcknowledgeWithoutEmitting,
+  _setSinkForTests,
+  answerTelemetryNotice,
+  resetInstallId,
   setOptIn,
-  shouldOptOutSdkAtInit,
   shutdownTelemetry
 } from './client'
 import {
   BASE_COMMON,
   cleanupTelemetryClientTest,
-  makeMockPostHog,
+  makeMockSink,
   setupTelemetryClientTest,
-  type MockPostHog,
+  type MockSink,
   type TelemetryClientTestState
 } from './client-test-harness'
 
+vi.mock('electron', () => ({
+  app: { getVersion: () => '1.0.0', getLocale: () => 'en', getPath: () => '/tmp' },
+  net: { fetch: vi.fn() }
+}))
+
 describe('setOptIn()', () => {
   let state: TelemetryClientTestState
-  let mock: MockPostHog
+  let mock: MockSink
 
   beforeEach(() => {
     state = setupTelemetryClientTest()
@@ -31,77 +35,42 @@ describe('setOptIn()', () => {
     cleanupTelemetryClientTest(state.envStash)
   })
 
-  // Ordering invariant: the opt-out event is the one signal that transmits
-  // against the user's new preference. It must reach the SDK queue before
-  // posthog.optOut(), otherwise posthog-node drops it at enqueue time.
-  it('waits for telemetry_opted_out to enqueue before posthog.optOut()', async () => {
-    const order: string[] = []
-    mock.capture.mockImplementation((message: { event?: string; uuid?: string }) => {
-      order.push('capture called')
-      queueMicrotask(() => {
-        order.push('sdk enqueue')
-        mock.emitForTests('capture', {
-          event: message.event,
-          uuid: message.uuid
-        })
-      })
-    })
-    mock.optOut.mockImplementation(async () => {
-      order.push('optOut')
-    })
+  it('persists the opt-out and still enqueues telemetry_opted_out once', async () => {
     await setOptIn('settings', false)
-    expect(order).toEqual(['capture called', 'sdk enqueue', 'optOut'])
+    expect(state.settings.telemetry?.optedIn).toBe(false)
+    expect(mock.names()).toEqual(['telemetry_opted_out'])
   })
 
-  it('fires telemetry_opted_in after posthog.optIn without app_opened for settings opt-in', async () => {
+  it('sends nothing on opt-out when the user was not opted in before', async () => {
+    state.settings.telemetry!.noticeVersion = undefined
+    await setOptIn('settings', false)
+    expect(mock.enqueue).not.toHaveBeenCalled()
+  })
+
+  it('fires telemetry_opted_in without app_opened for settings opt-in', async () => {
     state.settings.telemetry!.optedIn = false
-    const order: string[] = []
-    mock.optIn.mockImplementation(async () => order.push('optIn'))
-    mock.capture.mockImplementation((message: { event?: string }) => {
-      order.push(`capture:${message.event}`)
-    })
     await setOptIn('settings', true)
-    expect(order).toEqual(['optIn', 'capture:telemetry_opted_in'])
+    expect(mock.names()).toEqual(['telemetry_opted_in'])
   })
 
-  it('drops telemetry_opted_in silently in non-official builds', async () => {
+  it('drops telemetry_opted_in silently when the transport is off', async () => {
     state.settings.telemetry!.optedIn = false
-    _setPostHogClientForTests(null)
+    _setSinkForTests(null)
     _enableTransportForTests(false)
-
     await setOptIn('settings', true)
-
-    expect(mock.capture).not.toHaveBeenCalled()
-    expect(console.debug).not.toHaveBeenCalled()
-  })
-
-  it('fires app_opened once after pending-banner opt-in enables the SDK', async () => {
-    state.settings.telemetry = {
-      optedIn: null,
-      installId: BASE_COMMON.install_id,
-      existedBeforeTelemetryRelease: true
-    }
-    const order: string[] = []
-    mock.optIn.mockImplementation(async () => order.push('optIn'))
-    mock.capture.mockImplementation((message: { event?: string }) => {
-      order.push(`capture:${message.event}`)
-    })
-
-    await setOptIn('settings', true)
-
-    expect(order).toEqual(['optIn', 'capture:app_opened', 'capture:telemetry_opted_in'])
+    expect(mock.enqueue).not.toHaveBeenCalled()
   })
 })
 
-describe('persistBannerAcknowledgeWithoutEmitting()', () => {
+describe('answerTelemetryNotice()', () => {
   let state: TelemetryClientTestState
-  let mock: MockPostHog
+  let mock: MockSink
 
   beforeEach(() => {
     state = setupTelemetryClientTest({
-      optedIn: null,
+      optedIn: true,
       installId: BASE_COMMON.install_id,
-      existedBeforeTelemetryRelease: true
+      existedBeforeTelemetryRelease: false
     })
     mock = state.mock
   })
@@ -110,56 +79,54 @@ describe('persistBannerAcknowledgeWithoutEmitting()', () => {
     cleanupTelemetryClientTest(state.envStash)
   })
 
-  it('fires app_opened after re-enabling the SDK and does not emit telemetry_opted_in', async () => {
-    const order: string[] = []
-    mock.optIn.mockImplementation(async () => order.push('optIn'))
-    mock.capture.mockImplementation((message: { event?: string }) => {
-      order.push(`capture:${message.event}`)
-    })
+  it('keeping sharing on records the notice and starts sending', async () => {
+    await answerTelemetryNotice(true)
+    expect(state.settings.telemetry).toMatchObject({ optedIn: true, noticeVersion: 1 })
+    expect(mock.names()).toEqual(['telemetry_opted_in', 'app_opened'])
+  })
 
-    await persistBannerAcknowledgeWithoutEmitting()
-
-    expect(order).toEqual(['optIn', 'capture:app_opened'])
-    expect(state.settings.telemetry?.optedIn).toBe(true)
+  it('turning sharing off records the notice and sends nothing at all', async () => {
+    await answerTelemetryNotice(false)
+    expect(state.settings.telemetry).toMatchObject({ optedIn: false, noticeVersion: 1 })
+    expect(mock.enqueue).not.toHaveBeenCalled()
   })
 })
 
-// Pin the init-time SDK opt-out decision. The bug this prevents: if
-// initTelemetry flipped the SDK optedOut flag for pending_banner, the direct
-// posthog.capture(telemetry_opted_out) on the Turn-off path would be dropped.
-describe('shouldOptOutSdkAtInit()', () => {
-  it('opts out the SDK for every disabled-reason', () => {
-    for (const reason of ['user_opt_out', 'ci', 'do_not_track', 'orca_disabled'] as const) {
-      expect(shouldOptOutSdkAtInit({ effective: 'disabled', reason })).toBe(true)
-    }
+describe('resetInstallId()', () => {
+  let state: TelemetryClientTestState
+
+  beforeEach(() => {
+    state = setupTelemetryClientTest()
   })
 
-  it('does NOT opt out the SDK for pending_banner', () => {
-    expect(shouldOptOutSdkAtInit({ effective: 'pending_banner' })).toBe(false)
+  afterEach(() => {
+    cleanupTelemetryClientTest(state.envStash)
   })
 
-  it('does NOT opt out the SDK for enabled', () => {
-    expect(shouldOptOutSdkAtInit({ effective: 'enabled' })).toBe(false)
+  it('stores a new random UUID', () => {
+    const next = resetInstallId()
+    expect(next).toMatch(/^[0-9a-f-]{36}$/)
+    expect(next).not.toBe(BASE_COMMON.install_id)
+    expect(state.settings.telemetry?.installId).toBe(next)
   })
 })
 
 describe('shutdownTelemetry()', () => {
   afterEach(() => {
     _setShuttingDownForTests(false)
-    _setPostHogClientForTests(null)
+    _setSinkForTests(null)
   })
 
-  it('sets the shutdown gate and calls posthog.shutdown(2000)', async () => {
-    const mock = makeMockPostHog()
-    _setPostHogClientForTests(mock as unknown as PostHog)
+  it('sets the shutdown gate and flushes the sink with a 2s cap', async () => {
+    const mock = makeMockSink()
+    _setSinkForTests(mock)
     _setShuttingDownForTests(false)
     await shutdownTelemetry()
     expect(mock.shutdown).toHaveBeenCalledWith(2_000)
-    _setPostHogClientForTests(null)
   })
 
-  it('is a no-op when no client is initialized', async () => {
-    _setPostHogClientForTests(null)
+  it('is a no-op when no sink is initialized', async () => {
+    _setSinkForTests(null)
     await expect(shutdownTelemetry()).resolves.toBeUndefined()
   })
 })

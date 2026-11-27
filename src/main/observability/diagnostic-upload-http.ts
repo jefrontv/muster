@@ -4,11 +4,17 @@ import { URL } from 'node:url'
 
 export const MAX_RESPONSE_BYTES = 1024 * 1024
 
-export function postJsonForJson(url: string, body: unknown, timeoutMs: number): Promise<unknown> {
+export function postJsonForJson(
+  url: string,
+  body: unknown,
+  timeoutMs: number,
+  extraHeaders: Record<string, string> = {}
+): Promise<unknown> {
   return postRaw(
     url,
     JSON.stringify(body),
     {
+      ...extraHeaders,
       'content-type': 'application/json',
       accept: 'application/json'
     },

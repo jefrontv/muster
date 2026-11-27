@@ -5,29 +5,21 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { createPlainNodeEntryGuardPlugin } from './build-plugins/plain-node-entry-guard'
 
-// Why: the telemetry transport is gated by two compile-time constants that
-// only the official CI release workflow sets. Contributor / `pnpm dev` /
-// third-party rebuilds must substitute literal `null` at these sites so
-// `IS_OFFICIAL_BUILD` in `src/main/telemetry/client.ts` evaluates `false`
-// at module load and the track() wrapper short-circuits to console-mirror.
-// The substitution happens at compile time — there is no runtime env-var
-// fallback — so a curious contributor cannot spoof transmission with a
-// shell export.
-//
-// CI injects real values via GitHub Actions secrets
-// (ORCA_BUILD_IDENTITY='stable' | 'rc', ORCA_POSTHOG_WRITE_KEY=phc_...);
-// every other build path resolves these env vars to undefined, which the
-// JSON.stringify below folds to the literal `null`. Ambient declarations
-// for the two constants live in `src/types/build-constants.d.ts`.
+// Why: the release workflow injects the build channel and the telemetry ingest
+// key (ORCA_BUILD_IDENTITY='stable' | 'rc', MUSTER_TELEMETRY_KEY from a GitHub
+// secret). Every other build resolves these env vars to undefined, which the
+// JSON.stringify below folds to the literal `null`, so dev builds send no usage
+// data unless MUSTER_TELEMETRY_KEY is exported at runtime. Ambient declarations
+// live in `src/types/build-constants.d.ts`.
 const orcaBuildIdentity = process.env.ORCA_BUILD_IDENTITY
 const ORCA_BUILD_IDENTITY_LITERAL =
   orcaBuildIdentity === 'stable' || orcaBuildIdentity === 'rc'
     ? JSON.stringify(orcaBuildIdentity)
     : 'null'
-const orcaPostHogWriteKey = process.env.ORCA_POSTHOG_WRITE_KEY
-const ORCA_POSTHOG_WRITE_KEY_LITERAL =
-  typeof orcaPostHogWriteKey === 'string' && orcaPostHogWriteKey.length > 0
-    ? JSON.stringify(orcaPostHogWriteKey)
+const musterTelemetryKey = process.env.MUSTER_TELEMETRY_KEY
+const MUSTER_TELEMETRY_KEY_LITERAL =
+  typeof musterTelemetryKey === 'string' && musterTelemetryKey.length > 0
+    ? JSON.stringify(musterTelemetryKey)
     : 'null'
 const orcaDiagnosticsTokenUrl = process.env.ORCA_DIAGNOSTICS_TOKEN_URL
 const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL =
@@ -249,7 +241,7 @@ export default defineConfig({
     // above for the full rationale.
     define: {
       ORCA_BUILD_IDENTITY: ORCA_BUILD_IDENTITY_LITERAL,
-      ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
+      MUSTER_TELEMETRY_KEY: MUSTER_TELEMETRY_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BITBUCKET_OAUTH_CLIENT_ID_BAKED: ORCA_BITBUCKET_OAUTH_CLIENT_ID_LITERAL,
       ORCA_BITBUCKET_OAUTH_CLIENT_SECRET_BAKED: ORCA_BITBUCKET_OAUTH_CLIENT_SECRET_LITERAL

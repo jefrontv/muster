@@ -9,7 +9,7 @@ const {
   handleMock,
   trackMock,
   setOptInMock,
-  persistBannerAcknowledgeMock,
+  answerNoticeMock,
   consumeConsentMutationTokenMock,
   getCohortAtEmitMock,
   getOnboardingCohortAtEmitMock
@@ -17,7 +17,7 @@ const {
   handleMock: vi.fn(),
   trackMock: vi.fn(),
   setOptInMock: vi.fn(),
-  persistBannerAcknowledgeMock: vi.fn(),
+  answerNoticeMock: vi.fn(),
   consumeConsentMutationTokenMock: vi.fn(),
   getCohortAtEmitMock: vi.fn(),
   getOnboardingCohortAtEmitMock: vi.fn()
@@ -27,7 +27,7 @@ vi.mock('electron', () => ({ ipcMain: { handle: handleMock } }))
 vi.mock('../telemetry/client', () => ({
   track: trackMock,
   setOptIn: setOptInMock,
-  persistBannerAcknowledgeWithoutEmitting: persistBannerAcknowledgeMock
+  answerTelemetryNotice: answerNoticeMock
 }))
 vi.mock('../telemetry/burst-cap', () => ({
   consumeConsentMutationToken: consumeConsentMutationTokenMock
@@ -35,6 +35,7 @@ vi.mock('../telemetry/burst-cap', () => ({
 vi.mock('../telemetry/cohort-classifier', () => ({
   getCohortAtEmit: getCohortAtEmitMock
 }))
+vi.mock('./telemetry-privacy', () => ({ registerTelemetryPrivacyHandlers: vi.fn() }))
 vi.mock('../telemetry/onboarding-cohort-classifier', () => ({
   getOnboardingCohortAtEmit: getOnboardingCohortAtEmitMock
 }))
@@ -81,7 +82,7 @@ describe('telemetry IPC handlers', () => {
     handleMock.mockReset()
     trackMock.mockReset()
     setOptInMock.mockReset()
-    persistBannerAcknowledgeMock.mockReset()
+    answerNoticeMock.mockReset()
     consumeConsentMutationTokenMock.mockReset()
     consumeConsentMutationTokenMock.mockReturnValue(true)
     getCohortAtEmitMock.mockReset()
@@ -94,7 +95,7 @@ describe('telemetry IPC handlers', () => {
     vi.restoreAllMocks()
   })
 
-  it('registers all four channels', () => {
+  it('registers the consent channels', () => {
     registerWith({
       installId: 'x',
       existedBeforeTelemetryRelease: false,
@@ -102,7 +103,7 @@ describe('telemetry IPC handlers', () => {
     })
     expect(handlers.has('telemetry:track')).toBe(true)
     expect(handlers.has('telemetry:setOptIn')).toBe(true)
-    expect(handlers.has('telemetry:acknowledgeBanner')).toBe(true)
+    expect(handlers.has('telemetry:answerNotice')).toBe(true)
     expect(handlers.has('telemetry:getConsentState')).toBe(true)
   })
 
@@ -384,76 +385,29 @@ describe('telemetry IPC handlers', () => {
 
   // ── telemetry:acknowledgeBanner — silent-persist path ────────────────
 
-  it('routes banner ✕ through persistBannerAcknowledgeWithoutEmitting without invoking setOptIn', () => {
-    // Why the separate channel: reaching setOptIn would derive a `via` and fire `telemetry_opted_in`; acknowledge must persist silently.
-    registerWith({
-      installId: 'x',
-      existedBeforeTelemetryRelease: true,
-      optedIn: null
-    })
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    handler({})
-    expect(persistBannerAcknowledgeMock).toHaveBeenCalledTimes(1)
+  it('records a notice answer while the notice is pending', () => {
+    registerWith({ installId: 'x', existedBeforeTelemetryRelease: false, optedIn: true })
+    void handlers.get('telemetry:answerNotice')!({}, false)
+    expect(answerNoticeMock).toHaveBeenCalledWith(false)
     expect(setOptInMock).not.toHaveBeenCalled()
-    expect(trackMock).not.toHaveBeenCalled()
   })
 
-  it('acknowledgeBanner consumes a consent-mutation token and drops past the cap', () => {
-    registerWith({
-      installId: 'x',
-      existedBeforeTelemetryRelease: true,
-      optedIn: null
-    })
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    consumeConsentMutationTokenMock.mockReturnValue(false)
-    handler({})
-    expect(persistBannerAcknowledgeMock).not.toHaveBeenCalled()
-  })
-
-  // ── telemetry:acknowledgeBanner — state-precondition guard ───────────
-  // Security: guard passes only (existed=true, optedIn=null) and runs before token consumption, blocking a compromised renderer from flipping resolved consent.
-
-  it('acknowledgeBanner rejects an existing user who already opted in', () => {
-    registerWith({
-      installId: 'x',
-      existedBeforeTelemetryRelease: true,
-      optedIn: true
-    })
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    handler({})
-    expect(persistBannerAcknowledgeMock).not.toHaveBeenCalled()
-    expect(consumeConsentMutationTokenMock).not.toHaveBeenCalled()
-  })
-
-  it('acknowledgeBanner rejects an existing user who already opted out', () => {
-    registerWith({
-      installId: 'x',
-      existedBeforeTelemetryRelease: true,
-      optedIn: false
-    })
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    handler({})
-    expect(persistBannerAcknowledgeMock).not.toHaveBeenCalled()
-    expect(consumeConsentMutationTokenMock).not.toHaveBeenCalled()
-  })
-
-  it('acknowledgeBanner rejects the new-user cohort regardless of optedIn', () => {
+  it('ignores a notice answer once the notice was answered', () => {
     registerWith({
       installId: 'x',
       existedBeforeTelemetryRelease: false,
-      optedIn: true
+      optedIn: false,
+      noticeVersion: 1
     })
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    handler({})
-    expect(persistBannerAcknowledgeMock).not.toHaveBeenCalled()
-    expect(consumeConsentMutationTokenMock).not.toHaveBeenCalled()
+    void handlers.get('telemetry:answerNotice')!({}, true)
+    expect(answerNoticeMock).not.toHaveBeenCalled()
   })
 
-  it('acknowledgeBanner rejects a missing telemetry block', () => {
-    registerWith(undefined)
-    const handler = handlers.get('telemetry:acknowledgeBanner')!
-    handler({})
-    expect(persistBannerAcknowledgeMock).not.toHaveBeenCalled()
-    expect(consumeConsentMutationTokenMock).not.toHaveBeenCalled()
+  it('drops non-boolean notice answers and answers past the mutation cap', () => {
+    registerWith({ installId: 'x', existedBeforeTelemetryRelease: false, optedIn: true })
+    void handlers.get('telemetry:answerNotice')!({}, 'yes')
+    consumeConsentMutationTokenMock.mockReturnValue(false)
+    void handlers.get('telemetry:answerNotice')!({}, true)
+    expect(answerNoticeMock).not.toHaveBeenCalled()
   })
 })

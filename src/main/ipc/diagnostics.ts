@@ -36,6 +36,7 @@ import {
   resolveDiagnosticOrcaChannel,
   resolveDiagnosticTokenEndpoint
 } from '../observability/diagnostic-upload-endpoint'
+import { trackDiagnosticsUploaded } from '../telemetry/diagnostics-telemetry'
 
 export type DiagnosticsBundlePreview = Omit<CollectedBundle, 'payload'>
 type UploadBundleIpcResult = UploadBundleResult | { canceled: true }
@@ -52,6 +53,8 @@ type PendingBundle = {
 }
 
 const pendingBundles = new Map<string, PendingBundle>()
+// Why: delete must prove ownership with the submission ID, which only this session still holds.
+const uploadedSubmissionIds = new Map<string, string>()
 
 function prunePendingBundles(now = Date.now()): void {
   for (const [id, pending] of pendingBundles) {
@@ -165,7 +168,7 @@ function getPreviewDirectory(): string {
   } catch {
     base = tmpdir()
   }
-  return join(base, 'orca-diagnostic-bundle-previews')
+  return join(base, 'muster-diagnostic-bundle-previews')
 }
 
 function writeBundlePreviewFile(bundle: CollectedBundle): string {
@@ -196,8 +199,9 @@ async function confirmBundleUpload(bundle: CollectedBundle): Promise<boolean> {
     buttons: ['Send', 'Cancel'],
     defaultId: 1,
     cancelId: 1,
-    title: 'Send this file to support?',
-    message: 'This uploads the redacted app diagnostics file you reviewed.',
+    title: 'Send this file to efront support?',
+    message:
+      'This uploads the app diagnostics file you reviewed to efront. You get a support code to share with us.',
     detail: `Diagnostic ID: ${bundle.bundleSubmissionId}\nDiagnostic records: ${bundle.spanCount}\nSize: ${Math.round(
       bundle.bytes / 1024
     )} KB`
@@ -272,6 +276,8 @@ export function registerDiagnosticsHandlers(): void {
         payload,
         bundleSubmissionId: bundle.bundleSubmissionId
       })
+      uploadedSubmissionIds.set(result.ticketId, bundle.bundleSubmissionId)
+      trackDiagnosticsUploaded('settings', bundle.bytes)
       const uploadedPending = pendingBundles.get(bundle.bundleSubmissionId)
       if (uploadedPending) {
         deletePendingBundle(bundle.bundleSubmissionId)
@@ -304,6 +310,11 @@ export function registerDiagnosticsHandlers(): void {
     if (!tokenEndpoint) {
       throw new Error('diagnostic upload endpoint is not configured for this build')
     }
-    await deleteDiagnosticBundle({ tokenEndpoint, ticketId })
+    const bundleSubmissionId = uploadedSubmissionIds.get(ticketId)
+    if (!bundleSubmissionId) {
+      throw new Error('this file was sent before Muster restarted; ask efront support to delete it')
+    }
+    await deleteDiagnosticBundle({ tokenEndpoint, ticketId, bundleSubmissionId })
+    uploadedSubmissionIds.delete(ticketId)
   })
 }

@@ -15,6 +15,7 @@ import {
   TERMINAL_PANE_SPLIT_SOURCES
 } from './feature-education-telemetry'
 import { FEATURE_WALL_SETUP_STEP_IDS } from './feature-wall-setup-steps'
+import { musterEventSchemas } from './telemetry-events-muster'
 import {
   FEATURE_INTERACTION_CATEGORIES,
   FEATURE_INTERACTION_IDS,
@@ -217,10 +218,10 @@ export type FeatureWallExitActionTelemetry = z.infer<typeof featureWallExitActio
 
 // `env_var` absent — env-var/CI paths override consent at runtime only, never firing an opt-in/out event.
 // `first_launch_notice` absent — the new-user cohort has no first-launch surface; those opt-outs come via `'settings'`.
-export const optInViaSchema = z.enum(['first_launch_banner', 'settings'])
+export const optInViaSchema = z.enum(['first_launch_banner', 'first_launch_notice', 'settings'])
 export type OptInVia = z.infer<typeof optInViaSchema>
 
-// Whitelist of settings emittable on `settings_changed`. `orca_channel` (build-time, not user-togglable) is absent.
+// Whitelist of settings emittable on `settings_changed`. `channel` (build-time, not user-togglable) is absent.
 // The telemetry opt-in toggle is also absent — it fires dedicated `telemetry_opted_in/out` events; listing it would double-fire.
 type BooleanGlobalSettingsKey = {
   // Why: new toggles may be optional for legacy-settings compat but are still boolean once defaulted.
@@ -1238,6 +1239,7 @@ const editorExternalChangeConflictActionSchema = z
 // ── Event registry: the one record the validator consumes ───────────────
 // Versioning: breaking changes (rename/re-mean/remove a key) need a new event name; in-place edits blend pre/post rows unmixably. Additive-optional fields are safe.
 export const eventSchemas = {
+  ...musterEventSchemas,
   app_opened: appOpenedSchema,
   app_starred_orca: appStarredOrcaSchema,
   feature_interaction_usage_bucket_reached: featureInteractionUsageBucketReachedSchema,
@@ -1441,7 +1443,7 @@ export function isOnboardingEvent(name: EventName): boolean {
   return ONBOARDING_COHORT_SET.has(name)
 }
 
-// No `env` discriminator: every transmitted event is from an official CI build (dev/contributor builds only console-mirror).
+// `channel` is `dev` for builds without a release identity (they send only with a runtime key override).
 // The per-field `.max(64)` is the validator's string-length cap — there is no separate post-parse length check.
 export const commonPropsSchema = z
   .object({
@@ -1452,7 +1454,8 @@ export const commonPropsSchema = z
     // `.min(1)`: an empty install_id/session_id would collapse unrelated events into one synthetic user/session, corrupting analytics.
     install_id: z.string().min(1).max(64),
     session_id: z.string().min(1).max(64),
-    orca_channel: z.enum(['stable', 'rc'])
+    channel: z.enum(['stable', 'rc', 'dev']),
+    locale: z.string().max(16)
   })
   .strict()
 export type CommonProps = z.infer<typeof commonPropsSchema>

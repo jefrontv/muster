@@ -135,7 +135,7 @@ describe('diagnostics IPC handlers', () => {
     })
   })
 
-  it('pins official builds to the compile-time diagnostics endpoint', async () => {
+  it('lets a runtime env override win over the compile-time diagnostics endpoint', async () => {
     const bundle = makeBundle({
       bundleSubmissionId: 'bundleabcdefghijklmnop',
       payload: '{"type":"bundle-header"}\n{"safe":true}\n'
@@ -146,7 +146,7 @@ describe('diagnostics IPC handlers', () => {
     }
     globalOverrides.ORCA_BUILD_IDENTITY = 'stable'
     globalOverrides.ORCA_DIAGNOSTICS_TOKEN_URL = 'https://official.example.com/diagnostics/token'
-    process.env.ORCA_DIAGNOSTICS_TOKEN_URL = 'https://attacker.example.com/diagnostics/token'
+    process.env.ORCA_DIAGNOSTICS_TOKEN_URL = 'https://local.example.com/diagnostics/token'
     collectDiagnosticBundleMock.mockReturnValue(bundle)
     readFileSyncMock.mockReturnValue(bundle.payload)
     const collect = handlers.get('diagnostics:collectBundle')!
@@ -158,7 +158,7 @@ describe('diagnostics IPC handlers', () => {
     await upload({}, bundle.bundleSubmissionId)
 
     expect(uploadDiagnosticBundleMock).toHaveBeenCalledWith({
-      tokenEndpoint: 'https://official.example.com/diagnostics/token',
+      tokenEndpoint: 'https://local.example.com/diagnostics/token',
       payload: bundle.payload,
       bundleSubmissionId: bundle.bundleSubmissionId
     })
@@ -329,12 +329,25 @@ describe('diagnostics IPC handlers', () => {
     )
   })
 
-  it('registers and handles bundle deletion by ticket ID', async () => {
-    const deleteBundle = handlers.get('diagnostics:deleteBundle')!
-    await deleteBundle({}, 'ticketabcdefghijklmnop')
+  it('deletes a bundle sent this session with its submission ID as proof', async () => {
+    const bundle = makeBundle({ bundleSubmissionId: 'bundleabcdefghijklmnop' })
+    collectDiagnosticBundleMock.mockReturnValue(bundle)
+    await handlers.get('diagnostics:collectBundle')!({}, 30)
+    await handlers.get('diagnostics:openBundlePreview')!({}, bundle.bundleSubmissionId)
+    await handlers.get('diagnostics:uploadBundle')!({}, bundle.bundleSubmissionId)
+
+    await handlers.get('diagnostics:deleteBundle')!({}, 'ticketabcdefghijklmnop')
     expect(deleteDiagnosticBundleMock).toHaveBeenCalledWith({
       tokenEndpoint: 'https://diagnostics.example.com/diagnostics/token',
-      ticketId: 'ticketabcdefghijklmnop'
+      ticketId: 'ticketabcdefghijklmnop',
+      bundleSubmissionId: 'bundleabcdefghijklmnop'
     })
+  })
+
+  it('refuses to delete a ticket this session did not send', async () => {
+    await expect(
+      handlers.get('diagnostics:deleteBundle')!({}, 'ticketunknownabcdefgh')
+    ).rejects.toThrow(/restarted/)
+    expect(deleteDiagnosticBundleMock).not.toHaveBeenCalled()
   })
 })

@@ -1,4 +1,5 @@
 import { URL } from 'node:url'
+import { musterToolsKeyHeaders } from '../muster-tools-key'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { postBodyForJson, postJsonForJson } from './diagnostic-upload-http'
 
@@ -21,6 +22,8 @@ export type UploadBundleResult = {
 export type DeleteBundleOptions = {
   readonly tokenEndpoint: string
   readonly ticketId: string
+  /** Proof of ownership: the ticket ID is a support code people paste in public places. */
+  readonly bundleSubmissionId: string
 }
 
 type TokenResponse = {
@@ -54,7 +57,8 @@ export async function uploadBundle(opts: UploadBundleOptions): Promise<UploadBun
       bundle_submission_id: opts.bundleSubmissionId,
       bytes
     },
-    TOKEN_REQUEST_TIMEOUT_MS
+    TOKEN_REQUEST_TIMEOUT_MS,
+    musterToolsKeyHeaders()
   )) as TokenResponse
   if (
     typeof tokenRes.token !== 'string' ||
@@ -97,7 +101,12 @@ export async function uploadBundle(opts: UploadBundleOptions): Promise<UploadBun
 
 export async function deleteBundle(opts: DeleteBundleOptions): Promise<void> {
   const endpoint = resolveDeleteEndpoint(opts.tokenEndpoint, opts.ticketId)
-  await postJsonForJson(endpoint, {}, TOKEN_REQUEST_TIMEOUT_MS)
+  await postJsonForJson(
+    endpoint,
+    { bundle_submission_id: opts.bundleSubmissionId },
+    TOKEN_REQUEST_TIMEOUT_MS,
+    musterToolsKeyHeaders()
+  )
 }
 
 /**

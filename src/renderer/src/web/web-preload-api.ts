@@ -826,7 +826,18 @@ function createWebPreloadApi(): Partial<PreloadApi> {
     telemetrySetOptIn: () => Promise.resolve(),
     telemetryGetConsentState: () =>
       Promise.resolve({ optedIn: false, source: 'default', blockedByEnv: false } as never),
-    telemetryAcknowledgeBanner: () => Promise.resolve()
+    telemetryAnswerNotice: () => Promise.resolve(),
+    telemetryPrivacy: {
+      getSentEvents: () => Promise.resolve([]),
+      exportSentEvents: () => Promise.resolve({ ok: true as const, saved: false }),
+      getInstallId: () => Promise.resolve(null),
+      resetInstallId: () => Promise.resolve(null),
+      deleteMyData: () =>
+        Promise.resolve({
+          ok: false as const,
+          error: 'Usage data controls are unavailable on web.'
+        })
+    }
   }
 }
 

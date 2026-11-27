@@ -64,7 +64,7 @@ import {
   useSystemPrefersDark
 } from './components/terminal-pane/use-system-prefers-dark'
 import RightSidebar from './components/right-sidebar'
-import { TelemetryFirstLaunchSurface } from './components/TelemetryFirstLaunchSurface'
+import { TelemetryNoticeDialog } from './components/TelemetryNoticeDialog'
 import { ZoomOverlay } from './components/ZoomOverlay'
 import { onOnboardingReopened } from './components/onboarding/show-onboarding-event'
 import { shouldShowOnboarding } from './components/onboarding/should-show-onboarding'
@@ -2658,14 +2658,14 @@ function App(): React.JSX.Element {
                 </RecoverableRenderErrorBoundary>
               </Suspense>
             ) : null}
-            {/* Why: mount at App root to render once per session; internal cohort gate limits it to pre-telemetry users — see telemetry-plan.md §First-launch experience. */}
+            {/* Why: mount at App root; it renders only while main reports the usage-data notice as unanswered. */}
             <RecoverableRenderErrorBoundary
               boundaryId="overlay.telemetry-first-launch"
               surface="overlay"
               resetKey={settings?.telemetry?.optedIn ?? 'unknown'}
               compact
             >
-              <TelemetryFirstLaunchSurface />
+              <TelemetryNoticeDialog />
             </RecoverableRenderErrorBoundary>
             <RecoverableRenderErrorBoundary
               boundaryId="overlay.zoom"

@@ -1,20 +1,21 @@
-// IPC surface for telemetry: `track`, `setOptIn`, `acknowledgeBanner`, and read-only
+// IPC surface for telemetry: `track`, `setOptIn`, `answerNotice`, and read-only
 // `getConsentState`. Renderer track calls funnel into the same `track()` as main-originated
 // events; the validator there is the single enforcement point, not this file.
 //
 // Threat model: the renderer displays attacker-controllable content (agent output, MCP
 // responses, markdown, diffs), so an XSS-equivalent bug lets an attacker call
 // `window.api.telemetry*`. These handlers fail closed: strict main-side type narrows (TS
-// types don't survive IPC), a ≤5/session consent-mutation cap (covers `acknowledgeBanner`
+// types don't survive IPC), a ≤5/session consent-mutation cap (covers `answerNotice`
 // too), and `via` derived from main-owned state — never passed over the wire, so a
 // compromised renderer can't misreport it.
 
 import { ipcMain } from 'electron'
 import { consumeConsentMutationToken } from '../telemetry/burst-cap'
-import { persistBannerAcknowledgeWithoutEmitting, setOptIn, track } from '../telemetry/client'
+import { answerTelemetryNotice, setOptIn, track } from '../telemetry/client'
 import { getCohortAtEmit } from '../telemetry/cohort-classifier'
 import { getOnboardingCohortAtEmit } from '../telemetry/onboarding-cohort-classifier'
 import { resolveConsent, type ConsentState } from '../telemetry/consent'
+import { registerTelemetryPrivacyHandlers } from './telemetry-privacy'
 import type { Store } from '../persistence'
 import { isCohortExtendedEvent, isOnboardingEvent } from '../../shared/telemetry-events'
 import type { EventName, EventProps } from '../../shared/telemetry-events'
@@ -33,7 +34,7 @@ const MAIN_OWNED_TELEMETRY_EVENTS = new Set<EventName>([
  * Called BEFORE any mutation so the snapshot reflects the pre-click world.
  * Existing-user notice "Turn off" → `first_launch_banner`; any other flip → `settings`
  * (new users have no first-launch surface, so their opt-outs always tag `settings`; see telemetry-plan.md).
- * (The ✕ silent-acknowledge path routes through `telemetry:acknowledgeBanner`, not here.)
+ * (The first-launch notice answers through `telemetry:answerNotice`, not here.)
  */
 function deriveOptInVia(store: Store, incomingOptedIn: boolean): OptInVia {
   const telemetry = store.getSettings().telemetry
@@ -104,22 +105,22 @@ export function registerTelemetryHandlers(store: Store): void {
     return resolveConsent(storeRef.getSettings())
   })
 
-  ipcMain.handle('telemetry:acknowledgeBanner', (_event): Promise<void> | void => {
-    // Banner ✕: persist optedIn=true WITHOUT emitting — routing through setOptIn would fire telemetry_opted_in, which the silent-acknowledge contract forbids.
-    if (!storeRef) {
+  ipcMain.handle('telemetry:answerNotice', (_event, optedIn: unknown): Promise<void> | void => {
+    if (typeof optedIn !== 'boolean' || !storeRef) {
       return
     }
-    // Only valid while the notice is pending (existedBefore=true, optedIn=null); any other state is a renderer silently flipping optedIn after opt-out.
-    const telemetry = storeRef.getSettings().telemetry
-    if (telemetry?.existedBeforeTelemetryRelease !== true || telemetry?.optedIn !== null) {
+    // Only valid while the notice is pending; any other state would let a renderer silently re-enable after opt-out.
+    if (resolveConsent(storeRef.getSettings()).effective !== 'pending_banner') {
       return
     }
-    // Rate-limit even this silent path: unbounded acknowledge calls are a disk-write amplification vector.
+    // Rate-limit even this path: unbounded answers are a disk-write amplification vector.
     if (!consumeConsentMutationToken()) {
       return
     }
-    return persistBannerAcknowledgeWithoutEmitting()
+    return answerTelemetryNotice(optedIn)
   })
+
+  registerTelemetryPrivacyHandlers()
 }
 
 // Test-only reset so tests can re-register handlers without leaking store state between describes.

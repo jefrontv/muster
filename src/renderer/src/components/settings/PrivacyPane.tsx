@@ -7,10 +7,11 @@ import { Label } from '../ui/label'
 import { getConsentState, setOptIn as telemetrySetOptIn } from '../../lib/telemetry'
 import { useAppStore } from '../../store'
 import { PrivacyDiagnosticsSection } from './PrivacyDiagnosticsSection'
+import { PrivacyUsageDataSection } from './PrivacyUsageDataSection'
 import { translate } from '@/i18n/i18n'
 import { Switch } from '@/components/ui/switch'
 
-export type EnvBlockedReason = 'do_not_track' | 'orca_disabled' | 'ci'
+export type EnvBlockedReason = 'do_not_track' | 'orca_disabled' | 'muster_disabled' | 'ci'
 export type BlockedReason = { kind: 'env'; reason: EnvBlockedReason }
 
 type PrivacyPaneProps = {
@@ -27,6 +28,7 @@ export function isEnvBlocked(consent: TelemetryConsentState | null): consent is 
     consent?.effective === 'disabled' &&
     (consent.reason === 'do_not_track' ||
       consent.reason === 'orca_disabled' ||
+      consent.reason === 'muster_disabled' ||
       consent.reason === 'ci')
   )
 }
@@ -37,6 +39,9 @@ export function envVarNameForReason(reason: EnvBlockedReason): string {
   }
   if (reason === 'orca_disabled') {
     return 'ORCA_TELEMETRY_DISABLED'
+  }
+  if (reason === 'muster_disabled') {
+    return 'MUSTER_TELEMETRY_DISABLED'
   }
   return 'CI'
 }
@@ -99,8 +104,8 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
           </div>
           <p className="text-xs text-muted-foreground">
             {translate(
-              'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Help us figure out what to build next. Muster sends anonymous counts of which features you use and where things break.'
+              'auto.components.settings.PrivacyPane.44ad0bd3ea',
+              'Help efront improve Muster. When on, Muster sends anonymous counts of which features you use and where errors happen. It never sends file contents, paths, names, prompts or terminal output.'
             )}
           </p>
         </div>
@@ -117,6 +122,7 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
       </div>
 
       {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
+      <PrivacyUsageDataSection />
       <PrivacyDiagnosticsSection />
     </div>
   )

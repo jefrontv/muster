@@ -1,24 +1,16 @@
 // Ambient declarations for compile-time constants substituted by the build
-// configs. The telemetry constants live in electron-vite's main `define`
-// block; contributor / `pnpm dev` / third-party builds substitute literal
-// `null`, which `IS_OFFICIAL_BUILD` in `src/main/telemetry/client.ts`
-// evaluates to `false` at module load — such builds console-mirror only.
-//
-// The CI release workflow (and only the CI release workflow) provides real
-// values via GitHub Actions secrets. There is no runtime env-var fallback;
-// the substitution happens at compile time so a curious contributor cannot
-// spoof transmission with a shell export.
-//
-declare const ORCA_BUILD_IDENTITY: 'stable' | 'rc' | null
-declare const ORCA_POSTHOG_WRITE_KEY: string | null
+// configs (electron-vite's main `define` block). Contributor and `pnpm dev`
+// builds substitute literal `null`; the release workflow provides real values
+// from GitHub Actions secrets.
 
-// Diagnostic-bundle upload endpoint for Mode 3 (telemetry-error-tracking.md
-// §Endpoint contract). Substituted by CI; `null` in contributor builds, at
-// which point the upload IPC handler returns "endpoint not configured"
-// rather than POSTing to a placeholder. The dev escape hatch is the
-// `ORCA_DIAGNOSTICS_TOKEN_URL` env var, which env wins so a developer can
-// point a packaged build at a staging server without re-running the
-// release pipeline.
+// Release channel; `null` reports as `dev` in telemetry and bundle headers.
+declare const ORCA_BUILD_IDENTITY: 'stable' | 'rc' | null
+// Usage-telemetry ingest key. `null` keeps the transport off unless
+// MUSTER_TELEMETRY_KEY is set at runtime (src/main/telemetry/telemetry-endpoint.ts).
+declare const MUSTER_TELEMETRY_KEY: string | null
+
+// Diagnostic-bundle token endpoint override. `null` falls back to the
+// muster.tools default; MUSTER_DIAGNOSTICS_TOKEN_URL at runtime wins over both.
 declare const ORCA_DIAGNOSTICS_TOKEN_URL: string | null
 
 // Bitbucket OAuth consumer for the desktop Connect flow. Substituted by CI

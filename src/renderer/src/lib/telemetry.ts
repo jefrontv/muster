@@ -59,17 +59,16 @@ export async function getConsentState(): Promise<TelemetryConsentState> {
   }
 }
 
-// Banner ✕ = silent persisted opt-in: unlike setOptIn(true) it must NOT emit telemetry_opted_in (user declined to intervene, didn't opt in).
-// Returns a Promise (resolves, never rejects) so callers can await ordering a settings fetch after the acknowledge persists.
-export function acknowledgeBanner(): Promise<void> {
+// Resolves, never rejects, so callers can await a settings fetch after the answer persists.
+export function answerNotice(optedIn: boolean): Promise<void> {
   try {
     return (
-      window.api?.telemetryAcknowledgeBanner?.()?.catch((err) => {
-        console.warn('[telemetry] IPC acknowledgeBanner failed', err)
+      window.api?.telemetryAnswerNotice?.(optedIn)?.catch((err) => {
+        console.warn('[telemetry] IPC answerNotice failed', err)
       }) ?? Promise.resolve()
     )
   } catch (err) {
-    console.warn('[telemetry] IPC acknowledgeBanner threw synchronously', err)
+    console.warn('[telemetry] IPC answerNotice threw synchronously', err)
     return Promise.resolve()
   }
 }

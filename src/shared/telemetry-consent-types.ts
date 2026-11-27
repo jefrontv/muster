@@ -8,10 +8,13 @@
 // this exact shape and the Privacy pane renders helper text by pattern-
 // matching the `reason` without re-deriving the rules.
 
+/** Bump to show the usage-data notice again after a material change to what is collected. */
+export const TELEMETRY_NOTICE_VERSION = 1
+
 export type TelemetryConsentState =
   | { effective: 'enabled' }
   | {
       effective: 'disabled'
-      reason: 'do_not_track' | 'orca_disabled' | 'ci' | 'user_opt_out'
+      reason: 'do_not_track' | 'orca_disabled' | 'muster_disabled' | 'ci' | 'user_opt_out'
     }
   | { effective: 'pending_banner' }

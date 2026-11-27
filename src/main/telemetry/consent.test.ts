@@ -4,8 +4,11 @@ import { resolveConsent, _resetMisconfigWarnCacheForTests } from './consent'
 
 // A minimal GlobalSettings stub — the resolver only reads `settings.telemetry`,
 // so we cast through `unknown` rather than enumerating every unrelated field.
+// Defaults to an answered notice; pass `noticeVersion` explicitly to test the pre-notice gate.
 function settingsWithTelemetry(telemetry: GlobalSettings['telemetry']): GlobalSettings {
-  return { telemetry } as unknown as GlobalSettings
+  return {
+    telemetry: telemetry ? { noticeVersion: 1, ...telemetry } : telemetry
+  } as unknown as GlobalSettings
 }
 
 // Keys cleared after each test so one case's env setup cannot leak into the
@@ -13,6 +16,7 @@ function settingsWithTelemetry(telemetry: GlobalSettings['telemetry']): GlobalSe
 // and restore explicitly.
 const ENV_KEYS_UNDER_TEST = [
   'DO_NOT_TRACK',
+  'MUSTER_TELEMETRY_DISABLED',
   'ORCA_TELEMETRY_DISABLED',
   'CI',
   'GITHUB_ACTIONS',
@@ -44,6 +48,47 @@ describe('resolveConsent', () => {
         process.env[k] = savedEnv[k]
       }
     }
+  })
+
+  // ── Usage-data notice gate ──────────────────────────────────────────
+
+  it('stays pending until the usage-data notice is answered, even when opted in', () => {
+    expect(
+      resolveConsent(
+        settingsWithTelemetry({
+          optedIn: true,
+          installId: 'x',
+          existedBeforeTelemetryRelease: false,
+          noticeVersion: undefined
+        })
+      )
+    ).toEqual({ effective: 'pending_banner' })
+  })
+
+  it('keeps an explicit opt-out disabled before the notice is answered', () => {
+    expect(
+      resolveConsent(
+        settingsWithTelemetry({
+          optedIn: false,
+          installId: 'x',
+          existedBeforeTelemetryRelease: true,
+          noticeVersion: undefined
+        })
+      )
+    ).toEqual({ effective: 'disabled', reason: 'user_opt_out' })
+  })
+
+  it('returns muster_disabled when MUSTER_TELEMETRY_DISABLED=1', () => {
+    process.env.MUSTER_TELEMETRY_DISABLED = '1'
+    expect(
+      resolveConsent(
+        settingsWithTelemetry({
+          optedIn: true,
+          installId: 'x',
+          existedBeforeTelemetryRelease: false
+        })
+      )
+    ).toEqual({ effective: 'disabled', reason: 'muster_disabled' })
   })
 
   // ── Env-var overrides (non-persistent, highest precedence) ──────────
