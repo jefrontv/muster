@@ -29,7 +29,8 @@ export type TelemetryTransportOptions = {
   readonly flushAtEvents?: number
 }
 
-const FLUSH_INTERVAL_MS = 60_000
+// The server allows 60 batches per install per hour; idle flushes stay well under that.
+const FLUSH_INTERVAL_MS = 5 * 60_000
 const FLUSH_AT_EVENTS = 50
 const MAX_EVENTS_PER_BATCH = 50
 const MAX_BATCH_JSON_BYTES = 64 * 1024
