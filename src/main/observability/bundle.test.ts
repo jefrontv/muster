@@ -58,6 +58,34 @@ describe('bundle — submission ID', () => {
 })
 
 describe('bundle — collection', () => {
+  it('scrubs local and remote paths out of span attributes and stack causes', () => {
+    writeFileSync(
+      traceFile,
+      makeNDJSON([
+        makeSpan({
+          attributes: {
+            cwd: '/Users/someone/Sites/client-project',
+            remote: '/home/deploy/www/site'
+          },
+          exit: { _tag: 'Failure', cause: 'Error at C:\\Users\\someone\\proj\\file.ts:3' }
+        })
+      ])
+    )
+    const bundle = collectBundle({
+      traceFilePath: traceFile,
+      maxFiles: 10,
+      appVersion: '1.2.3',
+      platform: 'darwin',
+      arch: 'arm64',
+      osRelease: '24.0.0',
+      orcaChannel: 'dev'
+    })
+    expect(bundle.payload).not.toContain('someone')
+    expect(bundle.payload).not.toContain('client-project')
+    expect(bundle.payload).not.toContain('/home/deploy')
+    expect(bundle.payload).toContain('[path]/file.ts:3')
+  })
+
   it('emits a header line with bundle_submission_id, app_version, platform', () => {
     writeFileSync(traceFile, makeNDJSON([makeSpan()]))
     const bundle = collectBundle({

@@ -8,6 +8,8 @@
 
 import { randomBytes } from 'node:crypto'
 import { readFileSync, statSync } from 'node:fs'
+import { hostname, userInfo } from 'node:os'
+import { scrubPrivateValue, type PathScrubOptions } from '../../shared/path-scrubbing'
 import { MAX_BUNDLE_BYTES } from './diagnostic-bundle-limits'
 import { listRotatedFiles } from './local-file-sink'
 import { redactValue } from './redactor'
@@ -86,6 +88,7 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
     schema_version: 1
   }
 
+  const scrubOptions = machineScrubOptions()
   const headerLine = JSON.stringify({ type: 'bundle-header', ...header })
   const lines: string[] = [headerLine]
   let spanCount = 0
@@ -147,7 +150,10 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
       }
 
       // Second redaction pass (server mode) catches nested auth fields and strips identity keys before preview.
-      const redacted = JSON.stringify(redactValue(parsed, 'server'))
+      // Why: spans carry cwd, worktree and SSH remote paths; bundles must not reveal users or projects.
+      const redacted = JSON.stringify(
+        scrubPrivateValue(redactValue(parsed, 'server'), scrubOptions)
+      )
       const redactedBytes = Buffer.byteLength(redacted) + 1
       if (redactedBytes > maxRecordBytes) {
         // Skip a single oversized record so it can't suppress every smaller span behind it.
@@ -170,6 +176,18 @@ export function collectBundle(opts: CollectBundleOptions): CollectedBundle {
     bytes: Buffer.byteLength(payload),
     spanCount
   }
+}
+
+function machineScrubOptions(): PathScrubOptions {
+  const literals: string[] = []
+  try {
+    literals.push(userInfo().username)
+  } catch {
+    // userInfo throws when the uid has no passwd entry (some containers).
+  }
+  const host = hostname()
+  literals.push(host, host.replace(/\.local$/i, ''))
+  return { identityLiterals: literals }
 }
 
 // ── Bundle submission ID ─────────────────────────────────────────────────
