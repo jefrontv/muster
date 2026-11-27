@@ -22,25 +22,14 @@
       },
       "channel": {
         "type": "string",
-        "enum": [
-          "stable",
-          "rc",
-          "dev"
-        ]
+        "enum": ["stable", "rc", "dev"]
       },
       "locale": {
         "type": "string",
         "maxLength": 16
       }
     },
-    "required": [
-      "app_version",
-      "platform",
-      "arch",
-      "os_release",
-      "channel",
-      "locale"
-    ],
+    "required": ["app_version", "platform", "arch", "os_release", "channel", "locale"],
     "additionalProperties": false
   },
   "events": {
@@ -70,10 +59,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "item",
-        "time_since_completed_ms"
-      ],
+      "required": ["item", "time_since_completed_ms"],
       "additionalProperties": false
     },
     "add_repo_default_checkout_handoff": {
@@ -95,10 +81,7 @@
         },
         "result": {
           "type": "string",
-          "enum": [
-            "opened_default_checkout",
-            "revealed_project"
-          ]
+          "enum": ["opened_default_checkout", "revealed_project"]
         },
         "reason": {
           "type": "string",
@@ -120,11 +103,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source",
-        "result",
-        "reason"
-      ],
+      "required": ["source", "result", "reason"],
       "additionalProperties": false
     },
     "add_repo_existing_workspaces_detected": {
@@ -205,18 +184,11 @@
         },
         "surface": {
           "type": "string",
-          "enum": [
-            "onboarding",
-            "sidebar"
-          ]
+          "enum": ["onboarding", "sidebar"]
         },
         "runtime_kind": {
           "type": "string",
-          "enum": [
-            "local",
-            "runtime",
-            "ssh"
-          ]
+          "enum": ["local", "runtime", "ssh"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -225,12 +197,7 @@
         },
         "action": {
           "type": "string",
-          "enum": [
-            "import_group",
-            "import_separate",
-            "open_as_folder",
-            "back"
-          ]
+          "enum": ["import_group", "import_separate", "open_as_folder", "back"]
         },
         "found_count": {
           "type": "integer",
@@ -239,14 +206,7 @@
         },
         "found_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "selected_count": {
           "type": "integer",
@@ -255,14 +215,7 @@
         },
         "selected_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "all_selected": {
           "type": "boolean"
@@ -292,18 +245,11 @@
         },
         "surface": {
           "type": "string",
-          "enum": [
-            "onboarding",
-            "sidebar"
-          ]
+          "enum": ["onboarding", "sidebar"]
         },
         "runtime_kind": {
           "type": "string",
-          "enum": [
-            "local",
-            "runtime",
-            "ssh"
-          ]
+          "enum": ["local", "runtime", "ssh"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -312,18 +258,11 @@
         },
         "mode": {
           "type": "string",
-          "enum": [
-            "group",
-            "separate"
-          ]
+          "enum": ["group", "separate"]
         },
         "outcome": {
           "type": "string",
-          "enum": [
-            "success",
-            "partial_failure",
-            "failed"
-          ]
+          "enum": ["success", "partial_failure", "failed"]
         },
         "found_count": {
           "type": "integer",
@@ -332,14 +271,7 @@
         },
         "found_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "selected_count": {
           "type": "integer",
@@ -348,14 +280,7 @@
         },
         "selected_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "imported_count": {
           "type": "integer",
@@ -364,14 +289,7 @@
         },
         "imported_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "already_known_count": {
           "type": "integer",
@@ -380,14 +298,7 @@
         },
         "already_known_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "failed_count": {
           "type": "integer",
@@ -396,14 +307,7 @@
         },
         "failed_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "all_selected": {
           "type": "boolean"
@@ -440,18 +344,11 @@
         },
         "surface": {
           "type": "string",
-          "enum": [
-            "onboarding",
-            "sidebar"
-          ]
+          "enum": ["onboarding", "sidebar"]
         },
         "runtime_kind": {
           "type": "string",
-          "enum": [
-            "local",
-            "runtime",
-            "ssh"
-          ]
+          "enum": ["local", "runtime", "ssh"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -460,19 +357,11 @@
         },
         "result": {
           "type": "string",
-          "enum": [
-            "review_shown",
-            "git_repo",
-            "no_nested_repos",
-            "scan_failed"
-          ]
+          "enum": ["review_shown", "git_repo", "no_nested_repos", "scan_failed"]
         },
         "selected_path_kind": {
           "type": "string",
-          "enum": [
-            "git_repo",
-            "non_git_folder"
-          ]
+          "enum": ["git_repo", "non_git_folder"]
         },
         "found_count": {
           "type": "integer",
@@ -481,14 +370,7 @@
         },
         "found_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4-7",
-            "8-15",
-            "16+"
-          ]
+          "enum": ["0", "1", "2-3", "4-7", "8-15", "16+"]
         },
         "truncated": {
           "type": "boolean"
@@ -515,14 +397,7 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": [
-            "open_primary",
-            "create_worktree",
-            "configure",
-            "skip",
-            "open_existing",
-            "back"
-          ]
+          "enum": ["open_primary", "create_worktree", "configure", "skip", "open_existing", "back"]
         },
         "source": {
           "type": "string",
@@ -550,9 +425,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "action"
-      ],
+      "required": ["action"],
       "additionalProperties": false
     },
     "agent_error": {
@@ -561,11 +434,7 @@
       "properties": {
         "error_class": {
           "type": "string",
-          "enum": [
-            "binary_not_found",
-            "paste_readiness_timeout",
-            "unknown"
-          ]
+          "enum": ["binary_not_found", "paste_readiness_timeout", "unknown"]
         },
         "agent_kind": {
           "type": "string",
@@ -613,10 +482,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "error_class",
-        "agent_kind"
-      ],
+      "required": ["error_class", "agent_kind"],
       "additionalProperties": false
     },
     "agent_hook_install_failed": {
@@ -644,20 +510,10 @@
         },
         "error_class": {
           "type": "string",
-          "enum": [
-            "permission_denied",
-            "not_found",
-            "read_only",
-            "busy",
-            "invalid_config",
-            "other"
-          ]
+          "enum": ["permission_denied", "not_found", "read_only", "busy", "invalid_config", "other"]
         }
       },
-      "required": [
-        "agent",
-        "error_class"
-      ],
+      "required": ["agent", "error_class"],
       "additionalProperties": false
     },
     "agent_hook_unattributed": {
@@ -666,15 +522,10 @@
       "properties": {
         "reason": {
           "type": "string",
-          "enum": [
-            "empty_pane_key",
-            "unknown_tab_id"
-          ]
+          "enum": ["empty_pane_key", "unknown_tab_id"]
         }
       },
-      "required": [
-        "reason"
-      ],
+      "required": ["reason"],
       "additionalProperties": false
     },
     "agent_prompt_sent": {
@@ -743,11 +594,7 @@
         },
         "request_kind": {
           "type": "string",
-          "enum": [
-            "new",
-            "resume",
-            "followup"
-          ]
+          "enum": ["new", "resume", "followup"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -755,11 +602,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "agent_kind",
-        "launch_source",
-        "request_kind"
-      ],
+      "required": ["agent_kind", "launch_source", "request_kind"],
       "additionalProperties": false
     },
     "agent_started": {
@@ -828,11 +671,7 @@
         },
         "request_kind": {
           "type": "string",
-          "enum": [
-            "new",
-            "resume",
-            "followup"
-          ]
+          "enum": ["new", "resume", "followup"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -841,18 +680,10 @@
         },
         "execution_host_kind": {
           "type": "string",
-          "enum": [
-            "local",
-            "wsl",
-            "ssh"
-          ]
+          "enum": ["local", "wsl", "ssh"]
         }
       },
-      "required": [
-        "agent_kind",
-        "launch_source",
-        "request_kind"
-      ],
+      "required": ["agent_kind", "launch_source", "request_kind"],
       "additionalProperties": false
     },
     "app_opened": {
@@ -873,18 +704,10 @@
       "properties": {
         "duration_bucket": {
           "type": "string",
-          "enum": [
-            "<1m",
-            "1-10m",
-            "10-60m",
-            "1-4h",
-            "4h+"
-          ]
+          "enum": ["<1m", "1-10m", "10-60m", "1-4h", "4h+"]
         }
       },
-      "required": [
-        "duration_bucket"
-      ],
+      "required": ["duration_bucket"],
       "additionalProperties": false
     },
     "app_starred_orca": {
@@ -893,10 +716,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "settings",
-            "landing"
-          ]
+          "enum": ["settings", "landing"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -904,9 +724,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "bots_sidecar_failed": {
@@ -915,28 +733,14 @@
       "properties": {
         "error_class": {
           "type": "string",
-          "enum": [
-            "spawn_failed",
-            "exited",
-            "health_timeout",
-            "other"
-          ]
+          "enum": ["spawn_failed", "exited", "health_timeout", "other"]
         },
         "restart_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-5",
-            "6-20",
-            "21+"
-          ]
+          "enum": ["0", "1", "2-5", "6-20", "21+"]
         }
       },
-      "required": [
-        "error_class",
-        "restart_count_bucket"
-      ],
+      "required": ["error_class", "restart_count_bucket"],
       "additionalProperties": false
     },
     "bots_sidecar_started": {
@@ -945,29 +749,14 @@
       "properties": {
         "duration_bucket": {
           "type": "string",
-          "enum": [
-            "<1m",
-            "1-10m",
-            "10-60m",
-            "1-4h",
-            "4h+"
-          ]
+          "enum": ["<1m", "1-10m", "10-60m", "1-4h", "4h+"]
         },
         "restart_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-5",
-            "6-20",
-            "21+"
-          ]
+          "enum": ["0", "1", "2-5", "6-20", "21+"]
         }
       },
-      "required": [
-        "duration_bucket",
-        "restart_count_bucket"
-      ],
+      "required": ["duration_bucket", "restart_count_bucket"],
       "additionalProperties": false
     },
     "cmd_j_palette_feature_tip_acknowledged": {
@@ -976,10 +765,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "app_open",
-            "manual"
-          ]
+          "enum": ["app_open", "manual"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -987,9 +773,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "cmd_j_palette_feature_tip_shown": {
@@ -998,10 +782,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "app_open",
-            "manual"
-          ]
+          "enum": ["app_open", "manual"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -1009,9 +790,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "codex_trust_grant": {
@@ -1020,25 +799,15 @@
       "properties": {
         "outcome": {
           "type": "string",
-          "enum": [
-            "granted",
-            "fallback",
-            "verify_failed"
-          ]
+          "enum": ["granted", "fallback", "verify_failed"]
         },
         "host_kind": {
           "type": "string",
-          "enum": [
-            "native",
-            "wsl"
-          ]
+          "enum": ["native", "wsl"]
         },
         "lane": {
           "type": "string",
-          "enum": [
-            "real-home",
-            "managed"
-          ]
+          "enum": ["real-home", "managed"]
         },
         "fallback_reason": {
           "type": "string",
@@ -1075,11 +844,7 @@
           ]
         }
       },
-      "required": [
-        "outcome",
-        "host_kind",
-        "lane"
-      ],
+      "required": ["outcome", "host_kind", "lane"],
       "additionalProperties": false
     },
     "contextual_tour_outcome": {
@@ -1117,11 +882,7 @@
         },
         "outcome": {
           "type": "string",
-          "enum": [
-            "completed",
-            "skipped",
-            "cancelled"
-          ]
+          "enum": ["completed", "skipped", "cancelled"]
         },
         "steps_seen": {
           "type": "integer",
@@ -1144,13 +905,7 @@
           "maximum": 8
         }
       },
-      "required": [
-        "tour_id",
-        "source",
-        "outcome",
-        "steps_seen",
-        "total_steps"
-      ],
+      "required": ["tour_id", "source", "outcome", "steps_seen", "total_steps"],
       "additionalProperties": false
     },
     "contextual_tour_shown": {
@@ -1190,11 +945,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "tour_id",
-        "source",
-        "was_feature_previously_interacted"
-      ],
+      "required": ["tour_id", "source", "was_feature_previously_interacted"],
       "additionalProperties": false
     },
     "daemon_start_failed": {
@@ -1203,16 +954,10 @@
       "properties": {
         "error_class": {
           "type": "string",
-          "enum": [
-            "binary_not_found",
-            "paste_readiness_timeout",
-            "unknown"
-          ]
+          "enum": ["binary_not_found", "paste_readiness_timeout", "unknown"]
         }
       },
-      "required": [
-        "error_class"
-      ],
+      "required": ["error_class"],
       "additionalProperties": false
     },
     "diagnostics_uploaded": {
@@ -1221,25 +966,14 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "settings",
-            "crash_dialog"
-          ]
+          "enum": ["settings", "crash_dialog"]
         },
         "size_bucket": {
           "type": "string",
-          "enum": [
-            "<100KB",
-            "100KB-1MB",
-            "1-4MB",
-            "4MB+"
-          ]
+          "enum": ["<100KB", "100KB-1MB", "1-4MB", "4MB+"]
         }
       },
-      "required": [
-        "source",
-        "size_bucket"
-      ],
+      "required": ["source", "size_bucket"],
       "additionalProperties": false
     },
     "editor_external_change_conflict_action": {
@@ -1248,35 +982,18 @@
       "properties": {
         "action": {
           "type": "string",
-          "enum": [
-            "reload",
-            "keep",
-            "compare",
-            "undo_reload",
-            "save_overwrite"
-          ]
+          "enum": ["reload", "keep", "compare", "undo_reload", "save_overwrite"]
         },
         "surface": {
           "type": "string",
-          "enum": [
-            "edit",
-            "unstaged-diff"
-          ]
+          "enum": ["edit", "unstaged-diff"]
         },
         "transport": {
           "type": "string",
-          "enum": [
-            "local",
-            "ssh",
-            "runtime"
-          ]
+          "enum": ["local", "ssh", "runtime"]
         }
       },
-      "required": [
-        "action",
-        "surface",
-        "transport"
-      ],
+      "required": ["action", "surface", "transport"],
       "additionalProperties": false
     },
     "editor_external_change_conflict_shown": {
@@ -1285,32 +1002,18 @@
       "properties": {
         "surface": {
           "type": "string",
-          "enum": [
-            "edit",
-            "unstaged-diff"
-          ]
+          "enum": ["edit", "unstaged-diff"]
         },
         "transport": {
           "type": "string",
-          "enum": [
-            "local",
-            "ssh",
-            "runtime"
-          ]
+          "enum": ["local", "ssh", "runtime"]
         },
         "origin": {
           "type": "string",
-          "enum": [
-            "live",
-            "restore"
-          ]
+          "enum": ["live", "restore"]
         }
       },
-      "required": [
-        "surface",
-        "transport",
-        "origin"
-      ],
+      "required": ["surface", "transport", "origin"],
       "additionalProperties": false
     },
     "error_captured": {
@@ -1319,13 +1022,7 @@
       "properties": {
         "process": {
           "type": "string",
-          "enum": [
-            "main",
-            "renderer",
-            "utility",
-            "gpu",
-            "other"
-          ]
+          "enum": ["main", "renderer", "utility", "gpu", "other"]
         },
         "kind": {
           "type": "string",
@@ -1357,12 +1054,7 @@
           "pattern": "^[0-9a-f]{16}$"
         }
       },
-      "required": [
-        "process",
-        "kind",
-        "reason",
-        "fingerprint"
-      ],
+      "required": ["process", "kind", "reason", "fingerprint"],
       "additionalProperties": false
     },
     "feature_interaction_usage_bucket_reached": {
@@ -1463,10 +1155,7 @@
         },
         "bucket_source": {
           "type": "string",
-          "enum": [
-            "crossed_now",
-            "observed_existing"
-          ]
+          "enum": ["crossed_now", "observed_existing"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -1474,12 +1163,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "feature_id",
-        "feature_category",
-        "count_bucket",
-        "bucket_source"
-      ],
+      "required": ["feature_id", "feature_category", "count_bucket", "bucket_source"],
       "additionalProperties": false
     },
     "feature_wall_closed": {
@@ -1493,20 +1177,11 @@
         },
         "source": {
           "type": "string",
-          "enum": [
-            "help_menu",
-            "popup",
-            "onboarding",
-            "unknown"
-          ]
+          "enum": ["help_menu", "popup", "onboarding", "unknown"]
         },
         "exit_action": {
           "type": "string",
-          "enum": [
-            "done",
-            "dismissed",
-            "onboarding_continue"
-          ]
+          "enum": ["done", "dismissed", "onboarding_continue"]
         },
         "furthest_step": {
           "type": "string",
@@ -1527,14 +1202,7 @@
         },
         "last_group_id": {
           "type": "string",
-          "enum": [
-            "tasks",
-            "workspaces",
-            "agents-orchestration",
-            "workbench",
-            "review",
-            "sites"
-          ]
+          "enum": ["tasks", "workspaces", "agents-orchestration", "workbench", "review", "sites"]
         },
         "visited_workflow_count": {
           "type": "integer",
@@ -1557,9 +1225,7 @@
           "maximum": 9
         }
       },
-      "required": [
-        "dwell_ms"
-      ],
+      "required": ["dwell_ms"],
       "additionalProperties": false
     },
     "feature_wall_docs_clicked": {
@@ -1568,14 +1234,7 @@
       "properties": {
         "group_id": {
           "type": "string",
-          "enum": [
-            "tasks",
-            "workspaces",
-            "agents-orchestration",
-            "workbench",
-            "review",
-            "sites"
-          ]
+          "enum": ["tasks", "workspaces", "agents-orchestration", "workbench", "review", "sites"]
         },
         "tile_id": {
           "type": "string",
@@ -1595,19 +1254,10 @@
         },
         "source": {
           "type": "string",
-          "enum": [
-            "help_menu",
-            "popup",
-            "onboarding",
-            "unknown"
-          ]
+          "enum": ["help_menu", "popup", "onboarding", "unknown"]
         }
       },
-      "required": [
-        "group_id",
-        "tile_id",
-        "source"
-      ],
+      "required": ["group_id", "tile_id", "source"],
       "additionalProperties": false
     },
     "feature_wall_feature_selected": {
@@ -1616,14 +1266,7 @@
       "properties": {
         "group_id": {
           "type": "string",
-          "enum": [
-            "tasks",
-            "workspaces",
-            "agents-orchestration",
-            "workbench",
-            "review",
-            "sites"
-          ]
+          "enum": ["tasks", "workspaces", "agents-orchestration", "workbench", "review", "sites"]
         },
         "tile_id": {
           "type": "string",
@@ -1643,19 +1286,10 @@
         },
         "source": {
           "type": "string",
-          "enum": [
-            "help_menu",
-            "popup",
-            "onboarding",
-            "unknown"
-          ]
+          "enum": ["help_menu", "popup", "onboarding", "unknown"]
         }
       },
-      "required": [
-        "group_id",
-        "tile_id",
-        "source"
-      ],
+      "required": ["group_id", "tile_id", "source"],
       "additionalProperties": false
     },
     "feature_wall_group_selected": {
@@ -1664,29 +1298,14 @@
       "properties": {
         "group_id": {
           "type": "string",
-          "enum": [
-            "tasks",
-            "workspaces",
-            "agents-orchestration",
-            "workbench",
-            "review",
-            "sites"
-          ]
+          "enum": ["tasks", "workspaces", "agents-orchestration", "workbench", "review", "sites"]
         },
         "source": {
           "type": "string",
-          "enum": [
-            "help_menu",
-            "popup",
-            "onboarding",
-            "unknown"
-          ]
+          "enum": ["help_menu", "popup", "onboarding", "unknown"]
         }
       },
-      "required": [
-        "group_id",
-        "source"
-      ],
+      "required": ["group_id", "source"],
       "additionalProperties": false
     },
     "feature_wall_opened": {
@@ -1695,17 +1314,10 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "help_menu",
-            "popup",
-            "onboarding",
-            "unknown"
-          ]
+          "enum": ["help_menu", "popup", "onboarding", "unknown"]
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "feature_wall_tile_clicked": {
@@ -1729,9 +1341,7 @@
           ]
         }
       },
-      "required": [
-        "tile_id"
-      ],
+      "required": ["tile_id"],
       "additionalProperties": false
     },
     "feature_wall_tile_focused": {
@@ -1755,9 +1365,7 @@
           ]
         }
       },
-      "required": [
-        "tile_id"
-      ],
+      "required": ["tile_id"],
       "additionalProperties": false
     },
     "native_chat_message_sent": {
@@ -1806,17 +1414,10 @@
         },
         "runtime": {
           "type": "string",
-          "enum": [
-            "local",
-            "remote",
-            "unknown"
-          ]
+          "enum": ["local", "remote", "unknown"]
         }
       },
-      "required": [
-        "agent_kind",
-        "runtime"
-      ],
+      "required": ["agent_kind", "runtime"],
       "additionalProperties": false
     },
     "native_chat_picker_item_accepted": {
@@ -1865,16 +1466,10 @@
         },
         "item_kind": {
           "type": "string",
-          "enum": [
-            "command",
-            "skill"
-          ]
+          "enum": ["command", "skill"]
         }
       },
-      "required": [
-        "agent_kind",
-        "item_kind"
-      ],
+      "required": ["agent_kind", "item_kind"],
       "additionalProperties": false
     },
     "native_chat_picker_opened": {
@@ -1923,16 +1518,10 @@
         },
         "prefix": {
           "type": "string",
-          "enum": [
-            "slash",
-            "dollar"
-          ]
+          "enum": ["slash", "dollar"]
         }
       },
-      "required": [
-        "agent_kind",
-        "prefix"
-      ],
+      "required": ["agent_kind", "prefix"],
       "additionalProperties": false
     },
     "native_chat_send_classified": {
@@ -1981,17 +1570,10 @@
         },
         "outcome": {
           "type": "string",
-          "enum": [
-            "chat",
-            "command",
-            "unknown-token"
-          ]
+          "enum": ["chat", "command", "unknown-token"]
         }
       },
-      "required": [
-        "agent_kind",
-        "outcome"
-      ],
+      "required": ["agent_kind", "outcome"],
       "additionalProperties": false
     },
     "native_chat_skill_discovery": {
@@ -2040,27 +1622,14 @@
         },
         "outcome": {
           "type": "string",
-          "enum": [
-            "ready",
-            "error",
-            "timeout",
-            "unavailable"
-          ]
+          "enum": ["ready", "error", "timeout", "unavailable"]
         },
         "execution_host_kind": {
           "type": "string",
-          "enum": [
-            "local",
-            "runtime",
-            "ssh"
-          ]
+          "enum": ["local", "runtime", "ssh"]
         }
       },
-      "required": [
-        "agent_kind",
-        "outcome",
-        "execution_host_kind"
-      ],
+      "required": ["agent_kind", "outcome", "execution_host_kind"],
       "additionalProperties": false
     },
     "native_chat_toggled": {
@@ -2069,17 +1638,11 @@
       "properties": {
         "from_mode": {
           "type": "string",
-          "enum": [
-            "terminal",
-            "chat"
-          ]
+          "enum": ["terminal", "chat"]
         },
         "to_mode": {
           "type": "string",
-          "enum": [
-            "terminal",
-            "chat"
-          ]
+          "enum": ["terminal", "chat"]
         },
         "agent_kind": {
           "type": "string",
@@ -2122,11 +1685,7 @@
           ]
         }
       },
-      "required": [
-        "from_mode",
-        "to_mode",
-        "agent_kind"
-      ],
+      "required": ["from_mode", "to_mode", "agent_kind"],
       "additionalProperties": false
     },
     "onboarding_agent_picked": {
@@ -2183,37 +1742,22 @@
         },
         "detection_state": {
           "type": "string",
-          "enum": [
-            "complete",
-            "pending"
-          ]
+          "enum": ["complete", "pending"]
         },
         "from_collapsed_section": {
           "type": "boolean"
         },
         "path_source": {
           "type": "string",
-          "enum": [
-            "shell_hydrate",
-            "sync_seed_only"
-          ]
+          "enum": ["shell_hydrate", "sync_seed_only"]
         },
         "path_failure_reason": {
           "type": "string",
-          "enum": [
-            "none",
-            "no_shell",
-            "timeout",
-            "spawn_error",
-            "empty_path"
-          ]
+          "enum": ["none", "no_shell", "timeout", "spawn_error", "empty_path"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
       "required": [
@@ -2231,12 +1775,7 @@
       "properties": {
         "path": {
           "type": "string",
-          "enum": [
-            "open_folder",
-            "clone_url",
-            "add_project_modal",
-            "done"
-          ]
+          "enum": ["open_folder", "clone_url", "add_project_modal", "done"]
         },
         "total_duration_ms": {
           "type": "integer",
@@ -2245,16 +1784,10 @@
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "path",
-        "total_duration_ms"
-      ],
+      "required": ["path", "total_duration_ms"],
       "additionalProperties": false
     },
     "onboarding_dismissed": {
@@ -2273,22 +1806,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "last_step"
-      ],
+      "required": ["last_step"],
       "additionalProperties": false
     },
     "onboarding_feature_setup_run": {
@@ -2322,10 +1847,7 @@
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
       "required": [
@@ -2356,25 +1878,14 @@
         },
         "method": {
           "type": "string",
-          "enum": [
-            "keyboard",
-            "pointer"
-          ]
+          "enum": ["keyboard", "pointer"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "linear_tickets",
-        "orchestration",
-        "selected_count",
-        "method"
-      ],
+      "required": ["linear_tickets", "orchestration", "selected_count", "method"],
       "additionalProperties": false
     },
     "onboarding_feature_setup_terminal_opened": {
@@ -2394,17 +1905,10 @@
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "linear_tickets",
-        "orchestration",
-        "selected_count"
-      ],
+      "required": ["linear_tickets", "orchestration", "selected_count"],
       "additionalProperties": false
     },
     "onboarding_feature_setup_toggled": {
@@ -2413,26 +1917,17 @@
       "properties": {
         "feature": {
           "type": "string",
-          "enum": [
-            "orchestration",
-            "linear_tickets"
-          ]
+          "enum": ["orchestration", "linear_tickets"]
         },
         "selected": {
           "type": "boolean"
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "feature",
-        "selected"
-      ],
+      "required": ["feature", "selected"],
       "additionalProperties": false
     },
     "onboarding_ghostty_discovered": {
@@ -2441,33 +1936,18 @@
       "properties": {
         "state": {
           "type": "string",
-          "enum": [
-            "found",
-            "absent",
-            "imported"
-          ]
+          "enum": ["found", "absent", "imported"]
         },
         "field_group_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1-3",
-            "4-7",
-            "8+"
-          ]
+          "enum": ["0", "1-3", "4-7", "8+"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "state",
-        "field_group_count_bucket"
-      ],
+      "required": ["state", "field_group_count_bucket"],
       "additionalProperties": false
     },
     "onboarding_ghostty_import_clicked": {
@@ -2476,10 +1956,7 @@
       "properties": {
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
       "additionalProperties": false
@@ -2490,23 +1967,14 @@
       "properties": {
         "reason": {
           "type": "string",
-          "enum": [
-            "no_config",
-            "empty_diff",
-            "unknown"
-          ]
+          "enum": ["no_config", "empty_diff", "unknown"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "reason"
-      ],
+      "required": ["reason"],
       "additionalProperties": false
     },
     "onboarding_started": {
@@ -2520,10 +1988,7 @@
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
       "additionalProperties": false
@@ -2534,24 +1999,14 @@
       "properties": {
         "path": {
           "type": "string",
-          "enum": [
-            "open_folder",
-            "clone_url",
-            "add_project_modal",
-            "done"
-          ]
+          "enum": ["open_folder", "clone_url", "add_project_modal", "done"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "path"
-      ],
+      "required": ["path"],
       "additionalProperties": false
     },
     "onboarding_step4_path_failed": {
@@ -2560,34 +2015,18 @@
       "properties": {
         "path": {
           "type": "string",
-          "enum": [
-            "open_folder",
-            "clone_url",
-            "add_project_modal",
-            "done"
-          ]
+          "enum": ["open_folder", "clone_url", "add_project_modal", "done"]
         },
         "reason": {
           "type": "string",
-          "enum": [
-            "invalid_path",
-            "clone_failed",
-            "cancelled",
-            "unknown"
-          ]
+          "enum": ["invalid_path", "clone_failed", "cancelled", "unknown"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "path",
-        "reason"
-      ],
+      "required": ["path", "reason"],
       "additionalProperties": false
     },
     "onboarding_step_completed": {
@@ -2622,23 +2061,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "step",
-        "value_kind"
-      ],
+      "required": ["step", "value_kind"],
       "additionalProperties": false
     },
     "onboarding_step_skipped": {
@@ -2673,23 +2103,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "step",
-        "value_kind"
-      ],
+      "required": ["step", "value_kind"],
       "additionalProperties": false
     },
     "onboarding_step_viewed": {
@@ -2719,16 +2140,10 @@
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "step",
-        "value_kind"
-      ],
+      "required": ["step", "value_kind"],
       "additionalProperties": false
     },
     "onboarding_task_sources_snapshot": {
@@ -2737,29 +2152,15 @@
       "properties": {
         "github_status": {
           "type": "string",
-          "enum": [
-            "connected",
-            "not_authenticated",
-            "not_installed",
-            "checking",
-            "unknown"
-          ]
+          "enum": ["connected", "not_authenticated", "not_installed", "checking", "unknown"]
         },
         "linear_status": {
           "type": "string",
-          "enum": [
-            "connected",
-            "not_connected",
-            "checking",
-            "unknown"
-          ]
+          "enum": ["connected", "not_connected", "checking", "unknown"]
         },
         "exit_action": {
           "type": "string",
-          "enum": [
-            "continue",
-            "skip_to_project_setup"
-          ]
+          "enum": ["continue", "skip_to_project_setup"]
         },
         "duration_ms": {
           "type": "integer",
@@ -2768,24 +2169,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "github_status",
-        "linear_status",
-        "exit_action"
-      ],
+      "required": ["github_status", "linear_status", "exit_action"],
       "additionalProperties": false
     },
     "onboarding_tour_outcome": {
@@ -2794,11 +2185,7 @@
       "properties": {
         "outcome": {
           "type": "string",
-          "enum": [
-            "skipped_intro",
-            "started_partial",
-            "completed_inline"
-          ]
+          "enum": ["skipped_intro", "started_partial", "completed_inline"]
         },
         "intro_duration_ms": {
           "type": "integer",
@@ -2849,22 +2236,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "outcome"
-      ],
+      "required": ["outcome"],
       "additionalProperties": false
     },
     "onboarding_windows_terminal_snapshot": {
@@ -2873,27 +2252,15 @@
       "properties": {
         "default_shell": {
           "type": "string",
-          "enum": [
-            "powershell",
-            "command_prompt",
-            "git_bash",
-            "wsl",
-            "other"
-          ]
+          "enum": ["powershell", "command_prompt", "git_bash", "wsl", "other"]
         },
         "right_click_behavior": {
           "type": "string",
-          "enum": [
-            "paste",
-            "menu"
-          ]
+          "enum": ["paste", "menu"]
         },
         "exit_action": {
           "type": "string",
-          "enum": [
-            "continue",
-            "skip_to_project_setup"
-          ]
+          "enum": ["continue", "skip_to_project_setup"]
         },
         "duration_ms": {
           "type": "integer",
@@ -2902,24 +2269,14 @@
         },
         "advanced_via": {
           "type": "string",
-          "enum": [
-            "button",
-            "keyboard"
-          ]
+          "enum": ["button", "keyboard"]
         },
         "cohort": {
           "type": "string",
-          "enum": [
-            "fresh_install",
-            "upgrade_backfill"
-          ]
+          "enum": ["fresh_install", "upgrade_backfill"]
         }
       },
-      "required": [
-        "default_shell",
-        "right_click_behavior",
-        "exit_action"
-      ],
+      "required": ["default_shell", "right_click_behavior", "exit_action"],
       "additionalProperties": false
     },
     "orca_cli_feature_tip_setup_clicked": {
@@ -2928,10 +2285,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "app_open",
-            "manual"
-          ]
+          "enum": ["app_open", "manual"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -2939,9 +2293,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "orca_cli_feature_tip_setup_result": {
@@ -2950,19 +2302,11 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "app_open",
-            "manual"
-          ]
+          "enum": ["app_open", "manual"]
         },
         "result": {
           "type": "string",
-          "enum": [
-            "installed",
-            "needs_attention",
-            "dev_preview",
-            "failed"
-          ]
+          "enum": ["installed", "needs_attention", "dev_preview", "failed"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -2970,10 +2314,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source",
-        "result"
-      ],
+      "required": ["source", "result"],
       "additionalProperties": false
     },
     "orca_cli_feature_tip_shown": {
@@ -2982,10 +2323,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "app_open",
-            "manual"
-          ]
+          "enum": ["app_open", "manual"]
         },
         "nth_repo_added": {
           "type": "integer",
@@ -2993,9 +2331,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source"
-      ],
+      "required": ["source"],
       "additionalProperties": false
     },
     "page_created": {
@@ -3004,17 +2340,10 @@
       "properties": {
         "kind": {
           "type": "string",
-          "enum": [
-            "page",
-            "folder",
-            "diagram",
-            "database"
-          ]
+          "enum": ["page", "folder", "diagram", "database"]
         }
       },
-      "required": [
-        "kind"
-      ],
+      "required": ["kind"],
       "additionalProperties": false
     },
     "repo_added": {
@@ -3023,11 +2352,7 @@
       "properties": {
         "method": {
           "type": "string",
-          "enum": [
-            "folder_picker",
-            "clone_url",
-            "drag_drop"
-          ]
+          "enum": ["folder_picker", "clone_url", "drag_drop"]
         },
         "is_git_repo": {
           "type": "boolean"
@@ -3038,9 +2363,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "method"
-      ],
+      "required": ["method"],
       "additionalProperties": false
     },
     "settings_changed": {
@@ -3066,16 +2389,10 @@
         },
         "value_kind": {
           "type": "string",
-          "enum": [
-            "bool",
-            "enum"
-          ]
+          "enum": ["bool", "enum"]
         }
       },
-      "required": [
-        "setting_key",
-        "value_kind"
-      ],
+      "required": ["setting_key", "value_kind"],
       "additionalProperties": false
     },
     "setup_guide_closed": {
@@ -3084,22 +2401,11 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "sidebar",
-            "contextual_tour",
-            "settings",
-            "feature_wall",
-            "help_menu",
-            "unknown"
-          ]
+          "enum": ["sidebar", "contextual_tour", "settings", "feature_wall", "help_menu", "unknown"]
         },
         "outcome": {
           "type": "string",
-          "enum": [
-            "completed",
-            "dismissed",
-            "interrupted"
-          ]
+          "enum": ["completed", "dismissed", "interrupted"]
         },
         "initial_completed_count": {
           "type": "integer",
@@ -3149,14 +2455,7 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "sidebar",
-            "contextual_tour",
-            "settings",
-            "feature_wall",
-            "help_menu",
-            "unknown"
-          ]
+          "enum": ["sidebar", "contextual_tour", "settings", "feature_wall", "help_menu", "unknown"]
         },
         "initial_completed_count": {
           "type": "integer",
@@ -3185,12 +2484,7 @@
           ]
         }
       },
-      "required": [
-        "source",
-        "initial_completed_count",
-        "total_steps",
-        "first_incomplete_step_id"
-      ],
+      "required": ["source", "initial_completed_count", "total_steps", "first_incomplete_step_id"],
       "additionalProperties": false
     },
     "setup_guide_step_completed": {
@@ -3215,10 +2509,7 @@
         },
         "section_id": {
           "type": "string",
-          "enum": [
-            "parallel-work",
-            "setup"
-          ]
+          "enum": ["parallel-work", "setup"]
         },
         "completed_count": {
           "type": "integer",
@@ -3248,38 +2539,19 @@
       "properties": {
         "mode": {
           "type": "string",
-          "enum": [
-            "import_available",
-            "configure_needed"
-          ]
+          "enum": ["import_available", "configure_needed"]
         },
         "provider": {
           "type": "string",
-          "enum": [
-            "superset",
-            "conductor",
-            "codex",
-            "cmux",
-            "package-manager"
-          ]
+          "enum": ["superset", "conductor", "codex", "cmux", "package-manager"]
         },
         "file_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4+"
-          ]
+          "enum": ["0", "1", "2-3", "4+"]
         },
         "unsupported_field_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4+"
-          ]
+          "enum": ["0", "1", "2-3", "4+"]
         },
         "has_shared_hooks": {
           "type": "boolean"
@@ -3320,38 +2592,19 @@
       "properties": {
         "mode": {
           "type": "string",
-          "enum": [
-            "import_available",
-            "configure_needed"
-          ]
+          "enum": ["import_available", "configure_needed"]
         },
         "provider": {
           "type": "string",
-          "enum": [
-            "superset",
-            "conductor",
-            "codex",
-            "cmux",
-            "package-manager"
-          ]
+          "enum": ["superset", "conductor", "codex", "cmux", "package-manager"]
         },
         "file_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4+"
-          ]
+          "enum": ["0", "1", "2-3", "4+"]
         },
         "unsupported_field_count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-3",
-            "4+"
-          ]
+          "enum": ["0", "1", "2-3", "4+"]
         },
         "has_shared_hooks": {
           "type": "boolean"
@@ -3376,27 +2629,14 @@
       "properties": {
         "count_bucket": {
           "type": "string",
-          "enum": [
-            "0",
-            "1",
-            "2-5",
-            "6-20",
-            "21+"
-          ]
+          "enum": ["0", "1", "2-5", "6-20", "21+"]
         },
         "result": {
           "type": "string",
-          "enum": [
-            "ok",
-            "failed",
-            "cancelled"
-          ]
+          "enum": ["ok", "failed", "cancelled"]
         }
       },
-      "required": [
-        "count_bucket",
-        "result"
-      ],
+      "required": ["count_bucket", "result"],
       "additionalProperties": false
     },
     "site_setup_finished": {
@@ -3405,27 +2645,14 @@
       "properties": {
         "result": {
           "type": "string",
-          "enum": [
-            "ok",
-            "failed",
-            "cancelled"
-          ]
+          "enum": ["ok", "failed", "cancelled"]
         },
         "clone_provider": {
           "type": "string",
-          "enum": [
-            "github",
-            "bitbucket",
-            "gitlab",
-            "other",
-            "none"
-          ]
+          "enum": ["github", "bitbucket", "gitlab", "other", "none"]
         }
       },
-      "required": [
-        "result",
-        "clone_provider"
-      ],
+      "required": ["result", "clone_provider"],
       "additionalProperties": false
     },
     "site_setup_started": {
@@ -3434,15 +2661,10 @@
       "properties": {
         "entry": {
           "type": "string",
-          "enum": [
-            "deep_link",
-            "manual"
-          ]
+          "enum": ["deep_link", "manual"]
         }
       },
-      "required": [
-        "entry"
-      ],
+      "required": ["entry"],
       "additionalProperties": false
     },
     "smart_sort_class_1_promotion": {
@@ -3451,16 +2673,10 @@
       "properties": {
         "cause": {
           "type": "string",
-          "enum": [
-            "blocked",
-            "waiting",
-            "title-heuristic"
-          ]
+          "enum": ["blocked", "waiting", "title-heuristic"]
         }
       },
-      "required": [
-        "cause"
-      ],
+      "required": ["cause"],
       "additionalProperties": false
     },
     "smart_sort_class_distribution": {
@@ -3493,13 +2709,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "class_1",
-        "class_2",
-        "class_3",
-        "class_4",
-        "total_worktrees"
-      ],
+      "required": ["class_1", "class_2", "class_3", "class_4", "total_worktrees"],
       "additionalProperties": false
     },
     "smart_to_recent_switch": {
@@ -3519,16 +2729,10 @@
       "properties": {
         "via": {
           "type": "string",
-          "enum": [
-            "first_launch_banner",
-            "first_launch_notice",
-            "settings"
-          ]
+          "enum": ["first_launch_banner", "first_launch_notice", "settings"]
         }
       },
-      "required": [
-        "via"
-      ],
+      "required": ["via"],
       "additionalProperties": false
     },
     "telemetry_opted_out": {
@@ -3537,16 +2741,10 @@
       "properties": {
         "via": {
           "type": "string",
-          "enum": [
-            "first_launch_banner",
-            "first_launch_notice",
-            "settings"
-          ]
+          "enum": ["first_launch_banner", "first_launch_notice", "settings"]
         }
       },
-      "required": [
-        "via"
-      ],
+      "required": ["via"],
       "additionalProperties": false
     },
     "terminal_pane_split": {
@@ -3555,26 +2753,14 @@
       "properties": {
         "source": {
           "type": "string",
-          "enum": [
-            "contextual_tour",
-            "keyboard",
-            "context_menu",
-            "command",
-            "unknown"
-          ]
+          "enum": ["contextual_tour", "keyboard", "context_menu", "command", "unknown"]
         },
         "direction": {
           "type": "string",
-          "enum": [
-            "vertical",
-            "horizontal"
-          ]
+          "enum": ["vertical", "horizontal"]
         }
       },
-      "required": [
-        "source",
-        "direction"
-      ],
+      "required": ["source", "direction"],
       "additionalProperties": false
     },
     "update_check_result": {
@@ -3583,20 +2769,13 @@
       "properties": {
         "result": {
           "type": "string",
-          "enum": [
-            "available",
-            "not_available",
-            "error"
-          ]
+          "enum": ["available", "not_available", "error"]
         },
         "user_initiated": {
           "type": "boolean"
         }
       },
-      "required": [
-        "result",
-        "user_initiated"
-      ],
+      "required": ["result", "user_initiated"],
       "additionalProperties": false
     },
     "update_installed": {
@@ -3609,15 +2788,10 @@
         },
         "result": {
           "type": "string",
-          "enum": [
-            "ok"
-          ]
+          "enum": ["ok"]
         }
       },
-      "required": [
-        "from_version",
-        "result"
-      ],
+      "required": ["from_version", "result"],
       "additionalProperties": false
     },
     "view_switched": {
@@ -3659,10 +2833,7 @@
           ]
         }
       },
-      "required": [
-        "to",
-        "from"
-      ],
+      "required": ["to", "from"],
       "additionalProperties": false
     },
     "workspace_create_failed": {
@@ -3699,10 +2870,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source",
-        "error_class"
-      ],
+      "required": ["source", "error_class"],
       "additionalProperties": false
     },
     "workspace_created": {
@@ -3732,10 +2900,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "source",
-        "from_existing_branch"
-      ],
+      "required": ["source", "from_existing_branch"],
       "additionalProperties": false
     }
   }

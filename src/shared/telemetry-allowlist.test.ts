@@ -1,8 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildTelemetryAllowlist } from './telemetry-allowlist'
 
 // Strings longer than this without an enum, const or pattern could carry paths or prose.
 const FREE_TEXT_MAX_LENGTH = 64
+
+const EXPORT_PATH = join(__dirname, '..', '..', 'config', 'telemetry-allowlist.json')
 
 type JsonSchema = {
   type?: string | string[]
@@ -40,10 +44,14 @@ function unboundedStrings(schema: JsonSchema, at: string): string[] {
 describe('telemetry allowlist', () => {
   const allowlist = buildTelemetryAllowlist()
 
-  it('matches the exported copy the ingest server validates against', async () => {
+  it('matches the exported copy the ingest server validates against', () => {
     // Regenerate with `pnpm telemetry:export-schema` after changing an event schema.
-    await expect(`${JSON.stringify(allowlist, null, 2)}\n`).toMatchFileSnapshot(
-      '../../config/telemetry-allowlist.json'
+    if (process.env.MUSTER_EXPORT_TELEMETRY_ALLOWLIST === '1') {
+      writeFileSync(EXPORT_PATH, `${JSON.stringify(allowlist, null, 2)}\n`)
+    }
+    // Parsed, so oxfmt's layout of the committed file doesn't matter.
+    expect(JSON.parse(readFileSync(EXPORT_PATH, 'utf8'))).toEqual(
+      JSON.parse(JSON.stringify(allowlist))
     )
   })
 
