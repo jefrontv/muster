@@ -30,13 +30,6 @@ export type FeedbackSubmitArgs = {
   reporterName?: string
 }
 
-export type FeedbackDiagnosticBundleAttachment = {
-  bundleSubmissionId: string
-  content: string
-  bytes: number
-  spanCount: number
-}
-
 type FeedbackSubmitBody = {
   feedback: string
   submissionType: FeedbackSubmissionType
@@ -47,7 +40,8 @@ type FeedbackSubmitBody = {
   platform: NodeJS.Platform
   osRelease: string
   arch: string
-  diagnosticBundle?: FeedbackDiagnosticBundleAttachment
+  /** Diagnostics ticket for a crash whose logs uploaded separately; logs never go in the issue. */
+  supportCode?: string
 }
 
 export type FeedbackRequestFailure = {
@@ -56,15 +50,12 @@ export type FeedbackRequestFailure = {
 }
 
 export type FeedbackSubmitResult =
-  | { ok: true; issueUrl?: string; diagnosticBundleFailure?: FeedbackRequestFailure }
-  | ({ ok: false } & FeedbackRequestFailure & {
-        diagnosticBundleFailure?: FeedbackRequestFailure
-      })
+  | { ok: true; issueUrl?: string }
+  | ({ ok: false } & FeedbackRequestFailure)
 
 type InternalFeedbackSubmitArgs = FeedbackSubmitArgs & {
   submissionType?: FeedbackSubmissionType
-  diagnosticBundle?: FeedbackDiagnosticBundleAttachment
-  feedbackWithoutDiagnosticBundle?: string
+  supportCode?: string
 }
 
 // Why: the Slack notification and any follow-up investigation need to know
@@ -89,8 +80,8 @@ function buildSubmitBody(args: InternalFeedbackSubmitArgs): FeedbackSubmitBody {
     platform: process.platform,
     osRelease: os.release(),
     arch: process.arch,
-    ...(args.submissionType === 'crash' && args.diagnosticBundle
-      ? { diagnosticBundle: args.diagnosticBundle }
+    ...(args.submissionType === 'crash' && args.supportCode
+      ? { supportCode: args.supportCode }
       : {})
   }
 }
@@ -113,31 +104,9 @@ function buildEnvironmentSection(body: FeedbackSubmitBody): string {
   return rows.join('\n')
 }
 
-/**
- * Why the bundle is inlined rather than attached: `gh api` posts JSON, and an
- * issue has no attachment field. A collapsed block keeps a multi-thousand-line
- * NDJSON dump out of the way while leaving it searchable in the issue.
- */
-function buildDiagnosticSection(bundle: FeedbackDiagnosticBundleAttachment): string {
-  return [
-    '',
-    '<details>',
-    `<summary>Diagnostic bundle — ${bundle.spanCount} spans, ${bundle.bytes} bytes (id ${bundle.bundleSubmissionId})</summary>`,
-    '',
-    '```jsonl',
-    bundle.content,
-    '```',
-    '',
-    '</details>'
-  ].join('\n')
-}
-
 function buildIssueBody(body: FeedbackSubmitBody): string {
   const sections = body.reporterName ? [reporterNameLine(body.reporterName), ''] : []
   sections.push(body.feedback.trim(), '', '---', buildEnvironmentSection(body))
-  if (body.diagnosticBundle) {
-    sections.push(buildDiagnosticSection(body.diagnosticBundle))
-  }
   return sections.join('\n')
 }
 

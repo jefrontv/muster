@@ -116,39 +116,13 @@ describe('postFeedbackToEndpoint', () => {
     })
   })
 
-  it('sends a crash bundle when one is attached', async () => {
+  it('sends a crash support code as a plain field', async () => {
     fetchMock.mockResolvedValue(answer(200, JSON.stringify({ ok: true })))
     await postFeedbackToEndpoint({
       ...REPORT,
       submissionType: 'crash',
-      diagnosticBundle: {
-        bundleSubmissionId: 'bundle-1',
-        content: '{"span":1}',
-        bytes: 10,
-        spanCount: 1
-      }
+      supportCode: 'TICKETABCDEFGHIJKLMN'
     })
-    expect(JSON.parse(sentInit().body).diagnosticBundle.bundleSubmissionId).toBe('bundle-1')
-  })
-
-  it('trims an oversized bundle so the endpoint does not refuse the whole report', async () => {
-    fetchMock.mockResolvedValue(answer(200, JSON.stringify({ ok: true })))
-    const content = `HEAD${'x'.repeat(400_000)}TAIL`
-    await postFeedbackToEndpoint({
-      ...REPORT,
-      submissionType: 'crash',
-      diagnosticBundle: {
-        bundleSubmissionId: 'bundle-2',
-        content,
-        bytes: content.length,
-        spanCount: 9
-      }
-    })
-    const sent = JSON.parse(sentInit().body).diagnosticBundle.content
-    expect(sent.length).toBeLessThanOrEqual(120_000)
-    // The failure is at the head and the newest spans at the tail; both survive.
-    expect(sent.startsWith('HEAD')).toBe(true)
-    expect(sent.endsWith('TAIL')).toBe(true)
-    expect(sent).toContain('characters omitted')
+    expect(JSON.parse(sentInit().body).supportCode).toBe('TICKETABCDEFGHIJKLMN')
   })
 })

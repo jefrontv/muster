@@ -1,41 +1,36 @@
+// Crash reports go to a public GitHub repo, so their logs never ride along in
+// the issue. The bundle uploads through the diagnostics endpoint instead and
+// the report carries only the support code that the upload returns.
+
 import os from 'node:os'
 import { app } from 'electron'
 import {
   sanitizeCrashReportString,
   type CrashReportDiagnosticBundle
 } from '../../shared/crash-reporting'
-import { collectDiagnosticBundle, getDiagnosticsStatus } from '../observability'
-import { resolveDiagnosticOrcaChannel } from '../observability/diagnostic-upload-endpoint'
-import type { FeedbackDiagnosticBundleAttachment, FeedbackSubmitResult } from '../ipc/feedback'
+import {
+  collectDiagnosticBundle,
+  getDiagnosticsStatus,
+  uploadDiagnosticBundle
+} from '../observability'
+import {
+  resolveDiagnosticOrcaChannel,
+  resolveDiagnosticTokenEndpoint
+} from '../observability/diagnostic-upload-endpoint'
+import { trackDiagnosticsUploaded } from '../telemetry/diagnostics-telemetry'
 
 const CRASH_REPORT_LOG_LOOKBACK_MINUTES = 3 * 24 * 60
-
-export type CrashDiagnosticBundleAttachment = {
-  readonly diagnosticBundle: CrashReportDiagnosticBundle
-  readonly feedbackDiagnosticBundle?: FeedbackDiagnosticBundleAttachment
-}
 
 function formatUnknownError(error: unknown): string {
   return sanitizeCrashReportString(error instanceof Error ? error.message : String(error))
 }
 
-function skippedCrashDiagnosticBundle(): CrashDiagnosticBundleAttachment {
-  return {
-    diagnosticBundle: {
-      status: 'not_uploaded',
-      reason: 'diagnostic log upload skipped by user'
-    }
-  }
-}
-
-function collectCrashDiagnosticBundleAttachment(): CrashDiagnosticBundleAttachment {
+async function uploadCrashDiagnosticBundle(): Promise<CrashReportDiagnosticBundle> {
   const status = getDiagnosticsStatus()
   if (!status.bundleEnabled) {
     return {
-      diagnosticBundle: {
-        status: 'not_uploaded',
-        reason: status.disabledReason ?? 'diagnostic bundle collection is disabled'
-      }
+      status: 'not_uploaded',
+      reason: status.disabledReason ?? 'diagnostic bundle collection is disabled'
     }
   }
 
@@ -52,68 +47,46 @@ function collectCrashDiagnosticBundleAttachment(): CrashDiagnosticBundleAttachme
       lookbackMinutes: CRASH_REPORT_LOG_LOOKBACK_MINUTES
     })
   } catch (error) {
-    return { diagnosticBundle: { status: 'not_uploaded', reason: formatUnknownError(error) } }
+    return { status: 'not_uploaded', reason: formatUnknownError(error) }
   }
 
-  return {
-    diagnosticBundle: {
-      status: 'attached',
+  const tokenEndpoint = resolveDiagnosticTokenEndpoint()
+  if (!tokenEndpoint) {
+    return { status: 'not_uploaded', reason: 'diagnostic upload is not configured for this build' }
+  }
+  try {
+    const { ticketId } = await uploadDiagnosticBundle({
+      tokenEndpoint,
+      payload: bundle.payload,
+      bundleSubmissionId: bundle.bundleSubmissionId
+    })
+    trackDiagnosticsUploaded('crash_dialog', bundle.bytes)
+    return {
+      status: 'uploaded',
+      ticketId,
       bundleSubmissionId: bundle.bundleSubmissionId,
       bytes: bundle.bytes,
       spanCount: bundle.spanCount
-    },
-    feedbackDiagnosticBundle: {
-      bundleSubmissionId: bundle.bundleSubmissionId,
-      content: bundle.payload,
+    }
+  } catch (error) {
+    return {
+      status: 'not_uploaded',
+      reason: `diagnostic log upload failed: ${formatUnknownError(error)}`,
       bytes: bundle.bytes,
       spanCount: bundle.spanCount
     }
   }
 }
 
-export function prepareCrashDiagnosticBundle(
+export async function prepareCrashDiagnosticBundle(
   includeDiagnosticLogs: boolean
-): CrashDiagnosticBundleAttachment {
+): Promise<CrashReportDiagnosticBundle> {
   return includeDiagnosticLogs
-    ? collectCrashDiagnosticBundleAttachment()
-    : skippedCrashDiagnosticBundle()
+    ? uploadCrashDiagnosticBundle()
+    : { status: 'not_uploaded', reason: 'diagnostic log upload skipped by user' }
 }
 
-export function diagnosticBundleForReportOnlyRetry(
-  attachment: CrashDiagnosticBundleAttachment
-): CrashReportDiagnosticBundle | undefined {
-  const bundle = attachment.feedbackDiagnosticBundle
-  if (!bundle) {
-    return undefined
-  }
-  return {
-    status: 'not_uploaded',
-    reason: 'diagnostic log attachment could not be sent; report retried without logs',
-    bundleSubmissionId: bundle.bundleSubmissionId,
-    bytes: bundle.bytes,
-    spanCount: bundle.spanCount
-  }
-}
-
-export function resolveSubmittedDiagnosticBundle(
-  attachment: CrashDiagnosticBundleAttachment,
-  result: FeedbackSubmitResult
-): CrashReportDiagnosticBundle {
-  const bundle = attachment.feedbackDiagnosticBundle
-  if (!bundle) {
-    return attachment.diagnosticBundle
-  }
-  const failure =
-    result.diagnosticBundleFailure ??
-    (!result.ok ? { status: result.status, error: result.error } : undefined)
-  if (!failure) {
-    return attachment.diagnosticBundle
-  }
-  return {
-    status: 'not_uploaded',
-    reason: `diagnostic log attachment failed: ${formatUnknownError(failure.error)}`,
-    bundleSubmissionId: bundle.bundleSubmissionId,
-    bytes: bundle.bytes,
-    spanCount: bundle.spanCount
-  }
+/** The support code to hand the feedback endpoint, when the logs uploaded. */
+export function supportCodeOf(bundle: CrashReportDiagnosticBundle): string | undefined {
+  return bundle.status === 'uploaded' ? bundle.ticketId : undefined
 }

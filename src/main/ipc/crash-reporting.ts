@@ -24,9 +24,8 @@ import {
 } from '../crash-reporting/crash-breadcrumb-store'
 import { startSpan } from '../observability/tracer'
 import {
-  diagnosticBundleForReportOnlyRetry,
   prepareCrashDiagnosticBundle,
-  resolveSubmittedDiagnosticBundle
+  supportCodeOf
 } from '../crash-reporting/crash-feedback-diagnostic-bundle'
 import {
   assertClipboardTextWriteWithinLimit,
@@ -464,26 +463,18 @@ export function registerCrashReportingHandlers(store: CrashReportStore): void {
     async (_event, args: CrashReportSubmitArgs): Promise<CrashReportSubmitResult> => {
       const report = await getRequestedCrashReport(store, args)
       if (!report) {
-        const diagnosticUpload = prepareCrashDiagnosticBundle(args.includeDiagnosticLogs !== false)
-        const diagnosticBundle = diagnosticUpload.diagnosticBundle
-        const reportOnlyDiagnosticBundle = diagnosticBundleForReportOnlyRetry(diagnosticUpload)
+        const diagnosticBundle = await prepareCrashDiagnosticBundle(
+          args.includeDiagnosticLogs !== false
+        )
         const result = await submitFeedback({
           feedback: buildUncapturedCrashReportText(args.notes, diagnosticBundle),
           submissionType: 'crash',
           submitAnonymously: args.submitAnonymously,
           githubLogin: args.githubLogin,
           githubEmail: args.githubEmail,
-          ...(diagnosticUpload.feedbackDiagnosticBundle
-            ? {
-                diagnosticBundle: diagnosticUpload.feedbackDiagnosticBundle,
-                feedbackWithoutDiagnosticBundle: buildUncapturedCrashReportText(
-                  args.notes,
-                  reportOnlyDiagnosticBundle
-                )
-              }
-            : {})
+          supportCode: supportCodeOf(diagnosticBundle)
         })
-        const submittedDiagnosticBundle = resolveSubmittedDiagnosticBundle(diagnosticUpload, result)
+        const submittedDiagnosticBundle = diagnosticBundle
         return result.ok
           ? { ok: true, report: null, diagnosticBundle: submittedDiagnosticBundle }
           : {
@@ -517,31 +508,22 @@ export function registerCrashReportingHandlers(store: CrashReportStore): void {
 
       inFlightSubmissions.add(report.id)
       try {
-        const diagnosticUpload = prepareCrashDiagnosticBundle(args.includeDiagnosticLogs !== false)
-        const diagnosticBundle = diagnosticUpload.diagnosticBundle
-        const reportOnlyDiagnosticBundle = diagnosticBundleForReportOnlyRetry(diagnosticUpload)
+        const diagnosticBundle = await prepareCrashDiagnosticBundle(
+          args.includeDiagnosticLogs !== false
+        )
         const result = await submitFeedback({
           feedback: formatCrashReportText(report, args.notes, diagnosticBundle),
           submissionType: 'crash',
           submitAnonymously: args.submitAnonymously,
           githubLogin: args.githubLogin,
           githubEmail: args.githubEmail,
-          ...(diagnosticUpload.feedbackDiagnosticBundle
-            ? {
-                diagnosticBundle: diagnosticUpload.feedbackDiagnosticBundle,
-                feedbackWithoutDiagnosticBundle: formatCrashReportText(
-                  report,
-                  args.notes,
-                  reportOnlyDiagnosticBundle
-                )
-              }
-            : {})
+          supportCode: supportCodeOf(diagnosticBundle)
         })
-        const submittedDiagnosticBundle = resolveSubmittedDiagnosticBundle(diagnosticUpload, result)
+        const submittedDiagnosticBundle = diagnosticBundle
         if (!result.ok) {
           return {
             // Why: keep the renderer contract allow-listed instead of leaking
-            // the transport's internal diagnosticBundleFailure object.
+            // the transport's internal failure detail.
             ok: false,
             status: result.status,
             error: result.error,

@@ -28,12 +28,8 @@ export type FeedbackEndpointPayload = {
   platform: string
   osRelease: string
   arch: string
-  diagnosticBundle?: {
-    bundleSubmissionId: string
-    content: string
-    bytes: number
-    spanCount: number
-  }
+  /** Crash logs upload through the diagnostics endpoint; only their support code is relayed. */
+  supportCode?: string
 }
 
 export type FeedbackEndpointResult =
@@ -59,32 +55,6 @@ function sharedSecretHeader(): Record<string, string> {
 
 function messageFromError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
-}
-
-/**
- * A crash bundle has no size limit of its own, and the endpoint refuses a
- * request over 2 MiB — so an unlucky crash would report nothing at all.
- *
- * The cut takes the middle rather than the tail: the head carries the failure
- * and the tail the most recent spans. GitHub caps an issue body well below this
- * anyway, so nothing readable is lost that the server would not have cut.
- */
-const MAX_RELAYED_BUNDLE_CHARS = 120_000
-
-function capRelayedBundle(
-  payload: FeedbackEndpointPayload['diagnosticBundle']
-): FeedbackEndpointPayload['diagnosticBundle'] {
-  if (payload === undefined || payload.content.length <= MAX_RELAYED_BUNDLE_CHARS) {
-    return payload
-  }
-  const omitted = payload.content.length - MAX_RELAYED_BUNDLE_CHARS
-  const notice = `\n… ${omitted} characters omitted from the middle before sending …\n`
-  const keep = Math.floor((MAX_RELAYED_BUNDLE_CHARS - notice.length) / 2)
-
-  return {
-    ...payload,
-    content: `${payload.content.slice(0, keep)}${notice}${payload.content.slice(-keep)}`
-  }
 }
 
 /** The endpoint answers JSON on success and on failure; fall back to the raw text. */
@@ -123,12 +93,7 @@ export async function postFeedbackToEndpoint(
     const response = await net.fetch(feedbackEndpointUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...sharedSecretHeader() },
-      body: JSON.stringify({
-        ...payload,
-        ...(payload.diagnosticBundle !== undefined
-          ? { diagnosticBundle: capRelayedBundle(payload.diagnosticBundle) }
-          : {})
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
     return readResult(response.status, await response.text())

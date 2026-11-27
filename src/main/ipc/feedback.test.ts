@@ -96,38 +96,30 @@ describe('submitFeedback', () => {
     expect(filedIssue().title).toBe('Crash report: App died opening a worktree')
   })
 
-  it('folds a crash diagnostic bundle into a collapsed block', async () => {
+  it('relays only the support code for a crash, never logs', async () => {
+    createIssueMock.mockResolvedValue({ ok: false, error: 'gh: not authenticated' })
     await submitFeedback({
       feedback: 'crashed',
       submissionType: 'crash',
       githubLogin: null,
       githubEmail: null,
-      diagnosticBundle: {
-        bundleSubmissionId: 'bundle-1',
-        content: '{"span":1}\n{"span":2}',
-        bytes: 21,
-        spanCount: 2
-      }
+      supportCode: 'TICKETABCDEFGHIJKLMN'
     })
-    const body = filedIssue().body
-    expect(body).toContain('<details>')
-    expect(body).toContain('2 spans, 21 bytes (id bundle-1)')
-    expect(body).toContain('{"span":2}')
+    expect(postEndpointMock).toHaveBeenCalledWith(
+      expect.objectContaining({ supportCode: 'TICKETABCDEFGHIJKLMN' })
+    )
+    expect(postEndpointMock.mock.calls[0]![0]).not.toHaveProperty('diagnosticBundle')
   })
 
-  it('never attaches a diagnostic bundle to a plain feedback submission', async () => {
+  it('drops a support code from a plain feedback submission', async () => {
+    createIssueMock.mockResolvedValue({ ok: false, error: 'gh: not authenticated' })
     await submitFeedback({
       feedback: 'note',
       githubLogin: null,
       githubEmail: null,
-      diagnosticBundle: {
-        bundleSubmissionId: 'bundle-1',
-        content: '{"span":1}',
-        bytes: 10,
-        spanCount: 1
-      }
+      supportCode: 'TICKETABCDEFGHIJKLMN'
     })
-    expect(filedIssue().body).not.toContain('<details>')
+    expect(postEndpointMock.mock.calls[0]![0]).not.toHaveProperty('supportCode')
   })
 
   it('leaves the site endpoint alone when gh files the issue', async () => {

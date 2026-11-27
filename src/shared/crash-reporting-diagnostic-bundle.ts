@@ -39,19 +39,16 @@ export function appendDiagnosticBundleLines(
     return
   }
   if (diagnosticBundle.status === 'uploaded') {
+    // Why no submission ID: it proves ownership for deletion, and crash reports can be public.
     lines.push(
-      '- Status: uploaded',
-      `- Ticket ID: ${sanitizeString(diagnosticBundle.ticketId)}`,
-      `- Bundle submission ID: ${sanitizeString(diagnosticBundle.bundleSubmissionId)}`,
+      '- Status: uploaded to efront (logs are not in this report)',
+      `- Support code: ${sanitizeString(diagnosticBundle.ticketId)}`,
       `- Spans: ${diagnosticBundle.spanCount}`,
       `- Bytes: ${diagnosticBundle.bytes}`
     )
     return
   }
   lines.push('- Status: not uploaded', `- Reason: ${sanitizeString(diagnosticBundle.reason)}`)
-  if (diagnosticBundle.bundleSubmissionId) {
-    lines.push(`- Bundle submission ID: ${sanitizeString(diagnosticBundle.bundleSubmissionId)}`)
-  }
   if (typeof diagnosticBundle.spanCount === 'number') {
     lines.push(`- Spans: ${diagnosticBundle.spanCount}`)
   }
