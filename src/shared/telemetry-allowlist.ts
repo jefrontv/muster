@@ -20,10 +20,10 @@ export function buildTelemetryAllowlist(): TelemetryAllowlist {
   }
   return {
     schema: TELEMETRY_ALLOWLIST_SCHEMA_VERSION,
-    common: z.toJSONSchema(commonPropsSchema, { target: 'draft-2020-12' }) as Record<
-      string,
-      unknown
-    >,
+    // The envelope carries install_id at top level and session_id per event, not in common.
+    common: z.toJSONSchema(commonPropsSchema.omit({ install_id: true, session_id: true }), {
+      target: 'draft-2020-12'
+    }) as Record<string, unknown>,
     events
   }
 }

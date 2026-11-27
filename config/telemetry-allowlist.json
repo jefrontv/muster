@@ -20,16 +20,6 @@
         "type": "string",
         "maxLength": 64
       },
-      "install_id": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64
-      },
-      "session_id": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 64
-      },
       "channel": {
         "type": "string",
         "enum": [
@@ -48,8 +38,6 @@
       "platform",
       "arch",
       "os_release",
-      "install_id",
-      "session_id",
       "channel",
       "locale"
     ],
