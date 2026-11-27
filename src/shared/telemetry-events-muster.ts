@@ -43,6 +43,7 @@ export const ERROR_CAPTURE_KINDS = [
   'react_boundary',
   'renderer_error'
 ] as const
+export type ErrorCaptureKind = (typeof ERROR_CAPTURE_KINDS)[number]
 export const ERROR_CAPTURE_REASONS = [
   'crashed',
   'oom',

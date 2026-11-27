@@ -32,6 +32,7 @@ import {
   isClipboardTextWriteTooLargeError
 } from '../../shared/clipboard-text'
 import { formatCrashReportCopyText } from '../crash-reporting/crash-report-copy-text'
+import { captureRendererError } from '../telemetry/error-capture'
 
 const inFlightSubmissions = new Set<string>()
 const submittedReportIds = new Set<string>()
@@ -175,6 +176,11 @@ async function recordRendererErrorReport(
     return { ok: true, report: null, deduped: true }
   }
   recentRendererErrorReportKeys.set(key, now)
+  captureRendererError('react_boundary', {
+    name: normalized.errorName,
+    stack: normalized.errorStack,
+    boundaryId: normalized.boundaryId
+  })
   // Why: renderer error reports are IPC input. A broken renderer can vary the
   // component stack/message inside the age window, so bound the main-side
   // dedupe map by count as well as time.

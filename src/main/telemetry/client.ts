@@ -281,6 +281,15 @@ export function resetInstallId(): string | null {
   return installId
 }
 
+/** For a process about to die: the debounced queue write would never run. */
+export function persistTelemetryQueueNow(): void {
+  try {
+    queue?.persistNow()
+  } catch {
+    // A failed write must not turn a crash report into a second fault.
+  }
+}
+
 export function getInstallId(): string | null {
   return storeRef?.getSettings().telemetry?.installId ?? null
 }

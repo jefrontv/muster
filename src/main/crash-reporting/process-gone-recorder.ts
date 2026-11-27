@@ -20,6 +20,7 @@ import {
 } from './process-gone-dedupe'
 import { getMainProcessLifecycleIdentity } from './main-process-lifecycle-identity'
 import { flushActiveSink, startSpan } from '../observability/tracer'
+import { captureProcessGone } from '../telemetry/error-capture'
 
 export type ProcessGoneCrashEvent = {
   source: ProcessGoneSource
@@ -85,6 +86,7 @@ export function recordProcessGoneCrash(
   if (!claim) {
     return
   }
+  captureProcessGone(event.source, event.processType, event.reason, event.exitCode)
   const mainProcessLifecycle = getMainProcessLifecycleIdentity()
   const crashDetails = buildProcessGoneCrashDetails({
     ...event.details,

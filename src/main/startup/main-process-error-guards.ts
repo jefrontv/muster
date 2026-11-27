@@ -1,4 +1,5 @@
 import { recordDurableCrashBreadcrumb } from '../crash-reporting/durable-crash-breadcrumb'
+import { captureMainError } from '../telemetry/error-capture'
 
 type FatalMainProcessErrorKind = 'main_uncaught_exception' | 'main_unhandled_rejection'
 
@@ -77,6 +78,10 @@ export function recordFatalMainProcessError(kind: FatalMainProcessErrorKind, err
     }
     recordWindowCount += 1
   }
+  captureMainError(
+    kind === 'main_uncaught_exception' ? 'uncaught_exception' : 'unhandled_rejection',
+    error
+  )
   const suppressedSinceLast = recordsSuppressed
   recordsSuppressed = 0
   const details = fatalMainProcessErrorDetails(error)
