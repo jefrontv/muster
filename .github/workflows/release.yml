@@ -245,6 +245,9 @@ jobs:
           # Connect dialog dead-ends (src/main/bitbucket/oauth-config.ts).
           ORCA_BITBUCKET_OAUTH_CLIENT_ID: ${{ secrets.ORCA_BITBUCKET_OAUTH_CLIENT_ID }}
           ORCA_BITBUCKET_OAUTH_CLIENT_SECRET: ${{ secrets.ORCA_BITBUCKET_OAUTH_CLIENT_SECRET }}
+          # Without the key the packaged app queues usage events but never sends them.
+          MUSTER_TELEMETRY_KEY: ${{ secrets.MUSTER_TELEMETRY_KEY }}
+          ORCA_BUILD_IDENTITY: stable
         run: |
           set -euo pipefail
           pnpm run build:relay
