@@ -11,6 +11,8 @@ type ChangelogEntry = {
 }
 
 const CHANGELOG_URL = 'https://github.com/jefrontv/muster/releases'
+// Why null: the inherited rich-media feed lived on upstream Orca's servers; without one the update card shows its plain release-notes link.
+export const CHANGELOG_FEED_URL: string | null = null
 
 function isValidEntry(entry: ChangelogEntry): boolean {
   return (
@@ -40,9 +42,13 @@ function hasRichContent(entry: ChangelogEntry): boolean {
  */
 export async function fetchChangelog(
   incomingVersion: string,
-  localVersion: string
+  localVersion: string,
+  feedUrl: string | null = CHANGELOG_FEED_URL
 ): Promise<ChangelogData | null> {
-  const res = await net.fetch('https://onorca.dev/whats-new/changelog.json', {
+  if (!feedUrl) {
+    return null
+  }
+  const res = await net.fetch(feedUrl, {
     signal: AbortSignal.timeout(5000)
   })
   if (!res.ok) {

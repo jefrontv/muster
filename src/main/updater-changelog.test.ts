@@ -30,7 +30,14 @@ function makeEntries(
   }))
 }
 
+const TEST_FEED_URL = 'https://feed.test/changelog.json'
+
 describe('fetchChangelog', () => {
+  it('makes no request when no feed is configured', async () => {
+    await expect(fetchChangelog('1.1.21', '1.1.19')).resolves.toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   beforeEach(() => {
     fetchMock.mockReset()
   })
@@ -47,7 +54,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.19')
+    const result = await fetchChangelog('1.1.21', '1.1.19', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect(result!.release.title).toBe('Release 1.1.21')
@@ -70,7 +77,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.15')
+    const result = await fetchChangelog('1.1.21', '1.1.15', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect(result!.release.title).toBe('Release 1.1.17')
@@ -94,7 +101,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.15')
+    const result = await fetchChangelog('1.1.21', '1.1.15', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect(result!.release.title).toBe('Release 1.1.17')
@@ -111,7 +118,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.19')
+    const result = await fetchChangelog('1.1.21', '1.1.19', TEST_FEED_URL)
 
     expect(result).toBeNull()
   })
@@ -125,7 +132,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.19')
+    const result = await fetchChangelog('1.1.21', '1.1.19', TEST_FEED_URL)
 
     expect(result).toBeNull()
   })
@@ -143,7 +150,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.20', '1.1.18')
+    const result = await fetchChangelog('1.1.20', '1.1.18', TEST_FEED_URL)
 
     // 1.1.18 is at index 1, 1.1.17 is at index 2 — user is already past it.
     expect(result).toBeNull()
@@ -164,7 +171,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.20', '1.1.18')
+    const result = await fetchChangelog('1.1.20', '1.1.18', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect(result!.release.title).toBe('Release 1.1.18')
@@ -182,7 +189,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.0.0')
+    const result = await fetchChangelog('1.1.21', '1.0.0', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect(result!.release.title).toBe('Release 1.1.17')
@@ -205,7 +212,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.26', '1.1.25')
+    const result = await fetchChangelog('1.1.26', '1.1.25', TEST_FEED_URL)
 
     expect(result).toBeNull()
   })
@@ -213,7 +220,7 @@ describe('fetchChangelog', () => {
   it('returns null on non-ok HTTP response', async () => {
     fetchMock.mockResolvedValue({ ok: false })
 
-    const result = await fetchChangelog('1.1.21', '1.1.19')
+    const result = await fetchChangelog('1.1.21', '1.1.19', TEST_FEED_URL)
 
     expect(result).toBeNull()
   })
@@ -221,7 +228,7 @@ describe('fetchChangelog', () => {
   it('returns null on non-array JSON', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ bad: true }))
 
-    const result = await fetchChangelog('1.1.21', '1.1.19')
+    const result = await fetchChangelog('1.1.21', '1.1.19', TEST_FEED_URL)
 
     expect(result).toBeNull()
   })
@@ -242,7 +249,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.15')
+    const result = await fetchChangelog('1.1.21', '1.1.15', TEST_FEED_URL)
 
     expect(result!.release.title).toBe('Release 1.1.21')
     // Exact match keeps its own releaseNotesUrl.
@@ -256,7 +263,7 @@ describe('fetchChangelog', () => {
     ])
     fetchMock.mockResolvedValue(jsonResponse(entries))
 
-    const result = await fetchChangelog('1.1.21', '1.1.15')
+    const result = await fetchChangelog('1.1.21', '1.1.15', TEST_FEED_URL)
 
     expect(result).not.toBeNull()
     expect('version' in result!.release).toBe(false)

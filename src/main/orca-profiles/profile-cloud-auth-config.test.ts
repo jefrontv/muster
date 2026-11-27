@@ -22,7 +22,8 @@ describe('Muster cloud auth config', () => {
   it('builds default desktop auth endpoints from the API URL', () => {
     const state = getOrcaCloudAuthConfig({
       ORCA_CLOUD_API_URL: 'https://orca-cloud.example/',
-      ORCA_CLOUD_CLIENT_ID: 'desktop-client'
+      ORCA_CLOUD_CLIENT_ID: 'desktop-client',
+      ORCA_RELAY_URL: 'https://relay.example'
     })
 
     expect(state).toEqual({
@@ -37,37 +38,31 @@ describe('Muster cloud auth config', () => {
         orgEndpoint: 'https://orca-cloud.example/v1/desktop/auth/org',
         logoutEndpoint: 'https://orca-cloud.example/v1/desktop/auth/logout',
         relayTokenEndpoint: 'https://orca-cloud.example/v1/desktop/auth/relay-token',
-        relayDirectorUrl: 'https://relay.onorca.dev',
+        relayDirectorUrl: 'https://relay.example',
         clientId: 'desktop-client',
         scope: 'openid profile email offline_access'
       }
     })
   })
 
-  it('uses first-party production endpoints without runtime env in packaged builds', () => {
-    expect(getOrcaCloudAuthConfig({}, true)).toEqual({
-      configured: true,
-      config: {
-        apiBaseUrl: 'https://login.onorca.dev',
-        authorizeEndpoint: 'https://login.onorca.dev/v1/desktop/auth/authorize',
-        sessionEndpoint: 'https://login.onorca.dev/v1/desktop/auth/session',
-        refreshEndpoint: 'https://login.onorca.dev/v1/desktop/auth/refresh',
-        capabilitiesEndpoint: 'https://login.onorca.dev/v1/desktop/auth/capabilities',
-        profileEndpoint: 'https://login.onorca.dev/v1/desktop/auth/profile',
-        orgEndpoint: 'https://login.onorca.dev/v1/desktop/auth/org',
-        logoutEndpoint: 'https://login.onorca.dev/v1/desktop/auth/logout',
-        relayTokenEndpoint: 'https://login.onorca.dev/v1/desktop/auth/relay-token',
-        relayDirectorUrl: 'https://relay.onorca.dev',
-        clientId: 'orca-desktop',
-        scope: 'openid profile email offline_access'
-      }
-    })
+  it('stays unconfigured in packaged builds without runtime env', () => {
+    expect(getOrcaCloudAuthConfig({}, true)).toMatchObject({ configured: false })
+  })
+
+  it('stays unconfigured without a relay URL', () => {
+    expect(
+      getOrcaCloudAuthConfig({
+        ORCA_CLOUD_API_URL: 'https://orca-cloud.example',
+        ORCA_CLOUD_CLIENT_ID: 'desktop-client'
+      })
+    ).toMatchObject({ configured: false })
   })
 
   it('allows loopback HTTP endpoints for local desktop auth development', () => {
     const state = getOrcaCloudAuthConfig({
       ORCA_CLOUD_API_URL: 'http://localhost:4100',
-      ORCA_CLOUD_CLIENT_ID: 'desktop-client'
+      ORCA_CLOUD_CLIENT_ID: 'desktop-client',
+      ORCA_RELAY_URL: 'http://localhost:4200'
     })
 
     expect(state.configured).toBe(true)
@@ -87,7 +82,8 @@ describe('Muster cloud auth config', () => {
     const httpsState = getOrcaCloudAuthConfig(
       {
         ORCA_CLOUD_API_URL: 'https://orca-cloud.example',
-        ORCA_CLOUD_CLIENT_ID: 'desktop-client'
+        ORCA_CLOUD_CLIENT_ID: 'desktop-client',
+        ORCA_RELAY_URL: 'https://relay.example'
       },
       true
     )

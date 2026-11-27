@@ -182,7 +182,7 @@ export function registerAutoUpdaterHandlers({
       return
     }
 
-    // Why: fetch the changelog in main to avoid renderer-side CORS on onorca.dev.
+    // Why: fetch the changelog in main so a future feed needs no renderer-side CORS.
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {

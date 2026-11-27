@@ -7,9 +7,17 @@ export type NudgeConfig = {
   maxVersion?: string
 }
 
-export async function fetchNudge(): Promise<NudgeConfig | null> {
+// Why null: the inherited feed lived on upstream Orca's servers; Muster publishes none yet, so no request is made.
+export const NUDGE_FEED_URL: string | null = null
+
+export async function fetchNudge(
+  feedUrl: string | null = NUDGE_FEED_URL
+): Promise<NudgeConfig | null> {
+  if (!feedUrl) {
+    return null
+  }
   try {
-    const res = await net.fetch('https://onorca.dev/whats-new/nudge.json', {
+    const res = await net.fetch(feedUrl, {
       signal: AbortSignal.timeout(5000)
     })
     if (!res.ok) {
