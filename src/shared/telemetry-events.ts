@@ -296,12 +296,15 @@ const workspaceCreatedSchema = z
   })
   .strict()
 
+// WSL is its own kind: a Windows launch into a distro behaves like a separate host.
+export const agentHostKindSchema = z.enum(['local', 'wsl', 'ssh'])
 const agentStartedSchema = z
   .object({
     agent_kind: agentKindSchema,
     launch_source: launchSourceSchema,
     request_kind: requestKindSchema,
-    nth_repo_added: nthRepoAddedSchema
+    nth_repo_added: nthRepoAddedSchema,
+    execution_host_kind: agentHostKindSchema.optional()
   })
   .strict()
 const agentPromptSentSchema = z

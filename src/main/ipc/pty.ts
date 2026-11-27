@@ -3773,6 +3773,7 @@ export function registerPtyHandlers(
               agent_kind: agentKindParse.data,
               launch_source: launchSourceParse.data,
               request_kind: requestKindParse.data,
+              execution_host_kind: args.connectionId ? 'ssh' : result.wslDistro ? 'wsl' : 'local',
               ...getCohortAtEmit()
             })
           }
@@ -4951,6 +4952,7 @@ export function registerPtyHandlers(
               agent_kind: agentKindParse.data,
               launch_source: launchSourceParse.data,
               request_kind: requestKindParse.data,
+              execution_host_kind: args.connectionId ? 'ssh' : result.wslDistro ? 'wsl' : 'local',
               ...getCohortAtEmit()
             })
           }

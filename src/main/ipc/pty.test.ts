@@ -14431,7 +14431,8 @@ describe('registerPtyHandlers', () => {
       expect(trackMock).toHaveBeenCalledWith('agent_started', {
         agent_kind: 'claude-code',
         launch_source: 'new_workspace_composer',
-        request_kind: 'new'
+        request_kind: 'new',
+        execution_host_kind: 'local'
       })
     })
 
