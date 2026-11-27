@@ -638,11 +638,21 @@ const setupScriptPromptActionSchema = z
 export const hookInstallAgentSchema = z.enum(AGENT_HOOK_TARGETS)
 export type HookInstallAgent = z.infer<typeof hookInstallAgentSchema>
 
-// Why: config-shape errors (not user content); callers must truncate before `track` — `.max(200)` drops overlength strings.
+export const hookInstallErrorClassSchema = z.enum([
+  'permission_denied',
+  'not_found',
+  'read_only',
+  'busy',
+  'invalid_config',
+  'other'
+])
+export type HookInstallErrorClass = z.infer<typeof hookInstallErrorClassSchema>
+
+// Why enum-only: raw install errors carry config-file paths.
 const agentHookInstallFailedSchema = z
   .object({
     agent: hookInstallAgentSchema,
-    error_message: z.string().max(200)
+    error_class: hookInstallErrorClassSchema
   })
   .strict()
 

@@ -45,7 +45,7 @@ describe('runManagedHookInstallers', () => {
     expect(trackMock).toHaveBeenCalledTimes(1)
     expect(trackMock).toHaveBeenCalledWith('agent_hook_install_failed', {
       agent: 'codex',
-      error_message: 'codex config malformed'
+      error_class: 'other'
     })
   })
 
@@ -71,19 +71,19 @@ describe('runManagedHookInstallers', () => {
     )
   })
 
-  it('truncates error_message to 200 chars', () => {
-    const longMessage = 'x'.repeat(500)
+  it('never sends the raw error message', () => {
     runManagedHookInstallers([
       [
         'gemini',
         () => {
-          throw new Error(longMessage)
+          throw new SyntaxError('Unexpected token in /Users/someone/.gemini/settings.json')
         }
       ]
     ])
-    expect(trackMock).toHaveBeenCalledTimes(1)
-    const [, props] = trackMock.mock.calls[0] as [string, { error_message: string }]
-    expect(props.error_message.length).toBe(200)
+    expect(trackMock).toHaveBeenCalledWith('agent_hook_install_failed', {
+      agent: 'gemini',
+      error_class: 'invalid_config'
+    })
   })
 
   it('handles non-Error throws', () => {
@@ -97,11 +97,11 @@ describe('runManagedHookInstallers', () => {
     ])
     expect(trackMock).toHaveBeenCalledWith('agent_hook_install_failed', {
       agent: 'cursor',
-      error_message: 'cursor string failure'
+      error_class: 'other'
     })
   })
 
-  it('serializes thrown objects through JSON.stringify', () => {
+  it('classifies errno-shaped throws', () => {
     runManagedHookInstallers([
       [
         'cursor',
@@ -113,7 +113,7 @@ describe('runManagedHookInstallers', () => {
     expect(trackMock).toHaveBeenCalledTimes(1)
     expect(trackMock).toHaveBeenCalledWith('agent_hook_install_failed', {
       agent: 'cursor',
-      error_message: '{"code":"EACCES","path":"/tmp"}'
+      error_class: 'permission_denied'
     })
   })
 
@@ -129,9 +129,9 @@ describe('runManagedHookInstallers', () => {
       ])
     ).not.toThrow()
     expect(trackMock).toHaveBeenCalledTimes(1)
-    const [eventName, props] = trackMock.mock.calls[0] as [string, { error_message: string }]
+    const [eventName, props] = trackMock.mock.calls[0] as [string, { error_class: string }]
     expect(eventName).toBe('agent_hook_install_failed')
-    expect(typeof props.error_message).toBe('string')
+    expect(props.error_class).toBe('other')
   })
 
   it('continues running later installers when track itself throws (telemetry must not break fail-open)', () => {
