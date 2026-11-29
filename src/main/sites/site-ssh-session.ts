@@ -20,6 +20,7 @@ import {
   type SiteRunConfig,
   type SiteSshSession
 } from './pipeline-contract'
+import { trackSiteSshConnectFailed } from './site-run-telemetry'
 
 export const SITE_SSH_CONNECT_STEP = 'ssh-connect'
 
@@ -136,6 +137,8 @@ async function connectWithCancellation(
     await connection.connect()
   } catch (error) {
     throwIfCancelled(signal)
+    // Classified from the raw error: the wrapped step error below drops its code.
+    trackSiteSshConnectFailed(error)
     const { hostname, username } = config.environment
     const detail = error instanceof Error ? error.message : String(error)
     // Defence in depth: nothing derived from a credential may reach the run log.

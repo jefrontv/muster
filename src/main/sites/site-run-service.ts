@@ -27,6 +27,7 @@ import {
   readSiteRunLog,
   type SiteRunLogHandle
 } from './site-run-log'
+import { trackSiteRunFinished, type SiteRunHost, type SiteRunTrigger } from './site-run-telemetry'
 
 const PROGRESS_EMIT_INTERVAL_MS = 100
 
@@ -42,6 +43,9 @@ export type StartSiteRunOptions = {
   environment: string
   branch: string | null
   job: SiteRunJob
+  /** Usage telemetry only; defaults to a UI run against an SSH host. */
+  trigger?: SiteRunTrigger
+  host?: SiteRunHost
 }
 
 export type SiteRunServiceOptions = {
@@ -112,7 +116,7 @@ export function createSiteRunService(options: SiteRunServiceOptions): SiteRunSer
       promise: Promise.resolve()
     }
     active.set(runId, entry)
-    entry.promise = runJob(runId, entry, log, request.job)
+    entry.promise = runJob(runId, entry, log, request)
     return entry.run
   }
 
@@ -120,9 +124,11 @@ export function createSiteRunService(options: SiteRunServiceOptions): SiteRunSer
     runId: string,
     entry: InFlightSiteRun,
     log: SiteRunLogHandle,
-    job: SiteRunJob
+    request: StartSiteRunOptions
   ): Promise<void> {
+    const { job } = request
     let stage = ''
+    let stepCount = 0
     let lastProgressSentAt = 0
 
     const record = (level: SiteRunLogLevel, text: string): void => {
@@ -151,6 +157,7 @@ export function createSiteRunService(options: SiteRunServiceOptions): SiteRunSer
       log: (line) => record('info', line),
       status: (nextStage) => {
         stage = nextStage
+        stepCount += 1
         record('status', nextStage)
         emitProgress({ runId, stage, transferred: 0, total: 0, percent: null }, true)
       },
@@ -179,7 +186,11 @@ export function createSiteRunService(options: SiteRunServiceOptions): SiteRunSer
         : {})
     }
 
-    const settle = (status: SiteRunStatus, error: string | null): void => {
+    const settle = (status: SiteRunStatus, error: string | null, cause?: unknown): void => {
+      trackSiteRunFinished(
+        { kind: request.group, trigger: request.trigger ?? 'ui', host: request.host ?? 'ssh' },
+        { status, error: cause, stepCount, durationMs: Date.now() - entry.run.startedAt }
+      )
       if (error) {
         record('error', error)
       }
@@ -199,7 +210,7 @@ export function createSiteRunService(options: SiteRunServiceOptions): SiteRunSer
           settle('cancelled', null)
           return
         }
-        settle('failed', error instanceof Error ? error.message : String(error))
+        settle('failed', error instanceof Error ? error.message : String(error), error)
       })
       .finally(() => {
         // Outermost finally: the entry stays reachable for the whole lifecycle, including the

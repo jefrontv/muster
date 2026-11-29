@@ -39,6 +39,7 @@ import {
 import { assertSiteToolAllowed, resolveSiteToolTarget } from './site-tools-target'
 import { failure } from './sites-result'
 import { getSiteRunService, subscribeSiteRunEvents } from './site-runs'
+import { siteRunHostOf } from '../sites/site-run-telemetry'
 
 export const SITE_DOWNLOADS_DIR_NAME = 'site-downloads'
 
@@ -226,6 +227,7 @@ async function startToolRun(request: ToolRunRequest): Promise<SiteResult<SiteRun
       group: 'import',
       environment,
       branch: target.summary.branch,
+      host: siteRunHostOf(site.environments[environment]?.hostname),
       job: async (context) => {
         // Rebuilt inside the job so a secret rotated between queueing and starting is picked up,
         // matching createSiteRunJob.

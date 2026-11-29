@@ -24,6 +24,7 @@ import { isSiteEnvironmentName } from './sites-payload-validation'
 import { failure, requireSite } from './sites-result'
 import { notifySiteChanged } from './site-change-notifier'
 import { createLargeFilePrompter } from './site-import-large-files'
+import { siteRunHostOf } from '../sites/site-run-telemetry'
 
 const SITE_RUN_CHANNELS = [
   'siteRuns:start',
@@ -131,7 +132,8 @@ export function registerSiteRunHandlers(
         group: args.group,
         environment,
         branch: summary.branch,
-        job: createJob(site, environment, args.group)
+        job: createJob(site, environment, args.group),
+        host: siteRunHostOf(site.environments[environment]?.hostname)
       })
       runSites.set(started.id, site.id)
       return { ok: true, value: started }

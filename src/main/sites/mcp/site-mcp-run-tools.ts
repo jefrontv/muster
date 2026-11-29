@@ -27,6 +27,7 @@ import {
   SITE_PROPERTY
 } from './site-mcp-schemas'
 import { buildRunPreview, describeResolution } from './site-mcp-views'
+import { siteRunHostOf, trackSiteRunFinished } from '../site-run-telemetry'
 
 type PlannedRun = {
   plan: SiteRunPlan
@@ -98,6 +99,13 @@ async function startGroupRun(
   const { plan } = planned
   const confirmed = readBoolean(args, 'confirm')
   if (!canStartRun(plan, confirmed) || !plan.environment) {
+    const environment = plan.environment
+      ? context.store.getSite(planned.siteId)?.environments[plan.environment]
+      : undefined
+    trackSiteRunFinished(
+      { kind: group, trigger: 'mcp', host: siteRunHostOf(environment?.hostname) },
+      { status: 'refused', stepCount: 0, durationMs: 0 }
+    )
     return {
       ok: false,
       blocked: true,

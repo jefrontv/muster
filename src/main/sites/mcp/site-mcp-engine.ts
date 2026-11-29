@@ -44,6 +44,7 @@ import {
   postToGuiBridge
 } from './site-mcp-plan-bridge'
 import { siteMcpClientName } from './site-mcp-client-identity'
+import { siteRunHostOf } from '../site-run-telemetry'
 
 export type SiteMcpEngineOptions = {
   store: SiteMcpStore
@@ -258,7 +259,9 @@ export function createSiteMcpContext(options: SiteMcpEngineOptions): SiteMcpCont
       }
       return runs.start({
         ...request,
-        job: createSiteRunJob(site, request.environment, request.group)
+        job: createSiteRunJob(site, request.environment, request.group),
+        trigger: 'mcp',
+        host: siteRunHostOf(site.environments[request.environment]?.hostname)
       })
     },
     openSshSession: createSiteSshSession,
