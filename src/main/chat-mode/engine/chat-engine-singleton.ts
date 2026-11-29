@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { resolveSessionFilePath } from '../../native-chat/session-file-resolver'
 import { chatStore } from '../chat-workspace-store-singleton'
 import { ChatEngine } from './chat-engine'
+import { trackChatTurnFinished } from './chat-turn-telemetry'
 import { createChatEngineRestore } from './chat-engine-restore'
 
 let engineSingleton: ChatEngine | null = null
@@ -29,7 +30,8 @@ export function chatEngine(): ChatEngine {
     const persistDir = (): string => join(app.getPath('userData'), 'chat-engine')
     const engine = new ChatEngine({
       persistDir,
-      restore: createChatEngineRestore({ persistDir, transcriptPathFor: chatThreadTranscriptPath })
+      restore: createChatEngineRestore({ persistDir, transcriptPathFor: chatThreadTranscriptPath }),
+      onTurnFinished: trackChatTurnFinished
     })
     app.on('before-quit', () => engine.flushAll())
     engineSingleton = engine

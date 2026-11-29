@@ -6,7 +6,8 @@ import type {
   ChatEngineCapabilities,
   ChatEnginePatch,
   ChatEngineSnapshot,
-  ChatEngineThreadMeta
+  ChatEngineThreadMeta,
+  ChatEngineTurn
 } from '../../../shared/chat-engine-types'
 import type { ChatThreadMessageQueueSnapshot } from '../../../shared/chat-thread-stream-types'
 import { CHAT_ENGINE_PATCH_CHANNEL } from '../../../shared/chat-engine-types'
@@ -45,18 +46,24 @@ export type ChatEngineDeps = {
   persistDir?: () => string | null
   /** History for a thread not yet in memory; defaults to its snapshot file. */
   restore?: ChatEngineRestore
+  /** Live turn ends only; injected so this file stays free of the telemetry client. */
+  onTurnFinished?: (turn: ChatEngineTurn, outcome: ChatTurnOutcome, now: number) => void
 }
+
+export type ChatTurnOutcome = { record: Rec } | { stopped: boolean }
 
 export class ChatEngine {
   private readonly entries = new Map<string, Entry>()
   private readonly now: () => number
   private readonly persistDir: () => string | null
   private readonly restore: ChatEngineRestore
+  private readonly onTurnFinished: NonNullable<ChatEngineDeps['onTurnFinished']>
 
   constructor(deps: ChatEngineDeps = {}) {
     this.now = deps.now ?? Date.now
     this.persistDir = deps.persistDir ?? (() => null)
     this.restore = deps.restore ?? createChatEngineRestore({ persistDir: this.persistDir })
+    this.onTurnFinished = deps.onTurnFinished ?? (() => {})
   }
 
   private entry(threadId: string): Entry {
@@ -132,9 +139,17 @@ export class ChatEngine {
     if (entry.thread.getMeta().status === 'starting' && record.type === 'system') {
       entry.thread.setMeta({ status: 'idle' })
     }
-    const wasRunning = entry.thread.runningTurn() !== null
+    const running = entry.thread.runningTurn()
     applyChatEngineRecord(entry.thread, record, this.now())
-    const turnEnded = wasRunning && entry.thread.runningTurn() === null
+    const turnEnded = running !== null && entry.thread.runningTurn() === null
+    if (turnEnded) {
+      // Anything but a result that ends the turn is the user's "[Request interrupted…]" marker.
+      this.onTurnFinished(
+        running,
+        record.type === 'result' ? { record } : { stopped: true },
+        this.now()
+      )
+    }
     this.schedule(entry, turnEnded)
   }
 
@@ -196,6 +211,10 @@ export class ChatEngine {
     }
     entry.control = null
     entry.capabilities = null
+    const running = entry.thread.runningTurn()
+    if (running) {
+      this.onTurnFinished(running, { stopped: args.stopping }, this.now())
+    }
     entry.thread.endRunningTurns({
       now: this.now(),
       status: 'interrupted',
