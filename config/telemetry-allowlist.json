@@ -391,43 +391,6 @@
       ],
       "additionalProperties": false
     },
-    "add_repo_setup_step_action": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "action": {
-          "type": "string",
-          "enum": ["open_primary", "create_worktree", "configure", "skip", "open_existing", "back"]
-        },
-        "source": {
-          "type": "string",
-          "enum": [
-            "local_folder_picker",
-            "runtime_server_path",
-            "ssh_remote_path",
-            "clone_url",
-            "create_project"
-          ]
-        },
-        "existing_workspace_count": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "existing_linked_workspace_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 50
-        },
-        "nth_repo_added": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": ["action"],
-      "additionalProperties": false
-    },
     "agent_error": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -704,7 +667,7 @@
       "properties": {
         "duration_bucket": {
           "type": "string",
-          "enum": ["<1m", "1-10m", "10-60m", "1-4h", "4h+"]
+          "enum": ["lt1m", "1to10m", "10to60m", "1to4h", "gt4h"]
         }
       },
       "required": ["duration_bucket"],
@@ -727,6 +690,25 @@
       "required": ["source"],
       "additionalProperties": false
     },
+    "app_startup_timed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "ready_to_show": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        },
+        "first_interactive": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        },
+        "cold": {
+          "type": "boolean"
+        }
+      },
+      "required": ["ready_to_show", "first_interactive", "cold"],
+      "additionalProperties": false
+    },
     "bots_sidecar_failed": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -737,7 +719,7 @@
         },
         "restart_count_bucket": {
           "type": "string",
-          "enum": ["0", "1", "2-5", "6-20", "21+"]
+          "enum": ["0", "1", "2to5", "6to20", "gt20"]
         }
       },
       "required": ["error_class", "restart_count_bucket"],
@@ -749,14 +731,38 @@
       "properties": {
         "duration_bucket": {
           "type": "string",
-          "enum": ["<1m", "1-10m", "10-60m", "1-4h", "4h+"]
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
         },
         "restart_count_bucket": {
           "type": "string",
-          "enum": ["0", "1", "2-5", "6-20", "21+"]
+          "enum": ["0", "1", "2to5", "6to20", "gt20"]
         }
       },
       "required": ["duration_bucket", "restart_count_bucket"],
+      "additionalProperties": false
+    },
+    "chat_turn_finished": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": ["claude", "codex", "omp", "other"]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["completed", "failed", "cancelled", "max_turns"]
+        },
+        "duration": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        },
+        "tool_calls": {
+          "type": "string",
+          "enum": ["0", "1", "2to5", "6to20", "gt20"]
+        }
+      },
+      "required": ["engine", "result", "duration", "tool_calls"],
       "additionalProperties": false
     },
     "cmd_j_palette_feature_tip_acknowledged": {
@@ -970,7 +976,7 @@
         },
         "size_bucket": {
           "type": "string",
-          "enum": ["<100KB", "100KB-1MB", "1-4MB", "4MB+"]
+          "enum": ["lt100kb", "100kbto1mb", "1to4mb", "gt4mb"]
         }
       },
       "required": ["source", "size_bucket"],
@@ -1228,38 +1234,6 @@
       "required": ["dwell_ms"],
       "additionalProperties": false
     },
-    "feature_wall_docs_clicked": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "group_id": {
-          "type": "string",
-          "enum": ["tasks", "workspaces", "agents-orchestration", "workbench", "review", "sites"]
-        },
-        "tile_id": {
-          "type": "string",
-          "enum": [
-            "tile-01",
-            "tile-02",
-            "tile-03",
-            "tile-04",
-            "tile-05",
-            "tile-07",
-            "tile-08",
-            "tile-10",
-            "tile-11",
-            "tile-12",
-            "tile-13"
-          ]
-        },
-        "source": {
-          "type": "string",
-          "enum": ["help_menu", "popup", "onboarding", "unknown"]
-        }
-      },
-      "required": ["group_id", "tile_id", "source"],
-      "additionalProperties": false
-    },
     "feature_wall_feature_selected": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1318,30 +1292,6 @@
         }
       },
       "required": ["source"],
-      "additionalProperties": false
-    },
-    "feature_wall_tile_clicked": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "tile_id": {
-          "type": "string",
-          "enum": [
-            "tile-01",
-            "tile-02",
-            "tile-03",
-            "tile-04",
-            "tile-05",
-            "tile-07",
-            "tile-08",
-            "tile-10",
-            "tile-11",
-            "tile-12",
-            "tile-13"
-          ]
-        }
-      },
-      "required": ["tile_id"],
       "additionalProperties": false
     },
     "feature_wall_tile_focused": {
@@ -1993,42 +1943,6 @@
       },
       "additionalProperties": false
     },
-    "onboarding_step4_path_clicked": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "path": {
-          "type": "string",
-          "enum": ["open_folder", "clone_url", "add_project_modal", "done"]
-        },
-        "cohort": {
-          "type": "string",
-          "enum": ["fresh_install", "upgrade_backfill"]
-        }
-      },
-      "required": ["path"],
-      "additionalProperties": false
-    },
-    "onboarding_step4_path_failed": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "path": {
-          "type": "string",
-          "enum": ["open_folder", "clone_url", "add_project_modal", "done"]
-        },
-        "reason": {
-          "type": "string",
-          "enum": ["invalid_path", "clone_failed", "cancelled", "unknown"]
-        },
-        "cohort": {
-          "type": "string",
-          "enum": ["fresh_install", "upgrade_backfill"]
-        }
-      },
-      "required": ["path", "reason"],
-      "additionalProperties": false
-    },
     "onboarding_step_completed": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2179,73 +2093,6 @@
       "required": ["github_status", "linear_status", "exit_action"],
       "additionalProperties": false
     },
-    "onboarding_tour_outcome": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "outcome": {
-          "type": "string",
-          "enum": ["skipped_intro", "started_partial", "completed_inline"]
-        },
-        "intro_duration_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 86400000
-        },
-        "tour_dwell_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 86400000
-        },
-        "furthest_step": {
-          "type": "string",
-          "enum": [
-            "workspaces",
-            "tasks",
-            "sites",
-            "agents_statuses",
-            "agents_usage",
-            "agents_orchestration",
-            "workbench_terminal",
-            "workbench_editor",
-            "workbench_browser",
-            "review_notes",
-            "review_pr_view",
-            "review_ship"
-          ]
-        },
-        "visited_workflow_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 6
-        },
-        "visited_substep_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9
-        },
-        "completed_workflow_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 6
-        },
-        "completed_substep_count": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9
-        },
-        "advanced_via": {
-          "type": "string",
-          "enum": ["button", "keyboard"]
-        },
-        "cohort": {
-          "type": "string",
-          "enum": ["fresh_install", "upgrade_backfill"]
-        }
-      },
-      "required": ["outcome"],
-      "additionalProperties": false
-    },
     "onboarding_windows_terminal_snapshot": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2279,68 +2126,13 @@
       "required": ["default_shell", "right_click_behavior", "exit_action"],
       "additionalProperties": false
     },
-    "orca_cli_feature_tip_setup_clicked": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "string",
-          "enum": ["app_open", "manual"]
-        },
-        "nth_repo_added": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": ["source"],
-      "additionalProperties": false
-    },
-    "orca_cli_feature_tip_setup_result": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "string",
-          "enum": ["app_open", "manual"]
-        },
-        "result": {
-          "type": "string",
-          "enum": ["installed", "needs_attention", "dev_preview", "failed"]
-        },
-        "nth_repo_added": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": ["source", "result"],
-      "additionalProperties": false
-    },
-    "orca_cli_feature_tip_shown": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "string",
-          "enum": ["app_open", "manual"]
-        },
-        "nth_repo_added": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        }
-      },
-      "required": ["source"],
-      "additionalProperties": false
-    },
     "page_created": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
         "kind": {
           "type": "string",
-          "enum": ["page", "folder", "diagram", "database"]
+          "enum": ["page", "folder", "diagram"]
         }
       },
       "required": ["kind"],
@@ -2629,7 +2421,7 @@
       "properties": {
         "count_bucket": {
           "type": "string",
-          "enum": ["0", "1", "2-5", "6-20", "21+"]
+          "enum": ["0", "1", "2to5", "6to20", "gt20"]
         },
         "result": {
           "type": "string",
@@ -2637,6 +2429,52 @@
         }
       },
       "required": ["count_bucket", "result"],
+      "additionalProperties": false
+    },
+    "site_run_finished": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["import", "deploy"]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": ["ui", "mcp"]
+        },
+        "host": {
+          "type": "string",
+          "enum": ["local", "ssh"]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["ok", "failed", "cancelled", "refused"]
+        },
+        "failure_class": {
+          "type": "string",
+          "enum": [
+            "auth",
+            "network",
+            "timeout",
+            "not_found",
+            "conflict",
+            "permission",
+            "tool_missing",
+            "cancelled",
+            "other"
+          ]
+        },
+        "step_count": {
+          "type": "string",
+          "enum": ["0", "1", "2to5", "6to20", "gt20"]
+        },
+        "duration": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        }
+      },
+      "required": ["kind", "trigger", "host", "result", "step_count", "duration"],
       "additionalProperties": false
     },
     "site_setup_finished": {
@@ -2661,10 +2499,70 @@
       "properties": {
         "entry": {
           "type": "string",
-          "enum": ["deep_link", "manual"]
+          "enum": ["deep_link", "wizard", "manual"]
         }
       },
       "required": ["entry"],
+      "additionalProperties": false
+    },
+    "site_setup_step": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "enum": ["clone", "register", "serve", "https", "import"]
+        },
+        "result": {
+          "type": "string",
+          "enum": ["ok", "failed", "skipped"]
+        },
+        "failure_class": {
+          "type": "string",
+          "enum": [
+            "auth",
+            "network",
+            "timeout",
+            "not_found",
+            "conflict",
+            "permission",
+            "tool_missing",
+            "cancelled",
+            "other"
+          ]
+        },
+        "duration": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        }
+      },
+      "required": ["step", "result", "duration"],
+      "additionalProperties": false
+    },
+    "site_ssh_connect_failed": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "failure_class": {
+          "type": "string",
+          "enum": [
+            "auth",
+            "network",
+            "timeout",
+            "not_found",
+            "conflict",
+            "permission",
+            "tool_missing",
+            "cancelled",
+            "other"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["dns", "connect", "host_key", "auth", "other"]
+        }
+      },
+      "required": ["failure_class", "stage"],
       "additionalProperties": false
     },
     "smart_sort_class_1_promotion": {
@@ -2834,6 +2732,21 @@
         }
       },
       "required": ["to", "from"],
+      "additionalProperties": false
+    },
+    "window_unresponsive": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "duration": {
+          "type": "string",
+          "enum": ["lt1s", "1to5s", "5to30s", "30to120s", "2to10m", "gt10m"]
+        },
+        "recovered": {
+          "type": "boolean"
+        }
+      },
+      "required": ["duration", "recovered"],
       "additionalProperties": false
     },
     "workspace_create_failed": {

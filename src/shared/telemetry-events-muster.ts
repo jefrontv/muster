@@ -2,18 +2,13 @@
 // Same rules: closed enums, buckets and booleans only; never paths, names, URLs or free text.
 
 import { z } from 'zod'
-
-export const DURATION_BUCKETS = ['<1m', '1-10m', '10-60m', '1-4h', '4h+'] as const
-export const durationBucketSchema = z.enum(DURATION_BUCKETS)
-export type DurationBucket = z.infer<typeof durationBucketSchema>
-
-export const COUNT_BUCKETS = ['0', '1', '2-5', '6-20', '21+'] as const
-export const countBucketSchema = z.enum(COUNT_BUCKETS)
-export type CountBucket = z.infer<typeof countBucketSchema>
-
-export const SIZE_BUCKETS = ['<100KB', '100KB-1MB', '1-4MB', '4MB+'] as const
-export const sizeBucketSchema = z.enum(SIZE_BUCKETS)
-export type SizeBucket = z.infer<typeof sizeBucketSchema>
+import {
+  countBucketSchema,
+  durationBucketSchema,
+  failureClassSchema,
+  sessionLengthBucketSchema,
+  sizeBucketSchema
+} from './telemetry-measures'
 
 export const TOP_LEVEL_VIEW_VALUES = [
   'terminal',
@@ -33,6 +28,9 @@ const topLevelViewSchema = z.enum(TOP_LEVEL_VIEW_VALUES)
 
 const gitProviderSchema = z.enum(['github', 'bitbucket', 'gitlab', 'other', 'none'])
 const setupResultSchema = z.enum(['ok', 'failed', 'cancelled'])
+
+export const SITE_SETUP_ENTRIES = ['deep_link', 'wizard', 'manual'] as const
+export const SITE_SETUP_STEPS = ['clone', 'register', 'serve', 'https', 'import'] as const
 
 export const ERROR_CAPTURE_PROCESSES = ['main', 'renderer', 'utility', 'gpu', 'other'] as const
 export const ERROR_CAPTURE_KINDS = [
@@ -58,7 +56,7 @@ export const ERROR_CAPTURE_REASONS = [
 // Hash of scrubbed top stack frames (see error-fingerprint.ts); never the frames themselves.
 export const errorFingerprintSchema = z.string().regex(/^[0-9a-f]{16}$/)
 
-const appSessionEndedSchema = z.object({ duration_bucket: durationBucketSchema }).strict()
+const appSessionEndedSchema = z.object({ duration_bucket: sessionLengthBucketSchema }).strict()
 
 const viewSwitchedSchema = z.object({ to: topLevelViewSchema, from: topLevelViewSchema }).strict()
 
@@ -66,15 +64,64 @@ const siteReposLinkedSchema = z
   .object({ count_bucket: countBucketSchema, result: setupResultSchema })
   .strict()
 
-const siteSetupStartedSchema = z.object({ entry: z.enum(['deep_link', 'manual']) }).strict()
+const siteSetupStartedSchema = z.object({ entry: z.enum(SITE_SETUP_ENTRIES) }).strict()
 
 const siteSetupFinishedSchema = z
   .object({ result: setupResultSchema, clone_provider: gitProviderSchema })
   .strict()
 
-const pageCreatedSchema = z
-  .object({ kind: z.enum(['page', 'folder', 'diagram', 'database']) })
+const siteSetupStepSchema = z
+  .object({
+    step: z.enum(SITE_SETUP_STEPS),
+    result: z.enum(['ok', 'failed', 'skipped']),
+    failure_class: failureClassSchema.optional(),
+    duration: durationBucketSchema
+  })
   .strict()
+
+const siteRunFinishedSchema = z
+  .object({
+    kind: z.enum(['import', 'deploy']),
+    trigger: z.enum(['ui', 'mcp']),
+    host: z.enum(['local', 'ssh']),
+    result: z.enum(['ok', 'failed', 'cancelled', 'refused']),
+    failure_class: failureClassSchema.optional(),
+    step_count: countBucketSchema,
+    duration: durationBucketSchema
+  })
+  .strict()
+
+const siteSshConnectFailedSchema = z
+  .object({
+    failure_class: failureClassSchema,
+    stage: z.enum(['dns', 'connect', 'host_key', 'auth', 'other'])
+  })
+  .strict()
+
+const chatTurnFinishedSchema = z
+  .object({
+    engine: z.enum(['claude', 'codex', 'omp', 'other']),
+    result: z.enum(['completed', 'failed', 'cancelled', 'max_turns']),
+    duration: durationBucketSchema,
+    tool_calls: countBucketSchema
+  })
+  .strict()
+
+const appStartupTimedSchema = z
+  .object({
+    ready_to_show: durationBucketSchema,
+    first_interactive: durationBucketSchema,
+    // First launch after an install or an update.
+    cold: z.boolean()
+  })
+  .strict()
+
+const windowUnresponsiveSchema = z
+  .object({ duration: durationBucketSchema, recovered: z.boolean() })
+  .strict()
+
+// A database is made from an existing page, which was already counted as a page.
+const pageCreatedSchema = z.object({ kind: z.enum(['page', 'folder', 'diagram']) }).strict()
 
 const botsSidecarStartedSchema = z
   .object({ duration_bucket: durationBucketSchema, restart_count_bucket: countBucketSchema })
@@ -117,11 +164,17 @@ const diagnosticsUploadedSchema = z
 
 export const musterEventSchemas = {
   app_session_ended: appSessionEndedSchema,
+  app_startup_timed: appStartupTimedSchema,
+  window_unresponsive: windowUnresponsiveSchema,
   view_switched: viewSwitchedSchema,
   site_repos_linked: siteReposLinkedSchema,
   site_setup_started: siteSetupStartedSchema,
+  site_setup_step: siteSetupStepSchema,
   site_setup_finished: siteSetupFinishedSchema,
+  site_run_finished: siteRunFinishedSchema,
+  site_ssh_connect_failed: siteSshConnectFailedSchema,
   page_created: pageCreatedSchema,
+  chat_turn_finished: chatTurnFinishedSchema,
   bots_sidecar_started: botsSidecarStartedSchema,
   bots_sidecar_failed: botsSidecarFailedSchema,
   update_check_result: updateCheckResultSchema,
@@ -129,40 +182,3 @@ export const musterEventSchemas = {
   error_captured: errorCapturedSchema,
   diagnostics_uploaded: diagnosticsUploadedSchema
 } as const
-
-export function durationBucket(ms: number): DurationBucket {
-  const minutes = ms / 60_000
-  if (minutes < 1) {
-    return '<1m'
-  }
-  if (minutes < 10) {
-    return '1-10m'
-  }
-  if (minutes < 60) {
-    return '10-60m'
-  }
-  return minutes < 240 ? '1-4h' : '4h+'
-}
-
-export function countBucket(count: number): CountBucket {
-  if (count <= 0) {
-    return '0'
-  }
-  if (count === 1) {
-    return '1'
-  }
-  if (count <= 5) {
-    return '2-5'
-  }
-  return count <= 20 ? '6-20' : '21+'
-}
-
-export function sizeBucket(bytes: number): SizeBucket {
-  if (bytes < 100 * 1024) {
-    return '<100KB'
-  }
-  if (bytes < 1024 * 1024) {
-    return '100KB-1MB'
-  }
-  return bytes <= 4 * 1024 * 1024 ? '1-4MB' : '4MB+'
-}

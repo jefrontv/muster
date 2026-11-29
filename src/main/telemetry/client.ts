@@ -9,7 +9,7 @@ import { arch as osArch, platform as osPlatform, release as osRelease } from 'no
 import { app, net } from 'electron'
 import type { CommonProps, EventName, EventProps, OptInVia } from '../../shared/telemetry-events'
 import { TELEMETRY_NOTICE_VERSION } from '../../shared/telemetry-consent-types'
-import { durationBucket } from '../../shared/telemetry-events-muster'
+import { sessionLengthBucket } from '../../shared/telemetry-measures'
 import type { Store } from '../persistence'
 import { consumeBurstToken, resetBurstCapsForSession } from './burst-cap'
 import { getCohortAtEmit } from './cohort-classifier'
@@ -297,7 +297,9 @@ export function getInstallId(): string | null {
 export async function shutdownTelemetry(): Promise<void> {
   // Set the gate before flush so late IPC-arrived tracks drop instead of enqueuing mid-flush.
   if (!shuttingDown && sink && commonProps) {
-    track('app_session_ended', { duration_bucket: durationBucket(Date.now() - sessionStartedAt) })
+    track('app_session_ended', {
+      duration_bucket: sessionLengthBucket(Date.now() - sessionStartedAt)
+    })
   }
   shuttingDown = true
   const instance = sink

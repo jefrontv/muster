@@ -413,25 +413,6 @@ const telemetryOptedInSchema = z.object({ via: optInViaSchema }).strict()
 const telemetryOptedOutSchema = z.object({ via: optInViaSchema }).strict()
 
 const orcaCliFeatureTipSourceSchema = z.enum(['app_open', 'manual'])
-const orcaCliFeatureTipShownSchema = z
-  .object({
-    source: orcaCliFeatureTipSourceSchema,
-    nth_repo_added: nthRepoAddedSchema
-  })
-  .strict()
-const orcaCliFeatureTipSetupClickedSchema = z
-  .object({
-    source: orcaCliFeatureTipSourceSchema,
-    nth_repo_added: nthRepoAddedSchema
-  })
-  .strict()
-const orcaCliFeatureTipSetupResultSchema = z
-  .object({
-    source: orcaCliFeatureTipSourceSchema,
-    result: z.enum(['installed', 'needs_attention', 'dev_preview', 'failed']),
-    nth_repo_added: nthRepoAddedSchema
-  })
-  .strict()
 
 const cmdJPaletteFeatureTipShownSchema = z
   .object({
@@ -469,11 +450,6 @@ const featureWallTileFocusedSchema = z
     tile_id: featureWallTileIdSchema
   })
   .strict()
-const featureWallTileClickedSchema = z
-  .object({
-    tile_id: featureWallTileIdSchema
-  })
-  .strict()
 const featureWallGroupSelectedSchema = z
   .object({
     group_id: featureWallWorkflowIdSchema,
@@ -481,13 +457,6 @@ const featureWallGroupSelectedSchema = z
   })
   .strict()
 const featureWallFeatureSelectedSchema = z
-  .object({
-    group_id: featureWallWorkflowIdSchema,
-    tile_id: featureWallTileIdSchema,
-    source: featureWallOpenSourceSchema
-  })
-  .strict()
-const featureWallDocsClickedSchema = z
   .object({
     group_id: featureWallWorkflowIdSchema,
     tile_id: featureWallTileIdSchema,
@@ -502,15 +471,6 @@ const addRepoExistingWorkspaceContextSchema = {
   existing_linked_workspace_count: z.number().int().min(0).max(50)
 } as const
 
-const addRepoSetupStepActionEventSchema = z
-  .object({
-    action: addRepoSetupStepActionSchema,
-    source: addRepoExistingWorkspaceSourceSchema.optional(),
-    existing_workspace_count: existingWorkspaceCountSchema.optional(),
-    existing_linked_workspace_count: z.number().int().min(0).max(50).optional(),
-    nth_repo_added: nthRepoAddedSchema
-  })
-  .strict()
 const addRepoExistingWorkspacesDetectedSchema = z
   .object({
     ...addRepoExistingWorkspaceContextSchema,
@@ -671,12 +631,6 @@ const agentHookUnattributedSchema = z
 const ONBOARDING_TELEMETRY_LEGACY_MAX_STEP = 7
 const onboardingStepSchema = z.number().int().min(1).max(ONBOARDING_TELEMETRY_LEGACY_MAX_STEP)
 const onboardingPathSchema = z.enum(['open_folder', 'clone_url', 'add_project_modal', 'done'])
-const onboardingFailureReasonSchema = z.enum([
-  'invalid_path',
-  'clone_failed',
-  'cancelled',
-  'unknown'
-])
 const onboardingValueKindSchema = z.enum([
   'agent',
   'theme',
@@ -690,7 +644,6 @@ const onboardingValueKindSchema = z.enum([
   'tour',
   'repo'
 ])
-const onboardingTourOutcomeSchema = z.enum(['skipped_intro', 'started_partial', 'completed_inline'])
 const onboardingTaskSourcesGithubStatusSchema = z.enum([
   'connected',
   'not_authenticated',
@@ -894,66 +847,6 @@ const onboardingStepSkippedSchema = z
     value_kind: onboardingValueKindSchema,
     duration_ms: z.number().int().nonnegative().optional(),
     advanced_via: advancedViaSchema,
-    cohort: cohortSchema
-  })
-  .strict()
-type OnboardingTourOutcomeTelemetry = {
-  outcome: z.infer<typeof onboardingTourOutcomeSchema>
-  tour_dwell_ms?: number
-  furthest_step?: z.infer<typeof featureWallTourDepthStepSchema>
-  visited_workflow_count?: number
-  visited_substep_count?: number
-  completed_workflow_count?: number
-  completed_substep_count?: number
-}
-
-function validateOnboardingTourOutcome(
-  props: OnboardingTourOutcomeTelemetry,
-  ctx: z.RefinementCtx
-): void {
-  if (props.outcome !== 'skipped_intro') {
-    return
-  }
-  for (const key of [
-    'tour_dwell_ms',
-    'furthest_step',
-    'visited_workflow_count',
-    'visited_substep_count',
-    'completed_workflow_count',
-    'completed_substep_count'
-  ] as const) {
-    if (props[key] !== undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: [key],
-        message: `${key} is only valid after the inline tour starts`
-      })
-    }
-  }
-}
-
-const onboardingTourOutcomeEventSchema = z
-  .object({
-    outcome: onboardingTourOutcomeSchema,
-    intro_duration_ms: z.number().int().min(0).max(FEATURE_WALL_MAX_DWELL_MS).optional(),
-    tour_dwell_ms: z.number().int().min(0).max(FEATURE_WALL_MAX_DWELL_MS).optional(),
-    furthest_step: featureWallTourDepthStepSchema.optional(),
-    visited_workflow_count: z.number().int().min(0).max(6).optional(),
-    visited_substep_count: z.number().int().min(0).max(9).optional(),
-    completed_workflow_count: z.number().int().min(0).max(6).optional(),
-    completed_substep_count: z.number().int().min(0).max(9).optional(),
-    advanced_via: advancedViaSchema,
-    cohort: cohortSchema
-  })
-  .strict()
-  .superRefine(validateOnboardingTourOutcome)
-const onboardingStep4PathClickedSchema = z
-  .object({ path: onboardingPathSchema, cohort: cohortSchema })
-  .strict()
-const onboardingStep4PathFailedSchema = z
-  .object({
-    path: onboardingPathSchema,
-    reason: onboardingFailureReasonSchema,
     cohort: cohortSchema
   })
   .strict()
@@ -1248,7 +1141,6 @@ export const eventSchemas = {
   feature_interaction_usage_bucket_reached: featureInteractionUsageBucketReachedSchema,
 
   repo_added: repoAddedSchema,
-  add_repo_setup_step_action: addRepoSetupStepActionEventSchema,
   add_repo_existing_workspaces_detected: addRepoExistingWorkspacesDetectedSchema,
   add_repo_default_checkout_handoff: addRepoDefaultCheckoutHandoffSchema,
   add_repo_nested_scan_result: addRepoNestedScanResultSchema,
@@ -1281,27 +1173,19 @@ export const eventSchemas = {
   telemetry_opted_in: telemetryOptedInSchema,
   telemetry_opted_out: telemetryOptedOutSchema,
 
-  orca_cli_feature_tip_shown: orcaCliFeatureTipShownSchema,
-  orca_cli_feature_tip_setup_clicked: orcaCliFeatureTipSetupClickedSchema,
-  orca_cli_feature_tip_setup_result: orcaCliFeatureTipSetupResultSchema,
   cmd_j_palette_feature_tip_shown: cmdJPaletteFeatureTipShownSchema,
   cmd_j_palette_feature_tip_acknowledged: cmdJPaletteFeatureTipAcknowledgedSchema,
 
   feature_wall_opened: featureWallOpenedSchema,
   feature_wall_closed: featureWallClosedSchema,
   feature_wall_tile_focused: featureWallTileFocusedSchema,
-  feature_wall_tile_clicked: featureWallTileClickedSchema,
   feature_wall_group_selected: featureWallGroupSelectedSchema,
   feature_wall_feature_selected: featureWallFeatureSelectedSchema,
-  feature_wall_docs_clicked: featureWallDocsClickedSchema,
 
   onboarding_started: onboardingStartedSchema,
   onboarding_step_viewed: onboardingStepViewedSchema,
   onboarding_step_completed: onboardingStepCompletedSchema,
   onboarding_step_skipped: onboardingStepSkippedSchema,
-  onboarding_tour_outcome: onboardingTourOutcomeEventSchema,
-  onboarding_step4_path_clicked: onboardingStep4PathClickedSchema,
-  onboarding_step4_path_failed: onboardingStep4PathFailedSchema,
   onboarding_task_sources_snapshot: onboardingTaskSourcesSnapshotSchema,
   onboarding_windows_terminal_snapshot: onboardingWindowsTerminalSnapshotSchema,
   onboarding_completed: onboardingCompletedSchema,
@@ -1370,7 +1254,6 @@ type _CohortExtendedRoster =
   | 'app_starred_orca'
   | 'feature_interaction_usage_bucket_reached'
   | 'repo_added'
-  | 'add_repo_setup_step_action'
   | 'add_repo_existing_workspaces_detected'
   | 'add_repo_default_checkout_handoff'
   | 'add_repo_nested_scan_result'
@@ -1383,9 +1266,6 @@ type _CohortExtendedRoster =
   | 'agent_started'
   | 'agent_prompt_sent'
   | 'agent_error'
-  | 'orca_cli_feature_tip_shown'
-  | 'orca_cli_feature_tip_setup_clicked'
-  | 'orca_cli_feature_tip_setup_result'
   | 'cmd_j_palette_feature_tip_shown'
   | 'cmd_j_palette_feature_tip_acknowledged'
 // Why: strict empty payloads infer a string index signature; ignore index-only keys so they aren't pulled into keyed rosters.
@@ -1416,9 +1296,6 @@ type _OnboardingCohortRoster =
   | 'onboarding_step_viewed'
   | 'onboarding_step_completed'
   | 'onboarding_step_skipped'
-  | 'onboarding_tour_outcome'
-  | 'onboarding_step4_path_clicked'
-  | 'onboarding_step4_path_failed'
   | 'onboarding_task_sources_snapshot'
   | 'onboarding_windows_terminal_snapshot'
   | 'onboarding_completed'

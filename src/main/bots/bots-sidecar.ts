@@ -14,7 +14,7 @@ import { reportBotsOwnListeners } from './bots-own-listeners'
 import { pickBotsPort, waitForBotsServer } from './bots-sidecar-port'
 import { resolveBotsResources } from './bots-resources'
 import { track } from '../telemetry/client'
-import { countBucket, durationBucket } from '../../shared/telemetry-events-muster'
+import { countBucket, durationBucket } from '../../shared/telemetry-measures'
 import type { CommitMessageAgentEnvironmentResolvers } from '../text-generation/commit-message-agent-environment'
 
 const MAX_RESTARTS = 3

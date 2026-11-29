@@ -132,17 +132,6 @@ describe('telemetry IPC handlers', () => {
   })
 
   // Renderer-only Setup-step events depend on the handler injecting cohort so call sites stay synchronous.
-  it('injects cohort for add_repo_setup_step_action (renderer-only event)', () => {
-    registerWith({ installId: 'x', existedBeforeTelemetryRelease: false, optedIn: true })
-    getCohortAtEmitMock.mockReturnValue({ nth_repo_added: 1 })
-    const handler = handlers.get('telemetry:track')!
-    handler({}, 'add_repo_setup_step_action', { action: 'skip' })
-    expect(trackMock).toHaveBeenCalledWith('add_repo_setup_step_action', {
-      action: 'skip',
-      nth_repo_added: 1
-    })
-  })
-
   it('drops main-owned events from renderer telemetry IPC', () => {
     registerWith({ installId: 'x', existedBeforeTelemetryRelease: false, optedIn: true })
     const handler = handlers.get('telemetry:track')!

@@ -30,7 +30,7 @@ import {
 import { adoptOrCreateSite } from '../sites/site-create'
 import { failure, requireSite, type SiteResult } from './sites-result'
 import { track } from '../telemetry/client'
-import { countBucket } from '../../shared/telemetry-events-muster'
+import { countBucket } from '../../shared/telemetry-measures'
 
 function trackReposLinked(linked: number | null): void {
   track('site_repos_linked', {

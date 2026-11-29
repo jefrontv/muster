@@ -5,7 +5,6 @@
 
 import { describe, expect, it } from 'vitest'
 import {
-  addRepoSetupStepActionSchema,
   AGENT_KIND_VALUES,
   agentKindSchema,
   errorClassSchema,
@@ -285,30 +284,6 @@ describe('agent_hook_unattributed schema', () => {
     const parsed = eventSchemas.agent_hook_unattributed.safeParse({
       reason: 'unknown_tab_id',
       pane_key: 'tab-secret:1'
-    })
-    expect(parsed.success).toBe(false)
-  })
-})
-
-describe('add_repo_setup_step_action schema', () => {
-  it('accepts every Setup-step action declared in the schema', () => {
-    for (const action of addRepoSetupStepActionSchema.options) {
-      const parsed = eventSchemas.add_repo_setup_step_action.safeParse({ action })
-      expect(parsed.success).toBe(true)
-    }
-  })
-
-  it('rejects unknown action enum values', () => {
-    const parsed = eventSchemas.add_repo_setup_step_action.safeParse({
-      action: 'export_to_pdf'
-    })
-    expect(parsed.success).toBe(false)
-  })
-
-  it('rejects extra keys via .strict()', () => {
-    const parsed = eventSchemas.add_repo_setup_step_action.safeParse({
-      action: 'skip',
-      repo_name: 'orca' // raw repo names are UGC — must not cross the wire
     })
     expect(parsed.success).toBe(false)
   })

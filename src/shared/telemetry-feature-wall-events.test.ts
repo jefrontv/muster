@@ -71,19 +71,6 @@ describe('feature wall schemas', () => {
     ).toBe(false)
   })
 
-  it('accepts only known tile ids for tile click telemetry', () => {
-    expect(
-      eventSchemas.feature_wall_tile_clicked.safeParse({
-        tile_id: 'tile-03'
-      }).success
-    ).toBe(true)
-    expect(
-      eventSchemas.feature_wall_tile_clicked.safeParse({
-        tile_id: 'tile-99'
-      }).success
-    ).toBe(false)
-  })
-
   it('accepts the workflow group telemetry payload', () => {
     expect(
       eventSchemas.feature_wall_group_selected.safeParse({
@@ -113,16 +100,6 @@ describe('feature wall schemas', () => {
         tile_id: 'tile-02'
       }).success
     ).toBe(false)
-  })
-
-  it('accepts the docs-clicked telemetry payload', () => {
-    expect(
-      eventSchemas.feature_wall_docs_clicked.safeParse({
-        group_id: 'review',
-        tile_id: 'tile-08',
-        source: 'help_menu'
-      }).success
-    ).toBe(true)
   })
 
   it('feature wall enum schemas accept known values', () => {
