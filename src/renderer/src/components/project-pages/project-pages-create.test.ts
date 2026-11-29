@@ -15,7 +15,7 @@ beforeEach(() => {
 describe('createProjectPage', () => {
   it('switches a new diagram page to a diagram before returning it', async () => {
     const result = await createProjectPage('scope', { parentId: null, diagram: true })
-    expect(create).toHaveBeenCalledWith('scope', { parentId: null, folder: false })
+    expect(create).toHaveBeenCalledWith('scope', { parentId: null, folder: false, diagram: true })
     expect(enableDiagram).toHaveBeenCalledWith('scope', 'p1')
     expect(result).toEqual({ ok: true, value: { id: 'p1' } })
   })

@@ -130,7 +130,9 @@ export function registerProjectPagesHandlers(): void {
         },
         USER
       )
-      track('page_created', { kind: input.folder === true ? 'folder' : 'page' })
+      track('page_created', {
+        kind: input.diagram === true ? 'diagram' : input.folder === true ? 'folder' : 'page'
+      })
       return created
     })
   )

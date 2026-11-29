@@ -14,7 +14,7 @@ export async function createProjectPage(
   scopeKey: string,
   { parentId, folder = false, diagram = false }: ProjectPageCreateRequest
 ): Promise<ProjectPagesResult<{ id: string }>> {
-  const created = await window.api.projectPages.create(scopeKey, { parentId, folder })
+  const created = await window.api.projectPages.create(scopeKey, { parentId, folder, diagram })
   if (!created.ok) {
     return created
   }

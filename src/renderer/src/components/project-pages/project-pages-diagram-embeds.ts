@@ -120,7 +120,8 @@ export async function createDiagramPage(
 ): Promise<ProjectPageMeta | null> {
   const created = await window.api.projectPages.create(scopeKey, {
     parentId,
-    title: translate('auto.components.projectPages.diagram.newTitle', 'Diagram')
+    title: translate('auto.components.projectPages.diagram.newTitle', 'Diagram'),
+    diagram: true
   })
   const enabled = created.ok
     ? await window.api.projectPages.enableDiagram(scopeKey, created.value.meta.id)

@@ -54,6 +54,8 @@ export type ProjectPageCreateInput = {
   title?: string
   markdown?: string
   folder?: boolean
+  /** The caller turns it into a diagram next; only labels page_created telemetry. */
+  diagram?: boolean
 }
 
 export type ProjectPageUpdateInput = {
