@@ -49,7 +49,8 @@ const WEBSITE_HOSTS_TO_SKIP = new Set([
   'gitlab.com',
   'www.gitlab.com',
   'bitbucket.org',
-  'www.bitbucket.org'
+  'www.bitbucket.org',
+  'ssh.bitbucket.org'
 ])
 
 function isPngBuffer(buffer: Buffer): boolean {

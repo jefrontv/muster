@@ -1,3 +1,4 @@
+import { isBitbucketHostname } from '../../shared/git-host-aliases'
 import { gitExecFileAsync } from '../git/runner'
 import { getSshGitProvider } from '../providers/ssh-git-dispatch'
 
@@ -64,14 +65,16 @@ function parseBitbucketPath(pathname: string): BitbucketRepoRef | null {
 
 export function parseBitbucketRepoRef(remoteUrl: string): BitbucketRepoRef | null {
   const trimmed = remoteUrl.trim()
-  const scpLike = trimmed.match(/^(?:[^@]+@)?bitbucket\.org:([^\s]+?)(?:\.git)?$/i)
+  const scpLike = trimmed.match(
+    /^(?:[^@]+@)?((?:ssh\.|altssh\.|www\.)?bitbucket\.org):([^\s]+?)(?:\.git)?$/i
+  )
   if (scpLike) {
-    return parseBitbucketPath(scpLike[1])
+    return parseBitbucketPath(scpLike[2])
   }
 
   try {
     const url = new URL(trimmed)
-    if (url.hostname.toLowerCase() !== 'bitbucket.org') {
+    if (!isBitbucketHostname(url.hostname)) {
       return null
     }
     return parseBitbucketPath(url.pathname)

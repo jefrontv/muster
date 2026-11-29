@@ -1,3 +1,4 @@
+import { webHostForGitHost } from '../../../../shared/git-host-aliases'
 import type { HostedReviewProvider } from '../../../../shared/hosted-review'
 
 export type ManualReviewProvider = Exclude<HostedReviewProvider, 'unsupported'>
@@ -47,8 +48,8 @@ function cleanPath(path: string): string | null {
 }
 
 function providerForHost(host: string): ManualReviewProvider | null {
-  const normalized = host.toLowerCase()
-  if (normalized === 'github.com' || normalized === 'ssh.github.com') {
+  const normalized = webHostForGitHost(host)
+  if (normalized === 'github.com') {
     return 'github'
   }
   if (normalized === 'gitlab.com') {
@@ -162,7 +163,7 @@ export function parseRemoteRepo(
     return {
       provider: hintedProvider ?? providerForHost(host) ?? null,
       path,
-      webBaseUrl: `https://${host}/${encodePath(path)}`
+      webBaseUrl: `https://${webHostForGitHost(host)}/${encodePath(path)}`
     }
   }
 
@@ -180,9 +181,10 @@ export function parseRemoteRepo(
     const hintedProvider = normalizeProvider(providerHint)
     const inferredProvider = providerForHost(host)
     const provider = hintedProvider ?? inferredProvider
+    const webHost = webHostForGitHost(host)
     const webOrigin =
-      host === 'ssh.github.com'
-        ? 'https://github.com'
+      webHost !== host
+        ? `https://${webHost}`
         : buildWebOrigin(protocol, url.host, url.hostname).replace(/\/+$/, '')
     return {
       provider,
