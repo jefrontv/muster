@@ -16,15 +16,16 @@ describe('trackUpdateInstalled', () => {
   })
 
   it('records the first launch without reporting an update', () => {
-    trackUpdateInstalled(file, '1.16.6')
+    expect(trackUpdateInstalled(file, '1.16.6')).toBe(true)
     expect(trackMock).not.toHaveBeenCalled()
     expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ version: '1.16.6' })
   })
 
   it('reports the version this launch replaced, once', () => {
     writeFileSync(file, JSON.stringify({ version: '1.16.5' }))
-    trackUpdateInstalled(file, '1.16.6')
-    trackUpdateInstalled(file, '1.16.6')
+    expect(trackUpdateInstalled(file, '1.16.6')).toBe(true)
+    // A warm launch of the same version.
+    expect(trackUpdateInstalled(file, '1.16.6')).toBe(false)
     expect(trackMock).toHaveBeenCalledTimes(1)
     expect(trackMock).toHaveBeenCalledWith('update_installed', {
       from_version: '1.16.5',

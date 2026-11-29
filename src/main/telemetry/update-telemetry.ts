@@ -18,14 +18,17 @@ function readLastVersion(filePath: string): string | null {
   }
 }
 
-/** Reports the version this launch replaced; the What's New record lags until dismissal, so it has its own file. */
-export function trackUpdateInstalled(filePath: string | null, currentVersion: string): void {
+/**
+ * Reports the version this launch replaced; the What's New record lags until dismissal, so it has
+ * its own file. True on the first launch after an install or an update.
+ */
+export function trackUpdateInstalled(filePath: string | null, currentVersion: string): boolean {
   if (!filePath) {
-    return
+    return false
   }
   const previous = readLastVersion(filePath)
   if (previous === currentVersion) {
-    return
+    return false
   }
   if (previous) {
     track('update_installed', { from_version: previous, result: 'ok' })
@@ -35,4 +38,5 @@ export function trackUpdateInstalled(filePath: string | null, currentVersion: st
   } catch {
     // Read-only profile: the next launch reports the same transition again.
   }
+  return true
 }

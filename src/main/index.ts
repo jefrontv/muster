@@ -60,6 +60,14 @@ import { initObservability, shutdownObservability } from './observability'
 import { registerMobileHandlers } from './ipc/mobile'
 import { initTelemetry, shutdownTelemetry, trackAppOpenedOnce, track } from './telemetry/client'
 import { trackUpdateInstalled } from './telemetry/update-telemetry'
+import { appendSpooledEvent, drainSpool, TELEMETRY_SPOOL_FILE } from './telemetry/telemetry-spool'
+import { setSiteTelemetrySink } from './sites/site-run-telemetry'
+import { watchStartupTiming } from './telemetry/startup-telemetry'
+import {
+  reportUnrecoveredUnresponsive,
+  UNRESPONSIVE_MARKER_FILE,
+  watchWindowResponsiveness
+} from './telemetry/window-responsiveness-telemetry'
 import { classifyError } from './telemetry/classify-error'
 import { runManagedHookInstallers } from './agent-hooks/install-telemetry'
 import {
@@ -569,6 +577,8 @@ if (isSiteMcpMode) {
       // First run or a concurrent sweep; nothing to clean.
     }
     app.setPath('userData', join(scratchRoot, String(process.pid)))
+    const spoolPath = join(siteMcpRealUserData, TELEMETRY_SPOOL_FILE)
+    setSiteTelemetrySink((name, props) => appendSpooledEvent(spoolPath, name, props))
     await runSiteMcpEntry({
       version: app.getVersion(),
       store: new Store({ dataFile: profile.dataFile }),
@@ -1282,6 +1292,7 @@ function openMainWindow(): BrowserWindow {
       logStartupMilestone('tray-created')
     }
   }
+  watchWindowResponsiveness(window, join(getCanonicalUserDataPath(), UNRESPONSIVE_MARKER_FILE))
   window.once('ready-to-show', () => {
     logStartupMilestone('ready-to-show')
     setImmediate(createSystemTrayDeferred)
@@ -2064,10 +2075,20 @@ app.whenReady().then(async () => {
   })
   // Why: telemetry must init before any IPC handler/renderer can call track(); it's a no-op in dev and while TELEMETRY_ENABLED is false, so it's safe early.
   initTelemetry(store)
-  trackUpdateInstalled(
+  setSiteTelemetrySink(track)
+  // Site runs started over MCP run in their own process and leave their events in this spool.
+  const telemetrySpoolPath = join(getCanonicalUserDataPath(), TELEMETRY_SPOOL_FILE)
+  const drainTelemetrySpool = (): void => {
+    drainSpool(telemetrySpoolPath, (name, props) => track(name, props as never))
+  }
+  drainTelemetrySpool()
+  setInterval(drainTelemetrySpool, 5 * 60_000).unref()
+  const coldLaunch = trackUpdateInstalled(
     join(getCanonicalUserDataPath(), 'telemetry-last-version.json'),
     app.getVersion()
   )
+  watchStartupTiming(coldLaunch)
+  reportUnrecoveredUnresponsive(join(getCanonicalUserDataPath(), UNRESPONSIVE_MARKER_FILE))
   // Why: the trust-grant module is bundled into plain-node CLI entries where
   // the telemetry client cannot load, so the tracker is injected here instead
   // of imported there.
