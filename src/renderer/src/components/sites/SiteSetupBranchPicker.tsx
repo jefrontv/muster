@@ -76,7 +76,7 @@ export function SiteSetupBranchPicker({
               disabled={disabled}
               onClick={() => onSelect(name)}
               className={cn(
-                'flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left hover:bg-accent/60 disabled:pointer-events-none',
+                'flex w-full items-center gap-2.5 px-2.5 py-1.5 text-left hover:bg-accent disabled:pointer-events-none',
                 selected && 'bg-accent/40'
               )}
             >
