@@ -22,6 +22,11 @@ import {
 } from './site-setup-choices'
 import { runImport } from './site-setup-import-step'
 import {
+  trackSiteSetupFinished,
+  trackSiteSetupStarted,
+  trackSiteSetupStep
+} from './site-setup-telemetry'
+import {
   reconcile,
   runClone,
   runHttps,
@@ -190,6 +195,7 @@ export function createSiteSetupRunner(api: SiteSetupRunnerApi): SiteSetupRunner 
           await reconcile(ctx)
         } catch (error) {
           fail(id, error)
+          trackSiteSetupFinished(ctx.source, error)
           return
         }
         reconciled = true
@@ -202,14 +208,22 @@ export function createSiteSetupRunner(api: SiteSetupRunnerApi): SiteSetupRunner 
       if (!ctx) {
         return
       }
+      const stepStartedAt = Date.now()
       try {
         await STEP_RUNNERS[id](ctx)
       } catch (error) {
+        trackSiteSetupStep(id, stepStartedAt, { error })
         fail(id, error)
+        trackSiteSetupFinished(ctx.source, error)
         return
       }
+      const settled = state.steps.find((entry) => entry.id === id)?.state ?? 'skipped'
+      trackSiteSetupStep(id, stepStartedAt, { state: settled })
     }
     patch({ phase: 'done' })
+    if (source) {
+      trackSiteSetupFinished(source)
+    }
   }
 
   return {
@@ -233,6 +247,7 @@ export function createSiteSetupRunner(api: SiteSetupRunnerApi): SiteSetupRunner 
             ? nextSource.target.path
             : ''
       })
+      trackSiteSetupStarted(nextSource)
       await runFrom(null)
     },
     retry: async (nextChoices) => {

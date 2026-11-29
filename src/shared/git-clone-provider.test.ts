@@ -1,8 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('../telemetry/client', () => ({ track: vi.fn() }))
-
-import { cloneProviderOf } from './site-setup-telemetry'
+import { describe, expect, it } from 'vitest'
+import { cloneProviderOf } from './git-clone-provider'
 
 describe('cloneProviderOf', () => {
   it.each([

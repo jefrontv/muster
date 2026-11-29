@@ -17,6 +17,7 @@ import { SitesPageHeader } from './SitesPageHeader'
 import { SiteRow } from './SiteRow'
 import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import type { DiscoveredSiteCandidate } from '../../../../shared/site-discovery-types'
+import { trackManualSiteSetup } from './site-setup-telemetry'
 
 // Below this page width the list and detail no longer fit side by side, so the page shows one at a time.
 const SITES_SPLIT_MIN_WIDTH = 640
@@ -122,6 +123,7 @@ export default function SitesPage(): React.JSX.Element {
         path: candidate.path,
         displayName: candidate.displayName
       })
+      trackManualSiteSetup(result.ok)
       if (!result.ok) {
         toast.error(result.error)
         return

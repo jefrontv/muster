@@ -8,6 +8,7 @@ import { useAppStore } from '@/store'
 import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
 import type { Repo } from '../../../../shared/types'
 import { findSiteForProject, siteFolderForProjectPath } from '../right-sidebar/site-for-project'
+import { trackManualSiteSetup } from '../sites/site-setup-telemetry'
 
 type Props = {
   repo:
@@ -28,6 +29,7 @@ export async function convertProjectToSite(repo: NonNullable<Props['repo']>): Pr
     displayName: repo.displayName,
     repoId: repo.id
   })
+  trackManualSiteSetup(result.ok)
   if (!result.ok) {
     toast.error(
       translate('auto.components.sidebar.ConvertProjectToSite.failed', 'Could not convert to site'),
