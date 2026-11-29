@@ -70,6 +70,14 @@ describe('hosted remote URLs', () => {
     ).toBe('https://github.com/Org/Repo/blob/feature%2Fx/src/a.ts#L5')
   })
 
+  it('maps ssh.bitbucket.org remotes to bitbucket.org web links', () => {
+    expect(parseHostedRemote('git@ssh.bitbucket.org:team/repo.git')).toEqual({
+      host: 'bitbucket.org',
+      path: 'team/repo',
+      provider: 'bitbucket'
+    })
+  })
+
   it('builds Bitbucket line fragments from the target file name', () => {
     expect(
       buildHostedRemoteFileUrl('https://bitbucket.org/team/repo.git', 'src/a file.ts', 'main', 29)

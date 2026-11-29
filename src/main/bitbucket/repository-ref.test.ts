@@ -46,6 +46,16 @@ describe('Bitbucket repository refs', () => {
     expect(parseBitbucketRepoRef('https://github.com/team/project.git')).toBeNull()
   })
 
+  it('parses remotes on the ssh.bitbucket.org SSH host', () => {
+    const ref = { workspace: 'team', repoSlug: 'project' }
+    expect(parseBitbucketRepoRef('git@ssh.bitbucket.org:team/project.git')).toEqual(ref)
+    expect(parseBitbucketRepoRef('ssh://git@ssh.bitbucket.org/team/project.git')).toEqual(ref)
+    expect(parseBitbucketRepoRef('ssh://git@altssh.bitbucket.org:443/team/project.git')).toEqual(
+      ref
+    )
+    expect(parseBitbucketRepoRef('git@notbitbucket.org:team/project.git')).toBeNull()
+  })
+
   it('strips trailing slashes after .git suffixes', () => {
     expect(parseBitbucketRepoRef('https://bitbucket.org/team/project.git/')).toEqual({
       workspace: 'team',
