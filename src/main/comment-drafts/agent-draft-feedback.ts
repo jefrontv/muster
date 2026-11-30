@@ -18,7 +18,13 @@ function depthInside(root: string, path: string): number | null {
 }
 
 export function agentFeedbackPrompt(draft: BotsCommentDraft, note: string): string {
-  return `Feedback on comment draft #${draft.number ?? '?'} (task #${draft.taskId}, id ${draft.id}): ${note}\nRevise it with amend_comment_draft.`
+  const head = `Feedback on comment draft #${draft.number ?? '?'} (task #${draft.taskId}, id ${draft.id}): ${note}`
+  const revise = `Revise it with amend_comment_draft, passing base_version: ${draft.version}.`
+  if (draft.editedBy !== 'user') {
+    return `${head}\n${revise}`
+  }
+  // The agent's own copy is stale once the user has reworded it, so hand over the current text.
+  return `${head}\nThe user edited this draft. Start from its current text below and keep their wording except where the feedback asks for a change:\n\n${draft.bodyHtml}\n\n${revise}`
 }
 
 /** The writable terminal running an agent whose worktree holds the draft's cwd; deepest worktree wins. */

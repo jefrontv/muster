@@ -32,6 +32,8 @@ export type AgentDraftAmendArgs = {
   /** Draft id or waiting number. */
   draft: string
   bodyHtml: string
+  /** The version the agent read; required once the user has edited the draft. */
+  baseVersion?: number
   note?: string
   attachments?: string[]
   source: AgentCommentDraftSource
@@ -198,6 +200,13 @@ export function createAgentCommentDraftStore(options: {
     },
     amend(args) {
       const draft = resolveRef(args.draft)
+      // Rewriting from an older copy would silently drop the user's own edits.
+      const userEdited = draft.editedBy === 'user'
+      if ((userEdited || args.baseVersion !== undefined) && args.baseVersion !== draft.version) {
+        throw new AgentDraftError(
+          `${userEdited ? 'The user edited' : 'Someone changed'} draft #${view(draft).number ?? '?'} since you last read it (now version ${draft.version}). Call list_comment_drafts, start from its current body_html, keep the user's wording, and pass base_version: ${draft.version}.`
+        )
+      }
       setBody(draft, args.bodyHtml, 'bot')
       draft.amendNote = args.note?.trim() || null
       if (args.attachments) {

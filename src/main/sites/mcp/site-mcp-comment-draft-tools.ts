@@ -34,8 +34,7 @@ export const SITE_MCP_COMMENT_DRAFT_TOOLS: readonly SiteMcpTool[] = [
   },
   {
     name: 'list_comment_drafts',
-    description:
-      'List comment drafts queued in Muster. The user may have edited one; read it before amending.',
+    description: 'List queued comment drafts. Read one before amending it.',
     inputSchema: objectSchema({
       task_id: { type: 'number', description: 'Filter by task id.' },
       status: {
@@ -48,12 +47,13 @@ export const SITE_MCP_COMMENT_DRAFT_TOOLS: readonly SiteMcpTool[] = [
   },
   {
     name: 'amend_comment_draft',
-    description: "Replace a waiting draft's body, e.g. after user feedback.",
+    description: "Replace a waiting draft's body, from its current body_html.",
     inputSchema: objectSchema(
       {
         draft: { type: 'string', description: 'Draft id or number.' },
         body_html: BODY,
         note: { type: 'string', description: 'One line on what changed.' },
+        base_version: { type: 'number' },
         attachments: ATTACHMENTS
       },
       ['draft', 'body_html']

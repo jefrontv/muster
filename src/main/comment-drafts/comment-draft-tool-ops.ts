@@ -84,10 +84,14 @@ export async function runCommentDraftToolOp(
         throw new TypeError('draft must be a draft id or its waiting number.')
       }
       const note = typeof args.note === 'string' ? args.note : undefined
+      const baseVersion = Number.isInteger(args.base_version)
+        ? Number(args.base_version)
+        : undefined
       const draft = store.amend({
         draft: String(ref),
         bodyHtml: body(args),
         note,
+        baseVersion,
         attachments: paths(args),
         source
       })

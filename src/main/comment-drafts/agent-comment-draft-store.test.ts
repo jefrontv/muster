@@ -85,6 +85,34 @@ describe('agent comment draft store', () => {
     expect(undone.ok && undone.value.canUndo).toBe(false)
   })
 
+  it('refuses an agent amend that would overwrite a user edit it has not read', async () => {
+    const store = makeStore()
+    const { draft } = store.queue({
+      projectId: 1,
+      taskId: 10,
+      bodyHtml: '<p>A</p>',
+      source: source()
+    })
+    const edited = await store.update({
+      id: draft.id,
+      bodyHtml: '<p>Mine</p>',
+      bodyText: 'Mine',
+      baseVersion: draft.version
+    })
+    const version = edited.ok ? edited.value.version : -1
+    expect(() => store.amend({ draft: '1', bodyHtml: '<p>B</p>', source: source() })).toThrow(
+      new RegExp(`user edited draft #1.*base_version: ${version}`)
+    )
+    const amended = store.amend({
+      draft: '1',
+      bodyHtml: '<p>Mine, tweaked</p>',
+      baseVersion: version,
+      source: source()
+    })
+    expect(amended.bodyHtml).toBe('<p>Mine, tweaked</p>')
+    expect(amended.editedBy).toBe('bot')
+  })
+
   it('only lets an agent attach files from its folder or Downloads', () => {
     const store = makeStore()
     const inside = join(cwd, 'shot.png')
