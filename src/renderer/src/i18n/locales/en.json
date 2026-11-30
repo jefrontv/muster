@@ -15249,6 +15249,11 @@
       "commentDrafts": {
         "draftedBy": "Drafted by {{value0}}",
         "thisProject": "This project",
+        "viewList": "List",
+        "viewStack": "Stack",
+        "stackPosition": "{{value0}} of {{value1}}",
+        "stackNext": "Next draft",
+        "stackPrevious": "Previous draft",
         "allProjects": "All",
         "emptyHere": "No drafts for this project.",
         "sidebarEmptyBody": "Comments your bots and agents draft show up here for you to post.",

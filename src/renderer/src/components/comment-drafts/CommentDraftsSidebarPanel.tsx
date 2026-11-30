@@ -1,16 +1,27 @@
 // Right sidebar tab: waiting comment drafts for the open project, with every project one click away.
-import { MessageSquareText } from 'lucide-react'
+import { Layers, List, MessageSquareText } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import { CommentDraftList } from './CommentDraftList'
+import { CommentDraftsStack } from './CommentDraftsStack'
+import {
+  readCommentDraftsView,
+  writeCommentDraftsView,
+  type CommentDraftsView
+} from './comment-drafts-stack'
 import { useScopedCommentDrafts } from './comment-draft-project-filter'
 
 export default function CommentDraftsSidebarPanel(): React.JSX.Element {
   const { drafts, scoped, hasScope, tasks, error, loaded } = useScopedCommentDrafts()
   const [showAll, setShowAll] = useState(false)
+  const [view, setView] = useState<CommentDraftsView>(readCommentDraftsView)
+  const pickView = (next: CommentDraftsView): void => {
+    setView(next)
+    writeCommentDraftsView(next)
+  }
   const shown = showAll || !hasScope ? drafts : scoped
   const elsewhere = drafts.length - scoped.length
 
@@ -30,6 +41,27 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
     </button>
   )
 
+  const viewButton = (
+    value: CommentDraftsView,
+    label: string,
+    Icon: typeof List
+  ): React.JSX.Element => (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      aria-pressed={view === value}
+      aria-label={label}
+      title={label}
+      onClick={() => pickView(value)}
+      className={cn(
+        view === value ? 'bg-foreground/[0.1] text-foreground' : 'text-chat-ink-tertiary'
+      )}
+    >
+      <Icon />
+    </Button>
+  )
+
   return (
     <section
       aria-label={translate('auto.components.bots.commentDrafts.panelLabel', 'Comment drafts')}
@@ -39,8 +71,18 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
         <h2 className="text-[13px] font-medium text-foreground">
           {translate('auto.components.bots.commentDrafts.title', 'Comment drafts')}
         </h2>
-        {hasScope && drafts.length > 0 ? (
+        {drafts.length > 0 ? (
           <div className="ml-auto flex items-center gap-0.5">
+            {viewButton('list', translate('auto.components.commentDrafts.viewList', 'List'), List)}
+            {viewButton(
+              'stack',
+              translate('auto.components.commentDrafts.viewStack', 'Stack'),
+              Layers
+            )}
+          </div>
+        ) : null}
+        {hasScope && drafts.length > 0 ? (
+          <div className="flex items-center gap-0.5">
             {scopeButton(
               false,
               translate('auto.components.commentDrafts.thisProject', 'This project'),
@@ -100,7 +142,12 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
         </div>
       ) : (
         <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-1.5 pb-3">
-          <CommentDraftList drafts={shown} tasks={tasks} />
+          {view === 'stack' ? (
+            // Keyed by scope so switching This project / All starts at the first draft.
+            <CommentDraftsStack key={showAll ? 'all' : 'here'} drafts={shown} tasks={tasks} />
+          ) : (
+            <CommentDraftList drafts={shown} tasks={tasks} />
+          )}
         </div>
       )}
     </section>
