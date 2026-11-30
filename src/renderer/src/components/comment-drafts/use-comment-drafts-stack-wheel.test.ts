@@ -2,28 +2,28 @@ import { describe, expect, it } from 'vitest'
 import { createWheelStepper } from './use-comment-drafts-stack-wheel'
 
 describe('createWheelStepper', () => {
-  it('flips once per gesture, ignoring trackpad momentum', () => {
+  it('turns a long fling into several cards, no faster than the interval', () => {
     const step = createWheelStepper()
-    expect(step(20, 0)).toBe(0)
-    expect(step(25, 10)).toBe(1)
-    // Momentum keeps arriving every 16ms well past the minimum lock.
-    for (let t = 26; t < 900; t += 16) {
-      expect(step(30, t)).toBe(0)
+    const steps: number[] = []
+    for (let t = 0; t < 1000; t += 16) {
+      steps.push(step(40, t))
     }
-    expect(step(50, 1200)).toBe(1)
+    const moved = steps.filter((value) => value === 1).length
+    expect(moved).toBeGreaterThan(2)
+    expect(moved).toBeLessThanOrEqual(Math.ceil(1000 / 170))
   })
 
-  it('lets a mouse wheel click past the lock flip again', () => {
+  it('needs a card of distance before the first step', () => {
     const step = createWheelStepper()
-    expect(step(100, 0)).toBe(1)
-    expect(step(100, 400)).toBe(1)
-    expect(step(-100, 800)).toBe(-1)
+    expect(step(50, 0)).toBe(0)
+    expect(step(40, 16)).toBe(1)
   })
 
-  it('starts over when the direction reverses', () => {
+  it('drops leftover distance after a pause or a reversal', () => {
     const step = createWheelStepper()
-    expect(step(30, 0)).toBe(0)
-    expect(step(-30, 10)).toBe(0)
-    expect(step(-15, 20)).toBe(-1)
+    expect(step(70, 0)).toBe(0)
+    expect(step(20, 400)).toBe(0)
+    expect(step(-70, 420)).toBe(0)
+    expect(step(-20, 440)).toBe(-1)
   })
 })

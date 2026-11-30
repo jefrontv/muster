@@ -140,14 +140,12 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
             </Button>
           ) : null}
         </div>
+      ) : view === 'stack' ? (
+        // Keyed by scope so switching This project / All starts at the first draft.
+        <CommentDraftsStack key={showAll ? 'all' : 'here'} drafts={shown} tasks={tasks} />
       ) : (
         <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-1.5 pb-3">
-          {view === 'stack' ? (
-            // Keyed by scope so switching This project / All starts at the first draft.
-            <CommentDraftsStack key={showAll ? 'all' : 'here'} drafts={shown} tasks={tasks} />
-          ) : (
-            <CommentDraftList drafts={shown} tasks={tasks} />
-          )}
+          <CommentDraftList drafts={shown} tasks={tasks} />
         </div>
       )}
     </section>

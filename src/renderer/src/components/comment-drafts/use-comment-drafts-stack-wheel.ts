@@ -1,34 +1,31 @@
-// Wheel and trackpad gestures flip the draft deck; one gesture, momentum included, moves one card.
+// Wheel and trackpad gestures page the draft deck: distance travelled maps to cards, so a fling moves several.
 import type React from 'react'
 import { useEffect, useRef } from 'react'
 
-const STEP_DISTANCE = 40
-const MIN_LOCK_MS = 320
-// Momentum events keep arriving after a swipe; wait for this much quiet before the next flip.
-const QUIET_MS = 160
+const CARD_DISTANCE = 80
+// Caps how fast a hard fling deals cards so each shuffle stays readable.
+const MIN_INTERVAL_MS = 170
+// A pause this long ends the gesture; leftover distance must not carry into the next one.
+const GESTURE_GAP_MS = 220
 
 export type WheelStepper = (delta: number, now: number) => 1 | -1 | 0
 
 export function createWheelStepper(): WheelStepper {
   let travelled = 0
-  let lockedUntil = 0
+  let lastEventAt = -Infinity
+  let lastStepAt = -Infinity
   return (delta, now) => {
-    if (now < lockedUntil) {
-      lockedUntil = Math.max(lockedUntil, now + QUIET_MS)
-      travelled = 0
-      return 0
-    }
-    // A reversal starts a fresh gesture rather than cancelling distance already travelled.
-    if (Math.sign(delta) !== Math.sign(travelled)) {
+    if (now - lastEventAt > GESTURE_GAP_MS || Math.sign(delta) !== Math.sign(travelled)) {
       travelled = 0
     }
+    lastEventAt = now
     travelled += delta
-    if (Math.abs(travelled) < STEP_DISTANCE) {
+    if (Math.abs(travelled) < CARD_DISTANCE || now - lastStepAt < MIN_INTERVAL_MS) {
       return 0
     }
     const step = travelled > 0 ? 1 : -1
-    travelled = 0
-    lockedUntil = now + MIN_LOCK_MS
+    travelled -= step * CARD_DISTANCE
+    lastStepAt = now
     return step
   }
 }
@@ -44,13 +41,13 @@ function canScroll(element: Element, delta: number): boolean {
   return element.scrollTop > 0
 }
 
-function scrollableAncestor(from: Element | null, delta: number): Element | null {
-  for (let node = from; node; node = node.parentElement) {
+function scrollableWithin(from: Element | null, root: Element, delta: number): boolean {
+  for (let node = from; node && node !== root; node = node.parentElement) {
     if (canScroll(node, delta)) {
-      return node
+      return true
     }
   }
-  return null
+  return false
 }
 
 export function useCommentDraftsStackWheel(
@@ -76,8 +73,8 @@ export function useCommentDraftsStackWheel(
       }
       const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY)
       const delta = horizontal ? event.deltaX : event.deltaY
-      // A tall draft scrolls normally first; the deck only flips once its edge is reached.
-      if (!horizontal && scrollableAncestor(target, delta)) {
+      // A long draft scrolls its own body first; the deck pages once that edge is reached.
+      if (!horizontal && scrollableWithin(target, element, delta)) {
         return
       }
       event.preventDefault()
