@@ -1503,13 +1503,14 @@
   font-size: 14px;
 }
 
+/* Close to ActiveCollab's own paragraph gap, a touch tighter. */
 .activecollab-comment-editor p {
-  margin: 0 0 0.5em;
+  margin: 0 0 0.9em;
 }
 
 .activecollab-comment-editor ul,
 .activecollab-comment-editor ol {
-  margin: 0 0 0.5em;
+  margin: 0 0 0.9em;
   padding-left: 1.4em;
 }
 

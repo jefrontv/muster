@@ -44,7 +44,7 @@ export function BotsCommentDraftBody({
         <div
           ref={ref}
           className={cn(
-            'text-[13px] leading-5 text-chat-ink-secondary [&_a]:underline [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&>*+*]:mt-2',
+            'text-[13px] leading-5 text-chat-ink-secondary [&_a]:underline [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&>*+*]:mt-3',
             clamped && lines !== null && CLAMP[lines]
           )}
           // Sanitized by draftPreviewHtml to the comment composer's own tags, without link targets.
