@@ -2125,6 +2125,58 @@ describe('AgentHookServer listener replay', () => {
     }
   })
 
+  it('lets Claude permission clear when a subagent tool event lands between PreToolUse and the request', async () => {
+    const server = new AgentHookServer()
+    await server.start({ env: 'production' })
+    try {
+      const env = server.buildPtyEnv()
+      const postClaudeHook = async (payload: Record<string, unknown>): Promise<Response> =>
+        fetch(`http://127.0.0.1:${env.ORCA_AGENT_HOOK_PORT}/hook/claude`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
+          },
+          body: JSON.stringify(buildBody(payload))
+        })
+
+      await postClaudeHook({
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Write',
+        tool_input: { file_path: '/tmp/orca-interleaved-permission.ts' },
+        tool_use_id: 'toolu-lead-write'
+      })
+      await postClaudeHook({
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Grep',
+        tool_input: { pattern: 'subagent' },
+        tool_use_id: 'toolu-child-grep',
+        agent_id: 'child-agent-1',
+        agent_type: 'general-purpose'
+      })
+      await postClaudeHook({
+        hook_event_name: 'PermissionRequest',
+        tool_name: 'Write',
+        tool_input: { file_path: '/tmp/orca-interleaved-permission.ts' }
+      })
+      expect(server.getStatusSnapshot()).toEqual([
+        expect.objectContaining({ paneKey: PANE, state: 'waiting' })
+      ])
+      await postClaudeHook({
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Write',
+        tool_input: { file_path: '/tmp/orca-interleaved-permission.ts' },
+        tool_use_id: 'toolu-lead-write'
+      })
+
+      expect(server.getStatusSnapshot()).toEqual([
+        expect.objectContaining({ paneKey: PANE, state: 'working', agentType: 'claude' })
+      ])
+    } finally {
+      server.stop()
+    }
+  })
+
   it('lets Claude permission clear by tool use id when tool input is not previewable', async () => {
     const server = new AgentHookServer()
     await server.start({ env: 'production' })

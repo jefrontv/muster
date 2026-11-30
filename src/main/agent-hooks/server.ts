@@ -428,15 +428,84 @@ function shouldInheritClaudeToolUseIdForPermission(
   return true
 }
 
+type ClaudeToolInFlight = {
+  toolUseId: string
+  toolAgentId: string | undefined
+  toolAgentType: string | undefined
+  toolName: string | undefined
+  toolInput: unknown
+}
+
+// Why: Claude's PermissionRequest has no tool_use_id; a subagent or parallel tool event in between
+// hides the PreToolUse it belongs to, so match against every unfinished tool call in the pane.
+function inFlightToolUseIdForPermission(
+  inFlight: readonly ClaudeToolInFlight[] | undefined,
+  next: AgentHookEventPayload
+): string | null {
+  if (
+    !inFlight ||
+    next.payload.agentType !== 'claude' ||
+    next.payload.state !== 'waiting' ||
+    next.hookEventName !== 'PermissionRequest' ||
+    next.toolUseId !== undefined ||
+    next.payload.toolName === undefined
+  ) {
+    return null
+  }
+  const matches = inFlight.filter(
+    (tool) =>
+      tool.toolAgentId === next.toolAgentId &&
+      tool.toolAgentType === next.toolAgentType &&
+      tool.toolName === next.payload.toolName &&
+      tool.toolInput === next.payload.toolInput
+  )
+  // Two identical calls in flight: guessing could clear the wrong one, so keep the wait visible.
+  return matches.length === 1 ? matches[0].toolUseId : null
+}
+
+const MAX_CLAUDE_TOOLS_IN_FLIGHT = 32
+
+function trackClaudeToolsInFlight(
+  inFlight: ClaudeToolInFlight[],
+  event: AgentHookEventPayload
+): ClaudeToolInFlight[] {
+  if (event.payload.agentType !== 'claude') {
+    return inFlight
+  }
+  if (event.payload.state === 'done') {
+    return []
+  }
+  const id = typeof event.toolUseId === 'string' ? event.toolUseId.trim() : ''
+  if (!id) {
+    return inFlight
+  }
+  if (event.hookEventName === 'PreToolUse') {
+    const entry: ClaudeToolInFlight = {
+      toolUseId: id,
+      toolAgentId: event.toolAgentId,
+      toolAgentType: event.toolAgentType,
+      toolName: event.payload.toolName,
+      toolInput: event.payload.toolInput
+    }
+    return [...inFlight.filter((tool) => tool.toolUseId !== id), entry].slice(
+      -MAX_CLAUDE_TOOLS_IN_FLIGHT
+    )
+  }
+  if (event.hookEventName === 'PostToolUse' || event.hookEventName === 'PostToolUseFailure') {
+    return inFlight.filter((tool) => tool.toolUseId !== id)
+  }
+  return inFlight
+}
+
 function attachClaudePermissionToolUseId(
   previous: EnrichedAgentHookEventPayload | undefined,
-  next: AgentHookEventPayload
+  next: AgentHookEventPayload,
+  inFlight?: readonly ClaudeToolInFlight[]
 ): AgentHookEventPayload {
-  const inheritedToolUseId = previous?.toolUseId
-  if (
-    !shouldInheritClaudeToolUseIdForPermission(previous, next) ||
-    typeof inheritedToolUseId !== 'string'
-  ) {
+  const inheritedToolUseId = shouldInheritClaudeToolUseIdForPermission(previous, next)
+    ? previous?.toolUseId
+    : inFlightToolUseIdForPermission(inFlight, next)
+  if (typeof inheritedToolUseId !== 'string') {
     return next
   }
   return {
@@ -484,6 +553,7 @@ export class AgentHookServer {
   private statusPersistTimer: ReturnType<typeof setTimeout> | null = null
   private assistantMessageRetryTimers = new Map<string, ReturnType<typeof setTimeout>>()
   private promptSentDedupeByPaneKey = new Map<string, AgentPromptSentDedupeEntry>()
+  private claudeToolsInFlightByPaneKey = new Map<string, ClaudeToolInFlight[]>()
   private promptSentHashSalt = randomBytes(16).toString('hex')
   private closedAgentStatusTabIds = new Set<string>()
   private closedAgentStatusPaneKeys = new Set<string>()
@@ -921,7 +991,18 @@ export class AgentHookServer {
               agentType: identity.agentType
             }
           }
-    const effectivePayload = attachClaudePermissionToolUseId(previous, identityResolvedPayload)
+    const inFlight = this.claudeToolsInFlightByPaneKey.get(identityResolvedPayload.paneKey) ?? []
+    const effectivePayload = attachClaudePermissionToolUseId(
+      previous,
+      identityResolvedPayload,
+      inFlight
+    )
+    const nextInFlight = trackClaudeToolsInFlight(inFlight, effectivePayload)
+    if (nextInFlight.length > 0) {
+      this.claudeToolsInFlightByPaneKey.set(identityResolvedPayload.paneKey, nextInFlight)
+    } else {
+      this.claudeToolsInFlightByPaneKey.delete(identityResolvedPayload.paneKey)
+    }
     if (previous && shouldKeepClaudePermissionVisible(previous, effectivePayload)) {
       return previous
     }
