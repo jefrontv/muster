@@ -22,6 +22,8 @@ const FRESH_MS = 1800
 const CARD_SURFACE = 'rounded-lg border border-border bg-sidebar'
 // Matches the card transition, so cards only resize once the deck has stopped moving.
 const SETTLE_MS = 430
+// Matches the height transition; scrollbars stay hidden until a resize has finished.
+const RESIZE_MS = 450
 // py-3 + gap-1.5 + border, around the heading and body.
 const CARD_CHROME_PX = 32
 // Room under the front card for the fanned pile (PEEK_COUNT * FAN_GAP) plus the top inset.
@@ -82,6 +84,12 @@ export function CommentDraftsStack({
   const deckHeight = useRef<number | null>(null)
   const moving = useRef(false)
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const unlockTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // data-still on the deck lets card bodies show a scrollbar; it is off while cards move or resize.
+  const lockScroll = (locked: boolean): void => {
+    clearTimeout(unlockTimer.current)
+    deckRef.current?.toggleAttribute('data-still', !locked)
+  }
   const gap = hovered === null ? REST_GAP : FAN_GAP
 
   // Drafts queued or posted from outside the deck: keep the shown draft, or the next one slides up.
@@ -120,8 +128,20 @@ export function CommentDraftsStack({
     if (!front || room === 0) {
       return
     }
-    deckHeight.current = Math.min(naturalCardHeight(front), Math.max(120, room - PILE_ROOM_PX))
+    const next = Math.min(naturalCardHeight(front), Math.max(120, room - PILE_ROOM_PX))
+    const resized = deckHeight.current !== null && Math.abs(next - deckHeight.current) > 1
+    deckHeight.current = next
     applyPoses()
+    if (!resized) {
+      lockScroll(moving.current)
+      return
+    }
+    lockScroll(true)
+    unlockTimer.current = setTimeout(() => {
+      if (!moving.current) {
+        lockScroll(false)
+      }
+    }, RESIZE_MS)
   }
   const fitRef = useRef(fitToFront)
   useLayoutEffect(() => {
@@ -153,7 +173,13 @@ export function CommentDraftsStack({
     return () => observer.disconnect()
   }, [frontId])
 
-  useEffect(() => () => clearTimeout(settleTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(settleTimer.current)
+      clearTimeout(unlockTimer.current)
+    },
+    []
+  )
 
   useEffect(() => {
     if (fresh.size === 0) {
@@ -167,6 +193,7 @@ export function CommentDraftsStack({
     const next = Math.min(Math.max(0, target), total - 1)
     if (next !== focus) {
       moving.current = true
+      lockScroll(true)
       setFocus(next)
       setFocusId(ids[next] ?? null)
       clearTimeout(settleTimer.current)
@@ -197,7 +224,7 @@ export function CommentDraftsStack({
       }}
     >
       {/* Clipped so taller pile cards never show above the front card. */}
-      <div ref={deckRef} className="relative mb-2 min-h-0 flex-1 overflow-hidden">
+      <div ref={deckRef} className="group/deck relative mb-2 min-h-0 flex-1 overflow-hidden">
         {mounted.map((draft, offset) => {
           const index = first + offset
           const title = commentDraftTitle(draft, tasks[draft.taskId])
@@ -235,7 +262,7 @@ export function CommentDraftsStack({
                 {index >= focus - 1 && index <= focus + 1 ? (
                   <div
                     data-deck-scroll
-                    className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3"
+                    className="scrollbar-sleek min-h-0 flex-1 overflow-y-hidden px-3 group-data-[still]/deck:overflow-y-auto"
                   >
                     <BotsCommentDraftCard draft={draft} task={tasks[draft.taskId]} bare expanded />
                   </div>

@@ -1,5 +1,5 @@
 // Right sidebar tab: waiting comment drafts for the open project, with every project one click away.
-import { Layers, List, MessageSquareText, Search } from 'lucide-react'
+import { Layers, List, MessageSquareText, Search, X } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -130,10 +130,10 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
         ) : null}
       </header>
       {searchOpen ? (
-        <div className="shrink-0 px-3 pb-2">
+        <div className="relative shrink-0 px-3 pb-2">
           <Input
             autoFocus
-            type="search"
+            type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
@@ -147,8 +147,20 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
               'Search tasks and comments'
             )}
             aria-label={translate('auto.components.commentDrafts.search', 'Search drafts')}
-            className="h-7 text-xs"
+            className="h-7 pr-7 text-xs"
           />
+          {query ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => setQuery('')}
+              aria-label={translate('auto.components.commentDrafts.clearSearch', 'Clear search')}
+              className="absolute top-0.5 right-3.5 text-chat-ink-tertiary"
+            >
+              <X />
+            </Button>
+          ) : null}
         </div>
       ) : null}
       {error ? (

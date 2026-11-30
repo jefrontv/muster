@@ -2402,6 +2402,7 @@
             "4cc5b73efe": "비활성 워크스페이스를 찾는 중...",
             "5bf2e88480": "{{value0}}/{{value1}} {{value2}} 스캔됨",
             "searchPlaceholder": "워크스페이스 검색",
+            "clearSearch": "Clear search",
             "ageFilter": "나이",
             "reviewFilter": "리뷰",
             "gitFilter": "Git",

@@ -2402,6 +2402,7 @@
             "4cc5b73efe": "Buscando espacios de trabajo inactivos...",
             "5bf2e88480": "{{value0}}/{{value1}} {{value2}} escaneados",
             "searchPlaceholder": "Buscar espacios de trabajo",
+            "clearSearch": "Clear search",
             "ageFilter": "Edad",
             "reviewFilter": "Revisión",
             "gitFilter": "Git",

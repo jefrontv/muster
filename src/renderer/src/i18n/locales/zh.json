@@ -2402,6 +2402,7 @@
             "4cc5b73efe": "正在查找非活动工作区...",
             "5bf2e88480": "已扫描 {{value0}}/{{value1}} 个{{value2}}",
             "searchPlaceholder": "搜索工作区",
+            "clearSearch": "Clear search",
             "ageFilter": "时间",
             "reviewFilter": "评审",
             "gitFilter": "Git",
