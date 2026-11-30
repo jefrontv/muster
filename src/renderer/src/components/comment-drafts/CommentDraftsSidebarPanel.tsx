@@ -1,8 +1,9 @@
 // Right sidebar tab: waiting comment drafts for the open project, with every project one click away.
-import { Layers, List, MessageSquareText } from 'lucide-react'
+import { Layers, List, MessageSquareText, Search } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import { CommentDraftList } from './CommentDraftList'
@@ -13,9 +14,27 @@ import {
   type CommentDraftsView
 } from './comment-drafts-stack'
 import { useScopedCommentDrafts } from './comment-draft-project-filter'
+import { filterCommentDrafts } from './comment-draft-search'
 
 export default function CommentDraftsSidebarPanel(): React.JSX.Element {
-  const { drafts, scoped, hasScope, tasks, error, loaded } = useScopedCommentDrafts()
+  const {
+    drafts: allDrafts,
+    scoped: allScoped,
+    hasScope,
+    tasks,
+    error,
+    loaded
+  } = useScopedCommentDrafts()
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // Hiding the search also clears it, so a forgotten filter never hides drafts.
+  const toggleSearch = (): void => {
+    setSearchOpen((open) => !open)
+    setQuery('')
+  }
+  const drafts = filterCommentDrafts(allDrafts, tasks, query)
+  const scoped = filterCommentDrafts(allScoped, tasks, query)
+  const searching = query.trim() !== ''
   const [showAll, setShowAll] = useState(false)
   const [view, setView] = useState<CommentDraftsView>(readCommentDraftsView)
   const pickView = (next: CommentDraftsView): void => {
@@ -71,8 +90,22 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
         <h2 className="text-[13px] font-medium text-foreground">
           {translate('auto.components.bots.commentDrafts.title', 'Comment drafts')}
         </h2>
-        {drafts.length > 0 ? (
+        {allDrafts.length > 0 ? (
           <div className="ml-auto flex items-center gap-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-pressed={searchOpen}
+              aria-label={translate('auto.components.commentDrafts.search', 'Search drafts')}
+              title={translate('auto.components.commentDrafts.search', 'Search drafts')}
+              onClick={toggleSearch}
+              className={cn(
+                searchOpen ? 'bg-foreground/[0.1] text-foreground' : 'text-chat-ink-tertiary'
+              )}
+            >
+              <Search />
+            </Button>
             {viewButton('list', translate('auto.components.commentDrafts.viewList', 'List'), List)}
             {viewButton(
               'stack',
@@ -81,7 +114,7 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
             )}
           </div>
         ) : null}
-        {hasScope && drafts.length > 0 ? (
+        {hasScope && allDrafts.length > 0 ? (
           <div className="flex items-center gap-0.5">
             {scopeButton(
               false,
@@ -96,6 +129,28 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
           </div>
         ) : null}
       </header>
+      {searchOpen ? (
+        <div className="shrink-0 px-3 pb-2">
+          <Input
+            autoFocus
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                toggleSearch()
+              }
+            }}
+            placeholder={translate(
+              'auto.components.commentDrafts.searchPlaceholder',
+              'Search tasks and comments'
+            )}
+            aria-label={translate('auto.components.commentDrafts.search', 'Search drafts')}
+            className="h-7 text-xs"
+          />
+        </div>
+      ) : null}
       {error ? (
         <p role="status" className="px-3 pb-2 text-xs text-destructive">
           {translate(
@@ -112,7 +167,15 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
         >
           <MessageSquareText className="mb-1 size-5 text-chat-ink-tertiary" />
           <p className="text-[13px] font-medium text-foreground">
-            {translate('auto.components.bots.commentDrafts.emptyTitle', 'All caught up')}
+            {searching
+              ? translate(
+                  'auto.components.commentDrafts.noMatches',
+                  'No drafts match "{{value0}}"',
+                  {
+                    value0: query.trim()
+                  }
+                )
+              : translate('auto.components.bots.commentDrafts.emptyTitle', 'All caught up')}
           </p>
           <p className="text-xs text-chat-ink-tertiary">
             {elsewhere > 0
