@@ -14,6 +14,11 @@ import {
   worktreeShowsPlanReview
 } from './plan-review-visibility'
 import { PlanReviewToast } from './PlanReviewToast'
+import { isPlanReviewFront } from './use-plan-review-queue'
+
+export function planReviewToastId(requestId: string): string {
+  return `plan-review:${requestId}`
+}
 
 export type PlanReviewPlacement = 'dialog' | 'tab' | 'page'
 
@@ -97,6 +102,11 @@ export function usePlanReviewPlacement(
 
   useEffect(() => {
     const state = useAppStore.getState()
+    // A settled, expired or replaced review must not leave its toast linking to an ended tab.
+    if (announced.current && announced.current !== current?.requestId) {
+      toast.dismiss(planReviewToastId(announced.current))
+      announced.current = null
+    }
     if (current && worktreeId && sessionReady) {
       if (!placeInWorktree(worktreeId, current, placement === 'page')) {
         setUnplaceable(current.requestId)
@@ -110,9 +120,15 @@ export function usePlanReviewPlacement(
               toastId: id,
               request: current,
               waiting,
-              onReview: () => focusPlanReviewTab(worktreeId, current)
+              onReview: () => {
+                if (isPlanReviewFront(current.requestId)) {
+                  focusPlanReviewTab(worktreeId, current)
+                } else {
+                  toast.dismiss(id)
+                }
+              }
             }),
-          { duration: 15_000 }
+          { id: planReviewToastId(current.requestId), duration: 15_000 }
         )
       }
     }

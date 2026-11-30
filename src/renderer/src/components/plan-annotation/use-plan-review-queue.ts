@@ -41,6 +41,11 @@ export function popPlanReview(requestId: string): void {
   update((s) => ({ ...s, queue: s.queue.filter((entry) => entry.requestId !== requestId) }))
 }
 
+/** Whether this review is still the one waiting at the front, e.g. before acting on a stale toast. */
+export function isPlanReviewFront(requestId: string): boolean {
+  return state.queue[0]?.requestId === requestId
+}
+
 export function usePlanReviewFront(): { current: PlanAnnotationRequest | null; waiting: number } {
   const current = useSyncExternalStore(subscribe, () => state.queue[0] ?? null)
   const waiting = useSyncExternalStore(subscribe, () => state.queued)
