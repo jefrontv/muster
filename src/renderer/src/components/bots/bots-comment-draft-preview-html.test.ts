@@ -10,7 +10,7 @@ describe('draftPreviewHtml', () => {
         '<img src="x" onerror="alert(1)"><script>alert(1)</script>'
     )
     expect(html).toBe(
-      '<p>Hey <span class="new_mention" data-user-id="7">Paul</span></p>' +
+      '<p>Hey <span class="activecollab-comment-mention" data-user-id="7">@Paul</span></p>' +
         '<ul><li><strong>Menus</strong> fixed</li><li>See <a>page</a></li></ul>'
     )
   })

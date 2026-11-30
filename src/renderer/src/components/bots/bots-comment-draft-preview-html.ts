@@ -26,8 +26,12 @@ function copyInto(target: Node, source: Node, doc: Document): void {
     const copy = doc.createElement(tag)
     const userId = element.getAttribute('data-user-id')
     if (tag === 'span' && element.classList.contains('new_mention') && userId) {
-      copy.className = 'new_mention'
+      // Same chip as the comment composer, so the preview matches what was typed.
+      copy.className = 'activecollab-comment-mention'
       copy.setAttribute('data-user-id', userId)
+      copy.textContent = `@${(element.textContent ?? '').replace(/^@/, '').trim()}`
+      target.appendChild(copy)
+      continue
     }
     copyInto(copy, element, doc)
     target.appendChild(copy)
