@@ -79,7 +79,11 @@ export function BotsCommentDraftEditor({
         current === null ? false : hasBoundedCommentBodyText(current.getText())
     }) ?? false
 
-  const newer = conflict ?? (draft.version > baseVersion ? draft : null)
+  // Body of this editor's own write in flight; its version bump must not read as someone else's change.
+  const ownWriteHtml = useRef<string | null>(null)
+  const ownWrite =
+    busy !== null || (draft.editedBy === 'user' && draft.bodyHtml === ownWriteHtml.current)
+  const newer = conflict ?? (draft.version > baseVersion && !ownWrite ? draft : null)
 
   const currentEdit = (version: number) => {
     if (!editor) {
@@ -113,6 +117,7 @@ export function BotsCommentDraftEditor({
     }
     setBusy('save')
     setError(null)
+    ownWriteHtml.current = edit.bodyHtml
     const result = await window.api.bots.updateCommentDraft({
       id: draft.id,
       bodyHtml: edit.bodyHtml,
@@ -134,6 +139,7 @@ export function BotsCommentDraftEditor({
     }
     setBusy('post')
     setError(null)
+    ownWriteHtml.current = edit.dirty ? edit.bodyHtml : null
     const result = await postCommentDraft(
       draft,
       {
