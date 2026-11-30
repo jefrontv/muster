@@ -264,7 +264,13 @@ export function CommentDraftsStack({
                     data-deck-scroll
                     className="scrollbar-sleek min-h-0 flex-1 overflow-y-hidden px-3 group-data-[still]/deck:overflow-y-auto"
                   >
-                    <BotsCommentDraftCard draft={draft} task={tasks[draft.taskId]} bare expanded />
+                    <BotsCommentDraftCard
+                      draft={draft}
+                      task={tasks[draft.taskId]}
+                      bare
+                      expanded
+                      stickyActions
+                    />
                   </div>
                 ) : null}
               </div>

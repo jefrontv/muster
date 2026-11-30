@@ -102,6 +102,7 @@ export function BotsCommentDraftCard({
   draft,
   task,
   bare = false,
+  stickyActions = false,
   expanded = true,
   onExpand
 }: {
@@ -109,6 +110,8 @@ export function BotsCommentDraftCard({
   task: BotsCommentDraftTask | undefined
   /** Body and actions only, for a list row that already shows the header. */
   bare?: boolean
+  /** Pins Post/Edit to the bottom of a scrolling container; the caller's surface must be bg-sidebar. */
+  stickyActions?: boolean
   /** A collapsed list row shows a two-line preview and no files. */
   expanded?: boolean
   onExpand?: () => void
@@ -210,7 +213,13 @@ export function BotsCommentDraftCard({
 
       {/* Expanded, rules set the comment apart from the details above and the actions below. */}
       <div
-        className={cn('flex flex-col gap-2', expanded && 'my-1.5 border-y border-foreground/10 py-4')}
+        className={cn(
+          'flex flex-col gap-2',
+          expanded &&
+            (stickyActions
+              ? 'mt-1.5 border-t border-foreground/10 pt-4 pb-1'
+              : 'my-1.5 border-y border-foreground/10 py-4')
+        )}
       >
         <BotsCommentDraftBody
           text={draft.bodyText}
@@ -231,151 +240,160 @@ export function BotsCommentDraftCard({
         />
       ) : null}
 
-      {asking ? (
-        <form
-          className="flex items-center gap-1.5"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void sendNote()
-          }}
-        >
-          <Input
-            autoFocus
-            value={note}
-            disabled={locked}
-            onChange={(event) => setNote(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.stopPropagation()
-                setAsking(false)
-              }
+      {/* In a fixed-height card the actions stay pinned under the scrolling comment. */}
+      <div
+        className={
+          stickyActions
+            ? 'sticky bottom-0 z-10 -mx-3 flex flex-col gap-2 border-t border-foreground/10 bg-sidebar px-3 pt-3'
+            : 'contents'
+        }
+      >
+        {asking ? (
+          <form
+            className="flex items-center gap-1.5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void sendNote()
             }}
-            aria-label={translate(
-              'auto.components.bots.commentDrafts.askLabel',
-              'What should {{value0}} change?',
-              { value0: author }
-            )}
-            placeholder={translate(
-              'auto.components.bots.commentDrafts.askPlaceholder',
-              'Make it shorter…'
-            )}
-            className="h-7 text-xs md:text-xs"
-          />
-          <Button type="submit" size="xs" disabled={locked || !note.trim()}>
-            {busy === 'ask' ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
-            {translate('auto.components.bots.commentDrafts.askSend', 'Send')}
-          </Button>
-        </form>
-      ) : null}
-
-      {/* Post and Edit lead; the rarer actions share one menu, with Discard last. */}
-      <div className="flex items-center gap-1">
-        <BotsCommentDraftPostButton
-          size="xs"
-          variant="secondary"
-          label={translate('auto.components.bots.commentDrafts.post', 'Post')}
-          ariaLabel={postLabelWithFiles(
-            translate('auto.components.bots.commentDrafts.post', 'Post'),
-            draft
-          )}
-          busy={busy === 'post'}
-          disabled={locked}
-          projectId={draft.projectId}
-          taskId={draft.taskId}
-          handBackPeople={task?.handBackPeople}
-          getBodyHtml={() => draft.bodyHtml}
-          onPost={(handBackTo) =>
-            void run('post', () => postCommentDraft(draft, postArgs(draft), handBackTo))
-          }
-        />
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          disabled={locked}
-          onClick={() => setDialogView('comment')}
-          className="text-chat-ink-secondary hover:text-foreground"
-        >
-          {translate('auto.components.bots.commentDrafts.edit', 'Edit')}
-        </Button>
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          {!expanded && draft.attachments.length > 0 ? (
-            <span className="flex items-center gap-0.5 px-1 text-xs text-chat-ink-tertiary tabular-nums">
-              <Paperclip aria-hidden className="size-3" />
-              {draft.attachments.length}
-            </span>
-          ) : null}
-          <IconAction
-            label={translate(
-              'auto.components.bots.commentDrafts.ask',
-              'Ask {{value0}} to change…',
-              {
-                value0: author
-              }
-            )}
-            disabled={locked}
-            expanded={asking}
-            onClick={() => setAsking((open) => !open)}
           >
-            <WandSparkles className="size-3.5" />
-          </IconAction>
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                aria-label={translate(
-                  'auto.components.bots.commentDrafts.moreActions',
-                  'More actions'
-                )}
-                className="text-chat-ink-tertiary hover:text-foreground"
-              >
-                <Ellipsis className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setDialogView('task')}>
-                <ExternalLink className="size-3.5" />
-                {translate('auto.components.bots.commentDrafts.openTask', 'Open task')}
-              </DropdownMenuItem>
-              {draft.canUndo ? (
+            <Input
+              autoFocus
+              value={note}
+              disabled={locked}
+              onChange={(event) => setNote(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.stopPropagation()
+                  setAsking(false)
+                }
+              }}
+              aria-label={translate(
+                'auto.components.bots.commentDrafts.askLabel',
+                'What should {{value0}} change?',
+                { value0: author }
+              )}
+              placeholder={translate(
+                'auto.components.bots.commentDrafts.askPlaceholder',
+                'Make it shorter…'
+              )}
+              className="h-7 text-xs md:text-xs"
+            />
+            <Button type="submit" size="xs" disabled={locked || !note.trim()}>
+              {busy === 'ask' ? <LoaderCircle className="size-3.5 animate-spin" /> : null}
+              {translate('auto.components.bots.commentDrafts.askSend', 'Send')}
+            </Button>
+          </form>
+        ) : null}
+
+        {/* Post and Edit lead; the rarer actions share one menu, with Discard last. */}
+        <div className="flex items-center gap-1">
+          <BotsCommentDraftPostButton
+            size="xs"
+            variant="secondary"
+            label={translate('auto.components.bots.commentDrafts.post', 'Post')}
+            ariaLabel={postLabelWithFiles(
+              translate('auto.components.bots.commentDrafts.post', 'Post'),
+              draft
+            )}
+            busy={busy === 'post'}
+            disabled={locked}
+            projectId={draft.projectId}
+            taskId={draft.taskId}
+            handBackPeople={task?.handBackPeople}
+            getBodyHtml={() => draft.bodyHtml}
+            onPost={(handBackTo) =>
+              void run('post', () => postCommentDraft(draft, postArgs(draft), handBackTo))
+            }
+          />
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            disabled={locked}
+            onClick={() => setDialogView('comment')}
+            className="text-chat-ink-secondary hover:text-foreground"
+          >
+            {translate('auto.components.bots.commentDrafts.edit', 'Edit')}
+          </Button>
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
+            {!expanded && draft.attachments.length > 0 ? (
+              <span className="flex items-center gap-0.5 px-1 text-xs text-chat-ink-tertiary tabular-nums">
+                <Paperclip aria-hidden className="size-3" />
+                {draft.attachments.length}
+              </span>
+            ) : null}
+            <IconAction
+              label={translate(
+                'auto.components.bots.commentDrafts.ask',
+                'Ask {{value0}} to change…',
+                {
+                  value0: author
+                }
+              )}
+              disabled={locked}
+              expanded={asking}
+              onClick={() => setAsking((open) => !open)}
+            >
+              <WandSparkles className="size-3.5" />
+            </IconAction>
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={translate(
+                    'auto.components.bots.commentDrafts.moreActions',
+                    'More actions'
+                  )}
+                  className="text-chat-ink-tertiary hover:text-foreground"
+                >
+                  <Ellipsis className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setDialogView('task')}>
+                  <ExternalLink className="size-3.5" />
+                  {translate('auto.components.bots.commentDrafts.openTask', 'Open task')}
+                </DropdownMenuItem>
+                {draft.canUndo ? (
+                  <DropdownMenuItem
+                    disabled={locked}
+                    onSelect={() =>
+                      void run('undo', () => window.api.bots.undoCommentDraft(draft.id))
+                    }
+                  >
+                    <Undo2 className="size-3.5" />
+                    {translate('auto.components.bots.commentDrafts.undo', 'Undo last change')}
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
+                  variant="destructive"
                   disabled={locked}
                   onSelect={() =>
-                    void run('undo', () => window.api.bots.undoCommentDraft(draft.id))
+                    void run('discard', () => window.api.bots.discardCommentDraft(draft.id))
                   }
                 >
-                  <Undo2 className="size-3.5" />
-                  {translate('auto.components.bots.commentDrafts.undo', 'Undo last change')}
+                  <Trash2 className="size-3.5" />
+                  {translate('auto.components.bots.commentDrafts.discardDraft', 'Discard draft')}
                 </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={locked}
-                onSelect={() =>
-                  void run('discard', () => window.api.bots.discardCommentDraft(draft.id))
-                }
-              >
-                <Trash2 className="size-3.5" />
-                {translate('auto.components.bots.commentDrafts.discardDraft', 'Discard draft')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
-      </div>
 
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {notice?.version === draft.version ? (
-        <p role="status" className="text-xs text-chat-ink-tertiary">
-          {notice.text}
-        </p>
-      ) : null}
+        {error ? (
+          <p role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {notice?.version === draft.version ? (
+          <p role="status" className="text-xs text-chat-ink-tertiary">
+            {notice.text}
+          </p>
+        ) : null}
+      </div>
     </article>
   )
 }
