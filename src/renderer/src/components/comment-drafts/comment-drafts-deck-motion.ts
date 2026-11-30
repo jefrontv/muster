@@ -33,7 +33,7 @@ export function deckCardPose(distance: number, gap: number): DeckCardPose {
   }
   const visible = distance > PEEK_COUNT ? 0 : 1 - (distance - 1) * PILE_FADE
   return {
-    transform: `translateY(${frontHeight - ownHeight + distance * gap}px) scale(${1 - distance * PILE_SHRINK})`,
+    transform: `translateY(${distance * gap}px) scale(${1 - distance * PILE_SHRINK})`,
     opacity: visible,
     zIndex: 50 - distance,
     cover: 1

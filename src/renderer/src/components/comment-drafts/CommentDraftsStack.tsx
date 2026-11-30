@@ -29,8 +29,9 @@ const PILE_ROOM_PX = PEEK_COUNT * FAN_GAP + 4
 
 function naturalCardHeight(card: HTMLElement): number {
   const head = card.querySelector<HTMLElement>('[data-deck-head]')
-  const body = card.querySelector<HTMLElement>('[data-deck-scroll]')
-  return CARD_CHROME_PX + (head?.offsetHeight ?? 0) + (body?.scrollHeight ?? 0)
+  // The body's content, not its scroll box: the box stretches to whatever height the card has now.
+  const body = card.querySelector<HTMLElement>('[data-deck-scroll] > *')
+  return CARD_CHROME_PX + (head?.offsetHeight ?? 0) + (body?.offsetHeight ?? 0)
 }
 
 /** Places a card; a newly mounted one jumps straight to its pose instead of sliding in from the top. */
@@ -132,8 +133,9 @@ export function CommentDraftsStack({
   })
 
   // Content that grows or shrinks (images loading, an edit, the panel resizing) refits once settled.
+  const frontId = ids[focus] ?? ''
   useEffect(() => {
-    const front = cardRefs.current.get(ids[focus] ?? '')
+    const front = cardRefs.current.get(frontId)
     const observer = new ResizeObserver(() => {
       if (!moving.current) {
         fitRef.current()
@@ -149,7 +151,7 @@ export function CommentDraftsStack({
       }
     }
     return () => observer.disconnect()
-  }, [focus, idsKey])
+  }, [frontId])
 
   useEffect(() => () => clearTimeout(settleTimer.current), [])
 
