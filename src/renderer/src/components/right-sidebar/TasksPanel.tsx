@@ -32,6 +32,9 @@ function PanelMessage({ children }: { children: React.ReactNode }): React.JSX.El
 
 export default function TasksPanel(): React.JSX.Element {
   const { repoId, projectId, bind } = useActiveCollabRepoProject()
+  const repoName = useAppStore((state) =>
+    repoId ? (state.repos.find((repo) => repo.id === repoId)?.displayName ?? null) : null
+  )
   const [selected, setSelected] = useState<ReadonlySet<number>>(() => new Set())
   const [openTaskId, setOpenTaskId] = useState<number | null>(null)
   const { project, loading, error, reload, refreshQuietly } = useTasksPanelTasks(
@@ -91,14 +94,22 @@ export default function TasksPanel(): React.JSX.Element {
 
   if (projectId === null) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-2 px-3 py-4">
-        <p className="text-xs text-muted-foreground">
-          {translate(
-            'auto.components.right.sidebar.tasks.unbound',
-            'Choose the ActiveCollab project for this repo. Every workspace in it uses the same one.'
-          )}
-        </p>
-        <TasksPanelProjectPicker onSelect={(picked) => void bind(picked.id)} />
+      <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 py-4">
+        <div className="flex flex-col gap-0.5">
+          <h3 className="text-sm font-medium text-foreground">
+            {translate(
+              'auto.components.right.sidebar.tasks.link_heading',
+              'Link an ActiveCollab project'
+            )}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {translate(
+              'auto.components.right.sidebar.tasks.link_hint',
+              'Every workspace in this repo uses it.'
+            )}
+          </p>
+        </div>
+        <TasksPanelProjectPicker repoName={repoName} onSelect={(picked) => void bind(picked.id)} />
       </div>
     )
   }

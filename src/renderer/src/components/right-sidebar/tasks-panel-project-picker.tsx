@@ -12,14 +12,16 @@ import { Command, CommandInput } from '@/components/ui/command'
 import { translate } from '@/i18n/i18n'
 
 export function TasksPanelProjectPicker({
+  repoName,
   onSelect
 }: {
+  repoName: string | null
   onSelect: (project: ActiveCollabProjectPick) => void
 }): React.JSX.Element {
   const { projects } = useActiveCollabProjectCatalog(true)
 
   return (
-    <Command className="overflow-hidden rounded-md border border-border bg-background">
+    <Command className="h-auto min-h-0 overflow-hidden rounded-lg border border-border bg-background">
       <CommandInput
         autoFocus
         placeholder={translate(
@@ -27,7 +29,12 @@ export function TasksPanelProjectPicker({
           'Search projects…'
         )}
       />
-      <ActiveCollabProjectCommandList projects={projects} onSelect={onSelect} />
+      <ActiveCollabProjectCommandList
+        projects={projects}
+        suggestFor={repoName}
+        className="max-h-[min(28rem,60vh)]"
+        onSelect={onSelect}
+      />
     </Command>
   )
 }
