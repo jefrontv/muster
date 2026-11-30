@@ -16,6 +16,7 @@ import { botsDictationHost } from './bots-dictation-host'
 import { createBotsGuestLayout, watchBotsSidebarRoom } from './bots-guest-layout'
 import { syncBotsHostTheme } from './bots-host-theme'
 import { connectBotsNotifications } from './bots-notification-bridge'
+import { createBotsWebview } from './bots-webview-element'
 import { syncBotsWebviewZoom } from './bots-webview-zoom'
 import { useBotsStatus } from './use-bots-status'
 import { useBotsCommentDrafts } from './use-bots-comment-drafts'
@@ -39,11 +40,7 @@ function useBotsWebview(
       return
     }
     existing?.remove()
-    const webview = document.createElement('webview') as Electron.WebviewTag
-    // Partition first: Electron fixes the guest's session when src is set.
-    webview.setAttribute('partition', partition)
-    webview.setAttribute('src', url)
-    webview.className = 'flex size-full border-0'
+    const webview = createBotsWebview(document, partition, url)
     container.appendChild(webview)
     webviewRef.current = webview
     stopThemeSyncRef.current?.()
