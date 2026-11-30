@@ -20,13 +20,11 @@ describe('comment drafts deck motion', () => {
     expect(step(-20, 440)).toBe(-1)
   })
 
-  it('bottom-aligns pile cards under the front card and hides the rest', () => {
-    expect(deckCardPose(1, 14, 300, 200).transform).toContain('translateY(114px)')
-    expect(deckCardPose(1, 14, 300, 200).cover).toBe(1)
-    expect(deckCardPose(0, 14, 300, 300).cover).toBe(0)
-    expect(deckCardPose(PEEK_COUNT + 1, 14, 300, 300).opacity).toBe(0)
-    expect(deckCardPose(-1, 14, 300, 300).zIndex).toBeGreaterThan(
-      deckCardPose(0, 14, 300, 300).zIndex
-    )
+  it('steps pile cards down one gap each, covered, and hides the rest', () => {
+    expect(deckCardPose(2, 14).transform).toContain('translateY(28px)')
+    expect(deckCardPose(1, 14).cover).toBe(1)
+    expect(deckCardPose(0, 14).cover).toBe(0)
+    expect(deckCardPose(PEEK_COUNT + 1, 14).opacity).toBe(0)
+    expect(deckCardPose(-1, 14).zIndex).toBeGreaterThan(deckCardPose(0, 14).zIndex)
   })
 })

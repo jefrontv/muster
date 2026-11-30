@@ -17,14 +17,9 @@ export type DeckCardPose = {
 
 /**
  * distance: offset from the front card (negative has been dealt away, positive is in the pile).
- * Pile cards sit bottom-aligned under the front card, one gap lower per step.
+ * Cards share one height, so each pile card sits one gap lower than the card above it.
  */
-export function deckCardPose(
-  distance: number,
-  gap: number,
-  frontHeight: number,
-  ownHeight: number
-): DeckCardPose {
+export function deckCardPose(distance: number, gap: number): DeckCardPose {
   if (distance < 0) {
     return {
       transform: `translateY(${-LEAVE_RISE_PX}px) scale(1.03)`,

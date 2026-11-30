@@ -20,6 +20,18 @@ const MAX_DOTS = 12
 const FRESH_MS = 1800
 // Surfaces sit on the sidebar colour so every theme keeps its own palette; borders give the depth.
 const CARD_SURFACE = 'rounded-lg border border-border bg-sidebar'
+// Matches the card transition, so cards only resize once the deck has stopped moving.
+const SETTLE_MS = 430
+// py-3 + gap-1.5 + border, around the heading and body.
+const CARD_CHROME_PX = 32
+// Room under the front card for the fanned pile (PEEK_COUNT * FAN_GAP) plus the top inset.
+const PILE_ROOM_PX = PEEK_COUNT * FAN_GAP + 4
+
+function naturalCardHeight(card: HTMLElement): number {
+  const head = card.querySelector<HTMLElement>('[data-deck-head]')
+  const body = card.querySelector<HTMLElement>('[data-deck-scroll]')
+  return CARD_CHROME_PX + (head?.offsetHeight ?? 0) + (body?.scrollHeight ?? 0)
+}
 
 /** Places a card; a newly mounted one jumps straight to its pose instead of sliding in from the top. */
 function placeCard(
@@ -63,8 +75,12 @@ export function CommentDraftsStack({
   const [hovered, setHovered] = useState<string | null>(null)
   const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set())
   const rootRef = useRef<HTMLDivElement>(null)
+  const deckRef = useRef<HTMLDivElement>(null)
   const cardRefs = useRef(new Map<string, HTMLElement>())
-  const heights = useRef(new Map<string, number>())
+  // Every card shares one height: frozen while the deck moves, fitted to the front card once settled.
+  const deckHeight = useRef<number | null>(null)
+  const moving = useRef(false)
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const gap = hovered === null ? REST_GAP : FAN_GAP
 
   // Drafts queued or posted from outside the deck: keep the shown draft, or the next one slides up.
@@ -82,45 +98,60 @@ export function CommentDraftsStack({
   }
 
   const applyPoses = (): void => {
-    const frontHeight = heights.current.get(ids[focus] ?? '') ?? 0
+    const height = deckHeight.current
     for (const [id, element] of cardRefs.current) {
       const index = ids.indexOf(id)
       if (index >= 0) {
-        const pose = deckCardPose(
-          index - focus,
-          gap,
-          frontHeight,
-          heights.current.get(id) ?? frontHeight
+        if (height !== null) {
+          element.style.height = `${height}px`
+        }
+        placeCard(
+          element,
+          deckCardPose(index - focus, gap),
+          hovered !== null && index > focus ? 1 : 0
         )
-        placeCard(element, pose, hovered !== null && index > focus ? 1 : 0)
       }
     }
   }
-  const applyRef = useRef(applyPoses)
+  const fitToFront = (): void => {
+    const front = cardRefs.current.get(ids[focus] ?? '')
+    const room = deckRef.current?.clientHeight ?? 0
+    if (!front || room === 0) {
+      return
+    }
+    deckHeight.current = Math.min(naturalCardHeight(front), Math.max(120, room - PILE_ROOM_PX))
+    applyPoses()
+  }
+  const fitRef = useRef(fitToFront)
   useLayoutEffect(() => {
-    applyRef.current = applyPoses
-    for (const [id, element] of cardRefs.current) {
-      heights.current.set(id, element.offsetHeight)
+    fitRef.current = fitToFront
+    if (deckHeight.current === null) {
+      fitToFront()
     }
     applyPoses()
   })
 
-  // Bodies that grow (images loading, an edit) re-align the pile under the front card.
+  // Content that grows or shrinks (images loading, an edit, the panel resizing) refits once settled.
   useEffect(() => {
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const id = (entry.target as HTMLElement).dataset.draftId
-        if (id) {
-          heights.current.set(id, (entry.target as HTMLElement).offsetHeight)
-        }
+    const front = cardRefs.current.get(ids[focus] ?? '')
+    const observer = new ResizeObserver(() => {
+      if (!moving.current) {
+        fitRef.current()
       }
-      applyRef.current()
     })
-    for (const element of cardRefs.current.values()) {
-      observer.observe(element)
+    for (const element of [
+      deckRef.current,
+      front?.querySelector('[data-deck-head]'),
+      front?.querySelector('[data-deck-scroll] > *')
+    ]) {
+      if (element) {
+        observer.observe(element)
+      }
     }
     return () => observer.disconnect()
   }, [focus, idsKey])
+
+  useEffect(() => () => clearTimeout(settleTimer.current), [])
 
   useEffect(() => {
     if (fresh.size === 0) {
@@ -133,8 +164,14 @@ export function CommentDraftsStack({
   const moveTo = (target: number): void => {
     const next = Math.min(Math.max(0, target), total - 1)
     if (next !== focus) {
+      moving.current = true
       setFocus(next)
       setFocusId(ids[next] ?? null)
+      clearTimeout(settleTimer.current)
+      settleTimer.current = setTimeout(() => {
+        moving.current = false
+        fitRef.current()
+      }, SETTLE_MS)
     }
   }
   useCommentDraftsStackWheel(rootRef, total > 1, (step) => moveTo(focus + step))
@@ -158,7 +195,7 @@ export function CommentDraftsStack({
       }}
     >
       {/* Clipped so taller pile cards never show above the front card. */}
-      <div className="relative mb-2 min-h-0 flex-1 overflow-hidden">
+      <div ref={deckRef} className="relative mb-2 min-h-0 flex-1 overflow-hidden">
         {mounted.map((draft, offset) => {
           const index = first + offset
           const title = commentDraftTitle(draft, tasks[draft.taskId])
@@ -172,15 +209,13 @@ export function CommentDraftsStack({
                   cardRefs.current.set(draft.id, element)
                 } else {
                   cardRefs.current.delete(draft.id)
-                  heights.current.delete(draft.id)
                 }
               }}
               onMouseEnter={inPile ? () => setHovered(draft.id) : undefined}
               onMouseLeave={inPile ? () => setHovered(null) : undefined}
               className={cn(
                 CARD_SURFACE,
-                // max-h leaves room for the fanned pile: PEEK_COUNT * FAN_GAP.
-                'absolute inset-x-1.5 top-1 flex max-h-[calc(100%-70px)] origin-bottom flex-col overflow-hidden shadow-sm transition-[transform,opacity,border-color] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+                'absolute inset-x-1.5 top-1 flex origin-bottom flex-col overflow-hidden shadow-sm transition-[transform,opacity,border-color,height] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
                 inPile && hovered === draft.id && 'border-foreground/30',
                 // Dealt-away and hidden cards stay mounted at opacity 0; they must not catch clicks.
                 (index < focus || index > focus + PEEK_COUNT) && 'pointer-events-none'
@@ -190,13 +225,16 @@ export function CommentDraftsStack({
                 ref={(element) => {
                   element?.toggleAttribute('inert', index !== focus)
                 }}
-                className="flex min-h-0 flex-col gap-1.5 py-3"
+                className="flex min-h-0 flex-1 flex-col gap-1.5 py-3"
               >
-                <div className="flex flex-col gap-0.5 px-3">
+                <div data-deck-head className="flex flex-col gap-0.5 px-3">
                   <CommentDraftHeading draft={draft} task={tasks[draft.taskId]} />
                 </div>
                 {index >= focus - 1 && index <= focus + 1 ? (
-                  <div data-deck-scroll className="scrollbar-sleek min-h-0 overflow-y-auto px-3">
+                  <div
+                    data-deck-scroll
+                    className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto px-3"
+                  >
                     <BotsCommentDraftCard draft={draft} task={tasks[draft.taskId]} bare expanded />
                   </div>
                 ) : null}
