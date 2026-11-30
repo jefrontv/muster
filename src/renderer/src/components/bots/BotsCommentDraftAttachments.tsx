@@ -1,9 +1,8 @@
 // A draft's files: square tiles (editor) or compact name chips (card), image previews, and remove in the editor.
 import { FileText, LoaderCircle, X } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { formatBytes } from '@/components/status-bar/workspace-space-format'
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
@@ -11,38 +10,8 @@ import type {
   BotsCommentDraft,
   BotsCommentDraftAttachment
 } from '../../../../shared/bots-comment-draft-types'
-
-const PREVIEWABLE = /^image\/(png|jpeg|gif|webp)$/
-// Keyed by draft and file id; a draft's files never change in place, only come and go.
-const previews = new Map<string, Promise<string | null>>()
-
-function preview(draftId: string, file: BotsCommentDraftAttachment): Promise<string | null> {
-  const key = `${draftId}:${file.id}`
-  let pending = previews.get(key)
-  if (!pending) {
-    pending = window.api.bots
-      .commentDraftAttachmentPreview({ id: draftId, attachmentId: file.id, mime: file.mime })
-      .then((result) => (result.ok ? result.value : null))
-      .catch(() => null)
-    previews.set(key, pending)
-  }
-  return pending
-}
-
-function usePreview(draftId: string, file: BotsCommentDraftAttachment): string | null {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!PREVIEWABLE.test(file.mime)) {
-      return
-    }
-    let live = true
-    void preview(draftId, file).then((value) => live && setUrl(value))
-    return () => {
-      live = false
-    }
-  }, [draftId, file])
-  return url
-}
+import { BotsCommentDraftImageLightbox } from './BotsCommentDraftImageLightbox'
+import { isPreviewable, usePreview } from './bots-comment-draft-previews'
 
 function extension(name: string): string {
   const dot = name.lastIndexOf('.')
@@ -59,7 +28,7 @@ function Tile({
 }: {
   draftId: string
   file: BotsCommentDraftAttachment
-  onOpen: (url: string) => void
+  onOpen: () => void
   onRemove?: () => void
   disabled: boolean
 }): React.JSX.Element {
@@ -74,7 +43,7 @@ function Tile({
             type="button"
             className="flex size-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg bg-foreground/[0.05] ring-1 ring-inset ring-foreground/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 enabled:hover:bg-foreground/[0.07]"
             aria-disabled={!url}
-            onClick={() => url && onOpen(url)}
+            onClick={() => url && onOpen()}
             aria-label={
               url
                 ? translate('auto.components.bots.commentDrafts.viewFile', 'View {{value0}}', {
@@ -128,7 +97,7 @@ function Chip({
 }: {
   draftId: string
   file: BotsCommentDraftAttachment
-  onOpen: (url: string) => void
+  onOpen: () => void
 }): React.JSX.Element {
   const url = usePreview(draftId, file)
   return (
@@ -136,7 +105,7 @@ function Chip({
       <button
         type="button"
         aria-disabled={!url}
-        onClick={() => url && onOpen(url)}
+        onClick={() => url && onOpen()}
         aria-label={
           url
             ? translate('auto.components.bots.commentDrafts.viewFile', 'View {{value0}}', {
@@ -178,7 +147,8 @@ export function BotsCommentDraftAttachments({
   compact?: boolean
   className?: string
 }): React.JSX.Element | null {
-  const [open, setOpen] = useState<{ url: string; name: string } | null>(null)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const images = draft.attachments.filter(isPreviewable)
   if (draft.attachments.length === 0 && !busy) {
     return null
   }
@@ -195,7 +165,7 @@ export function BotsCommentDraftAttachments({
                 key={file.id}
                 draftId={draft.id}
                 file={file}
-                onOpen={(url) => setOpen({ url, name: file.name })}
+                onOpen={() => setOpenIndex(images.indexOf(file))}
               />
             ) : (
               <Tile
@@ -203,7 +173,7 @@ export function BotsCommentDraftAttachments({
                 draftId={draft.id}
                 file={file}
                 disabled={busy}
-                onOpen={(url) => setOpen({ url, name: file.name })}
+                onOpen={() => setOpenIndex(images.indexOf(file))}
                 onRemove={editable && onRemove ? () => onRemove(file) : undefined}
               />
             )
@@ -218,18 +188,13 @@ export function BotsCommentDraftAttachments({
           ) : null}
         </ul>
       </TooltipProvider>
-      <Dialog open={open !== null} onOpenChange={(next) => (next ? undefined : setOpen(null))}>
-        <DialogContent className="gap-2 sm:max-w-4xl">
-          <DialogTitle className="truncate text-sm">{open?.name}</DialogTitle>
-          {open ? (
-            <img
-              src={open.url}
-              alt={open.name}
-              className="max-h-[75vh] w-full rounded-lg object-contain"
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <BotsCommentDraftImageLightbox
+        draftId={draft.id}
+        images={images}
+        openIndex={openIndex}
+        onNavigate={setOpenIndex}
+        onClose={() => setOpenIndex(null)}
+      />
     </>
   )
 }

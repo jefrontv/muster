@@ -5,11 +5,12 @@
 // listener that makes a trackpad pinch zoom the image instead of the app lives.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, ImageOff, LoaderCircle, RefreshCw } from 'lucide-react'
+import { ImageOff, LoaderCircle, RefreshCw } from 'lucide-react'
 
 import { describeActiveCollabFailure } from '@/components/activecollab-failure-message'
 import type { ActiveCollabAttachmentImageState } from '@/components/activecollab-attachment-image-loads'
 import ImageViewerPopup from '@/components/editor/ImageViewerPopup'
+import { ImageViewerPager, useImageViewerArrowKeys } from '@/components/editor/image-viewer-pager'
 import { useImageViewerZoomSurface } from '@/components/editor/image-viewer-zoom-surface'
 import type { ImageViewerImageDimensions } from '@/components/editor/image-viewer-zoom'
 import { Button } from '@/components/ui/button'
@@ -64,23 +65,7 @@ export function ActiveCollabImageLightbox({
     scrollToOrigin()
   }, [attachmentId, scrollToOrigin])
 
-  useEffect(() => {
-    if (openIndex === null || total < 2) {
-      return
-    }
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-      if (step === 0) {
-        return
-      }
-      event.preventDefault()
-      onNavigate((openIndex + step + total) % total)
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onNavigate, openIndex, total])
+  useImageViewerArrowKeys(openIndex, total, onNavigate)
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -122,7 +107,7 @@ export function ActiveCollabImageLightbox({
       surfacePanProps={surface.panProps}
       headerActions={
         openIndex !== null && total > 1 ? (
-          <LightboxPager index={openIndex} total={total} onNavigate={onNavigate} />
+          <ImageViewerPager index={openIndex} total={total} onNavigate={onNavigate} />
         ) : null
       }
     >
@@ -136,47 +121,6 @@ export function ActiveCollabImageLightbox({
         />
       ) : null}
     </ImageViewerPopup>
-  )
-}
-
-function LightboxPager({
-  index,
-  total,
-  onNavigate
-}: {
-  index: number
-  total: number
-  onNavigate: (index: number) => void
-}): React.JSX.Element {
-  return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        onClick={() => onNavigate((index - 1 + total) % total)}
-        aria-label={translate(
-          'auto.components.activecollab.attachments.previous_image',
-          'Previous image'
-        )}
-      >
-        <ChevronLeft />
-      </Button>
-      <span className="tabular-nums text-xs text-muted-foreground">
-        {translate(
-          'auto.components.activecollab.attachments.image_position',
-          '{{value0}} of {{value1}}',
-          { value0: index + 1, value1: total }
-        )}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        onClick={() => onNavigate((index + 1) % total)}
-        aria-label={translate('auto.components.activecollab.attachments.next_image', 'Next image')}
-      >
-        <ChevronRight />
-      </Button>
-    </>
   )
 }
 
