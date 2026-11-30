@@ -1,5 +1,5 @@
-// Drafts as a deck, oldest on top so it works through like a queue: new drafts join the back.
-// Wheel, swipe, J/K, arrows or the dots page it.
+// Drafts as a deck, oldest in front so it works through like a queue: new drafts join the back.
+// The wheel, J/K, arrows and dots page it; motion is CSS transitions on transform/opacity only.
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -12,66 +12,38 @@ import type {
 } from '../../../../shared/bots-comment-draft-types'
 import { BotsCommentDraftCard } from '../bots/BotsCommentDraftCard'
 import { CommentDraftHeading, commentDraftTitle } from './CommentDraftHeading'
-import { resolveStackIndex, stackKeyStep, stepStackIndex } from './comment-drafts-stack'
+import { deckCardPose, FAN_GAP, PEEK_COUNT, REST_GAP } from './comment-drafts-deck-motion'
+import { stackKeyStep } from './comment-drafts-stack'
 import { useCommentDraftsStackWheel } from './use-comment-drafts-stack-wheel'
 
 const MAX_DOTS = 12
 const FRESH_MS = 1800
 // Surfaces sit on the sidebar colour so every theme keeps its own palette; borders give the depth.
 const CARD_SURFACE = 'rounded-lg border border-border bg-sidebar'
-const SHUFFLE_MS = 340
-const SETTLE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-const STAGGER_MS = 45
-const PEEK_GAP = 8
 
-type Shuffle = { id: number; step: 1 | -1; leaving: BotsCommentDraft | null }
-
-function peekPose(slot: number, count: number): Keyframe {
-  return {
-    transform: `translateY(${slot * PEEK_GAP - count * PEEK_GAP}px) scale(${1 - slot * 0.04})`,
-    opacity: Math.max(0, 1 - slot * 0.3)
+/** Places a card; a newly mounted one jumps straight to its pose instead of sliding in from the top. */
+function placeCard(
+  element: HTMLElement,
+  pose: ReturnType<typeof deckCardPose>,
+  label: number
+): void {
+  const fresh = element.dataset.posed !== 'true'
+  if (fresh) {
+    element.style.transition = 'none'
   }
-}
-
-function reducedMotion(): boolean {
-  return matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-// Cascading shuffle: forward sends the top card to the back while each card behind steps up one
-// slot, staggered; back deals the previous card down onto the pile.
-function shuffleDeck(
-  step: 1 | -1,
-  top: HTMLElement | null,
-  leaving: HTMLElement | null,
-  peeks: HTMLElement[]
-): Animation | null {
-  if (!top || reducedMotion()) {
-    return null
+  element.style.transform = pose.transform
+  element.style.opacity = String(pose.opacity)
+  element.style.zIndex = String(pose.zIndex)
+  element.style.setProperty('--deck-cover', String(pose.cover))
+  element.style.setProperty('--deck-label', String(label))
+  if (fresh) {
+    element.dataset.posed = 'true'
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        element.style.transition = ''
+      })
+    )
   }
-  peeks.forEach((peek, i) => {
-    const slot = i + 1
-    peek.animate([peekPose(slot + step, peeks.length), peekPose(slot, peeks.length)], {
-      duration: SHUFFLE_MS,
-      delay: slot * STAGGER_MS,
-      easing: SETTLE,
-      fill: 'backwards'
-    })
-  })
-  leaving?.animate(
-    [
-      { transform: 'none', opacity: 1 },
-      { transform: 'translateY(28px) scale(0.9)', opacity: 0 }
-    ],
-    { duration: SHUFFLE_MS - 60, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
-  )
-  const from =
-    step === 1
-      ? { transform: `translateY(${PEEK_GAP * 2}px) scale(0.96)`, opacity: 0.4 }
-      : { transform: 'translateY(-20px) scale(1.02)', opacity: 0 }
-  return top.animate([from, { transform: 'none', opacity: 1 }], {
-    duration: SHUFFLE_MS,
-    easing: SETTLE
-  })
 }
 
 export function CommentDraftsStack({
@@ -84,23 +56,18 @@ export function CommentDraftsStack({
   const ordered = useMemo(() => [...drafts].sort((a, b) => a.queuedAt - b.queuedAt), [drafts])
   const ids = ordered.map((draft) => draft.id)
   const idsKey = ids.join('\n')
-  const [currentId, setCurrentId] = useState<string | null>(ids[0] ?? null)
-  const [lastIndex, setLastIndex] = useState(0)
-  const [shuffle, setShuffle] = useState<Shuffle | null>(null)
-  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set())
-  const [seenKey, setSeenKey] = useState(idsKey)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const topRef = useRef<HTMLElement>(null)
-  const leavingRef = useRef<HTMLElement>(null)
-  const peekRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const index = resolveStackIndex(ids, currentId, lastIndex)
   const total = ordered.length
-  const top = ordered[index]
+  const [focus, setFocus] = useState(0)
+  const [focusId, setFocusId] = useState<string | null>(ids[0] ?? null)
+  const [seenKey, setSeenKey] = useState(idsKey)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set())
+  const rootRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef(new Map<string, HTMLElement>())
+  const heights = useRef(new Map<string, number>())
+  const gap = hovered === null ? REST_GAP : FAN_GAP
 
-  const startShuffle = (step: 1 | -1, leaving: BotsCommentDraft | null): void =>
-    setShuffle((previous) => ({ id: (previous?.id ?? 0) + 1, step, leaving }))
-
-  // Drafts queued or posted from outside the deck: mark arrivals, slide the next one up after a post.
+  // Drafts queued or posted from outside the deck: keep the shown draft, or the next one slides up.
   if (seenKey !== idsKey) {
     const before = seenKey ? seenKey.split('\n') : []
     setSeenKey(idsKey)
@@ -108,56 +75,52 @@ export function CommentDraftsStack({
     if (before.length > 0 && added.length > 0) {
       setFresh(new Set(added))
     }
-    if (currentId !== null && !ids.includes(currentId)) {
-      setCurrentId(ids[index] ?? null)
-      if (before.includes(currentId) && total > 0) {
-        startShuffle(1, null)
+    const kept = focusId === null ? -1 : ids.indexOf(focusId)
+    const next = kept >= 0 ? kept : Math.min(focus, Math.max(0, total - 1))
+    setFocus(next)
+    setFocusId(ids[next] ?? null)
+  }
+
+  const applyPoses = (): void => {
+    const frontHeight = heights.current.get(ids[focus] ?? '') ?? 0
+    for (const [id, element] of cardRefs.current) {
+      const index = ids.indexOf(id)
+      if (index >= 0) {
+        const pose = deckCardPose(
+          index - focus,
+          gap,
+          frontHeight,
+          heights.current.get(id) ?? frontHeight
+        )
+        placeCard(element, pose, hovered !== null && index > focus ? 1 : 0)
       }
     }
   }
-
-  const goTo = (next: number, step: 1 | -1): void => {
-    if (!top || next === index) {
-      return
-    }
-    startShuffle(step, top)
-    setLastIndex(next)
-    setCurrentId(ids[next] ?? null)
-  }
-  const go = (step: 1 | -1): void => goTo(stepStackIndex(index, step, total), step)
-
-  useCommentDraftsStackWheel(rootRef, total > 1, go)
-
+  const applyRef = useRef(applyPoses)
   useLayoutEffect(() => {
-    if (!shuffle) {
-      return
+    applyRef.current = applyPoses
+    for (const [id, element] of cardRefs.current) {
+      heights.current.set(id, element.offsetHeight)
     }
-    const peeks = peekRefs.current.filter((peek): peek is HTMLButtonElement => peek !== null)
-    const animation = shuffleDeck(shuffle.step, topRef.current, leavingRef.current, peeks)
-    if (!animation) {
-      setShuffle(null)
-      return
-    }
-    animation.onfinish = () =>
-      setShuffle((current) => (current?.id === shuffle.id ? null : current))
-    return () => animation.cancel()
-  }, [shuffle])
+    applyPoses()
+  })
 
-  useLayoutEffect(() => {
-    if (fresh.size === 0 || reducedMotion()) {
-      return
-    }
-    const count = peekRefs.current.filter(Boolean).length
-    peekRefs.current.forEach((peek, i) => {
-      if (peek && fresh.has(peek.dataset.draftId ?? '')) {
-        const slot = i + 1
-        peek.animate([{ ...peekPose(slot + 1, count), opacity: 0 }, peekPose(slot, count)], {
-          duration: SHUFFLE_MS,
-          easing: SETTLE
-        })
+  // Bodies that grow (images loading, an edit) re-align the pile under the front card.
+  useEffect(() => {
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.draftId
+        if (id) {
+          heights.current.set(id, (entry.target as HTMLElement).offsetHeight)
+        }
       }
+      applyRef.current()
     })
-  }, [fresh])
+    for (const element of cardRefs.current.values()) {
+      observer.observe(element)
+    }
+    return () => observer.disconnect()
+  }, [focus, idsKey])
 
   useEffect(() => {
     if (fresh.size === 0) {
@@ -167,13 +130,20 @@ export function CommentDraftsStack({
     return () => clearTimeout(timer)
   }, [fresh])
 
-  if (!top) {
+  const moveTo = (target: number): void => {
+    const next = Math.min(Math.max(0, target), total - 1)
+    if (next !== focus) {
+      setFocus(next)
+      setFocusId(ids[next] ?? null)
+    }
+  }
+  useCommentDraftsStackWheel(rootRef, total > 1, (step) => moveTo(focus + step))
+
+  if (total === 0) {
     return null
   }
-  const behind = [1, 2]
-    .map((offset) => ordered[(index + offset) % total])
-    .filter((draft, i) => draft && i + 1 < total)
-  peekRefs.current.length = behind.length
+  const first = Math.max(0, focus - 1)
+  const mounted = ordered.slice(first, Math.min(total, focus + PEEK_COUNT + 2))
 
   return (
     <div
@@ -183,75 +153,78 @@ export function CommentDraftsStack({
         const step = stackKeyStep(event.nativeEvent)
         if (step !== 0 && total > 1) {
           event.preventDefault()
-          go(step)
+          moveTo(focus + step)
         }
       }}
     >
-      <div className="flex min-h-0 flex-1 flex-col px-1.5 pt-1 pb-2">
-        <div
-          className="relative flex min-h-0 flex-col"
-          style={{ paddingBottom: `${behind.length * PEEK_GAP}px` }}
-        >
-          {/* Decorative edges of the next drafts, drawn behind the top card. */}
-          {behind.map((draft, i) => (
-            <button
-              key={i}
-              ref={(element) => {
-                peekRefs.current[i] = element
-              }}
-              data-draft-id={draft.id}
-              type="button"
-              tabIndex={-1}
-              aria-hidden
-              onClick={() => go(1)}
-              className={cn(
-                CARD_SURFACE,
-                'absolute inset-x-0 bottom-0 h-10 transition-colors hover:border-foreground/25'
-              )}
-              style={{ ...(peekPose(i + 1, behind.length) as React.CSSProperties), zIndex: 2 - i }}
-              title={commentDraftTitle(draft, tasks[draft.taskId])}
-            />
-          ))}
-          <article
-            key={top.id}
-            ref={topRef}
-            className={cn(
-              CARD_SURFACE,
-              'relative z-10 flex min-h-0 flex-col gap-1.5 py-3 shadow-sm'
-            )}
-          >
-            <div className="flex flex-col gap-0.5 px-3">
-              <CommentDraftHeading draft={top} task={tasks[top.taskId]} />
-            </div>
-            <div className="scrollbar-sleek min-h-0 overflow-y-auto px-3">
-              <BotsCommentDraftCard draft={top} task={tasks[top.taskId]} bare expanded />
-            </div>
-          </article>
-          {shuffle?.leaving && shuffle.leaving.id !== top.id ? (
+      {/* Clipped so taller pile cards never show above the front card. */}
+      <div className="relative mb-2 min-h-0 flex-1 overflow-hidden">
+        {mounted.map((draft, offset) => {
+          const index = first + offset
+          const title = commentDraftTitle(draft, tasks[draft.taskId])
+          const inPile = index > focus
+          return (
             <article
-              key={`leaving-${shuffle.id}`}
+              key={draft.id}
+              data-draft-id={draft.id}
               ref={(element) => {
-                leavingRef.current = element
-                element?.setAttribute('inert', '')
+                if (element) {
+                  cardRefs.current.set(draft.id, element)
+                } else {
+                  cardRefs.current.delete(draft.id)
+                  heights.current.delete(draft.id)
+                }
               }}
-              aria-hidden
+              onMouseEnter={inPile ? () => setHovered(draft.id) : undefined}
+              onMouseLeave={inPile ? () => setHovered(null) : undefined}
               className={cn(
                 CARD_SURFACE,
-                'pointer-events-none absolute inset-x-0 top-0 z-[5] flex max-h-full flex-col gap-1.5 overflow-hidden px-3 py-3'
+                // max-h leaves room for the fanned pile: PEEK_COUNT * FAN_GAP.
+                'absolute inset-x-1.5 top-1 flex max-h-[calc(100%-70px)] origin-bottom flex-col overflow-hidden shadow-sm transition-[transform,opacity,border-color] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+                inPile && hovered === draft.id && 'border-foreground/30',
+                // Dealt-away and hidden cards stay mounted at opacity 0; they must not catch clicks.
+                (index < focus || index > focus + PEEK_COUNT) && 'pointer-events-none'
               )}
             >
-              <div className="flex flex-col gap-0.5">
-                <CommentDraftHeading draft={shuffle.leaving} task={tasks[shuffle.leaving.taskId]} />
+              <div
+                ref={(element) => {
+                  element?.toggleAttribute('inert', index !== focus)
+                }}
+                className="flex min-h-0 flex-col gap-1.5 py-3"
+              >
+                <div className="flex flex-col gap-0.5 px-3">
+                  <CommentDraftHeading draft={draft} task={tasks[draft.taskId]} />
+                </div>
+                {index >= focus - 1 && index <= focus + 1 ? (
+                  <div data-deck-scroll className="scrollbar-sleek min-h-0 overflow-y-auto px-3">
+                    <BotsCommentDraftCard draft={draft} task={tasks[draft.taskId]} bare expanded />
+                  </div>
+                ) : null}
               </div>
-              <BotsCommentDraftCard
-                draft={shuffle.leaving}
-                task={tasks[shuffle.leaving.taskId]}
-                bare
-                expanded
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-10 bg-sidebar transition-opacity duration-300"
+                style={{ opacity: 'var(--deck-cover, 0)' }}
               />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-3 bottom-1.5 z-20 truncate text-[11px] text-chat-ink-tertiary transition-opacity duration-200"
+                style={{ opacity: 'var(--deck-label, 0)' }}
+              >
+                {title}
+              </span>
+              {inPile ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={title}
+                  className="absolute inset-0 z-30 cursor-pointer outline-none"
+                  onClick={() => moveTo(index)}
+                />
+              ) : null}
             </article>
-          ) : null}
-        </div>
+          )
+        })}
       </div>
       {total > 1 ? (
         // Pinned to the panel's foot so the controls never move with the draft's height.
@@ -260,7 +233,8 @@ export function CommentDraftsStack({
             type="button"
             variant="ghost"
             size="icon-xs"
-            onClick={() => go(-1)}
+            disabled={focus === 0}
+            onClick={() => moveTo(focus - 1)}
             aria-label={translate('auto.components.commentDrafts.stackPrevious', 'Previous draft')}
           >
             <ChevronLeft />
@@ -271,8 +245,8 @@ export function CommentDraftsStack({
                 <button
                   key={draft.id}
                   type="button"
-                  onClick={() => goTo(i, i > index ? 1 : -1)}
-                  aria-current={i === index}
+                  onClick={() => moveTo(i)}
+                  aria-current={i === focus}
                   aria-label={translate(
                     'auto.components.commentDrafts.stackPosition',
                     '{{value0}} of {{value1}}',
@@ -281,7 +255,7 @@ export function CommentDraftsStack({
                   title={commentDraftTitle(draft, tasks[draft.taskId])}
                   className={cn(
                     'h-1.5 rounded-full transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    i === index
+                    i === focus
                       ? 'w-4 bg-foreground/70'
                       : 'w-1.5 bg-foreground/20 hover:opacity-45',
                     fresh.has(draft.id) && 'animate-pulse bg-foreground/60'
@@ -290,12 +264,12 @@ export function CommentDraftsStack({
               ))}
             </div>
           ) : (
-            <span className="text-xs text-chat-ink-tertiary tabular-nums">
+            <span className="min-w-14 text-center text-xs text-chat-ink-tertiary tabular-nums">
               {translate(
                 'auto.components.commentDrafts.stackPosition',
                 '{{value0}} of {{value1}}',
                 {
-                  value0: index + 1,
+                  value0: focus + 1,
                   value1: total
                 }
               )}
@@ -305,7 +279,8 @@ export function CommentDraftsStack({
             type="button"
             variant="ghost"
             size="icon-xs"
-            onClick={() => go(1)}
+            disabled={focus === total - 1}
+            onClick={() => moveTo(focus + 1)}
             aria-label={translate('auto.components.commentDrafts.stackNext', 'Next draft')}
           >
             <ChevronRight />
