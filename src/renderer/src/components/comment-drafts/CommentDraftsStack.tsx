@@ -17,45 +17,53 @@ import { useCommentDraftsStackWheel } from './use-comment-drafts-stack-wheel'
 const MAX_DOTS = 12
 // Surfaces sit on the sidebar colour so every theme keeps its own palette; borders give the depth.
 const CARD_SURFACE = 'rounded-lg border border-border bg-sidebar'
-// Rolodex flip: forward folds the top card down off its bottom edge onto the one behind;
-// back flips the previous card up into place. Only one card moves at a time.
-const FOLD = 'rotateX(-92deg)'
-const FLIP_AWAY_MS = 260
-const FLIP_IN_MS = 340
+// Cascading shuffle: forward sends the top card to the back of the pile while each card behind
+// steps up one slot, staggered; back deals the previous card down onto the pile.
+const SHUFFLE_MS = 340
+const SETTLE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+const STAGGER_MS = 45
+const PEEK_GAP = 8
 
-function flipDeck(
+function peekPose(slot: number, count: number): Keyframe {
+  return {
+    transform: `translateY(${slot * PEEK_GAP - count * PEEK_GAP}px) scale(${1 - slot * 0.04})`,
+    opacity: Math.max(0, 1 - slot * 0.3)
+  }
+}
+
+function shuffleDeck(
   step: 1 | -1,
-  moving: HTMLElement | null,
-  revealed: HTMLElement | null
+  top: HTMLElement | null,
+  leaving: HTMLElement | null,
+  peeks: HTMLElement[]
 ): Animation | null {
-  if (!moving || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!top || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     return null
   }
-  if (step === 1) {
-    revealed?.animate(
-      [
-        { transform: 'translateY(6px) scale(0.97)', opacity: 0.6 },
-        { transform: 'none', opacity: 1 }
-      ],
-      { duration: FLIP_AWAY_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
-    )
-    return moving.animate(
-      [
-        { transform: 'rotateX(0deg)', opacity: 1 },
-        { transform: 'rotateX(-60deg)', opacity: 1, offset: 0.65 },
-        { transform: FOLD, opacity: 0 }
-      ],
-      { duration: FLIP_AWAY_MS, easing: 'cubic-bezier(0.5, 0, 0.75, 0)', fill: 'forwards' }
-    )
-  }
-  return moving.animate(
+  peeks.forEach((peek, i) => {
+    const slot = i + 1
+    peek.animate([peekPose(slot + step, peeks.length), peekPose(slot, peeks.length)], {
+      duration: SHUFFLE_MS,
+      delay: slot * STAGGER_MS,
+      easing: SETTLE,
+      fill: 'backwards'
+    })
+  })
+  leaving?.animate(
     [
-      { transform: FOLD, opacity: 0 },
-      { transform: 'rotateX(-60deg)', opacity: 1, offset: 0.3 },
-      { transform: 'rotateX(0deg)', opacity: 1 }
+      { transform: 'none', opacity: 1 },
+      { transform: 'translateY(28px) scale(0.9)', opacity: 0 }
     ],
-    { duration: FLIP_IN_MS, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' }
+    { duration: SHUFFLE_MS - 60, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
   )
+  const from =
+    step === 1
+      ? { transform: `translateY(${PEEK_GAP * 2}px) scale(0.96)`, opacity: 0.4 }
+      : { transform: 'translateY(-20px) scale(1.02)', opacity: 0 }
+  return top.animate([from, { transform: 'none', opacity: 1 }], {
+    duration: SHUFFLE_MS,
+    easing: SETTLE
+  })
 }
 
 function DraftFace({
@@ -90,6 +98,7 @@ export function CommentDraftsStack({
   const rootRef = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLElement>(null)
   const leavingRef = useRef<HTMLElement>(null)
+  const peekRefs = useRef<(HTMLButtonElement | null)[]>([])
   const ids = drafts.map((draft) => draft.id)
   const index = resolveStackIndex(ids, currentId, lastIndex)
   const total = drafts.length
@@ -111,8 +120,8 @@ export function CommentDraftsStack({
     if (!flip) {
       return
     }
-    const moving = flip.step === 1 ? leavingRef.current : topRef.current
-    const animation = flipDeck(flip.step, moving, topRef.current)
+    const peeks = peekRefs.current.filter((peek): peek is HTMLButtonElement => peek !== null)
+    const animation = shuffleDeck(flip.step, topRef.current, leavingRef.current, peeks)
     if (!animation) {
       setFlip(null)
       return
@@ -140,14 +149,14 @@ export function CommentDraftsStack({
         }
       }}
     >
-      <div
-        className="relative"
-        style={{ paddingBottom: `${behind.length * 8}px`, perspective: '1200px' }}
-      >
+      <div className="relative" style={{ paddingBottom: `${behind.length * 8}px` }}>
         {/* Decorative edges of the next drafts, drawn behind the top card. */}
         {behind.map((draft, i) => (
           <button
             key={i}
+            ref={(element) => {
+              peekRefs.current[i] = element
+            }}
             type="button"
             tabIndex={-1}
             aria-hidden
@@ -167,10 +176,7 @@ export function CommentDraftsStack({
         <article
           key={top.id}
           ref={topRef}
-          className={cn(
-            CARD_SURFACE,
-            'relative z-10 flex origin-bottom flex-col gap-1.5 px-3 py-3 shadow-sm backface-hidden'
-          )}
+          className={cn(CARD_SURFACE, 'relative z-10 flex flex-col gap-1.5 px-3 py-3 shadow-sm')}
         >
           <DraftFace draft={top} task={tasks[top.taskId]} />
         </article>
@@ -184,7 +190,7 @@ export function CommentDraftsStack({
             aria-hidden
             className={cn(
               CARD_SURFACE,
-              'pointer-events-none absolute inset-x-0 top-0 z-20 flex origin-bottom flex-col gap-1.5 px-3 py-3 shadow-md backface-hidden'
+              'pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-col gap-1.5 px-3 py-3'
             )}
           >
             <DraftFace draft={flip.leaving} task={tasks[flip.leaving.taskId]} />
