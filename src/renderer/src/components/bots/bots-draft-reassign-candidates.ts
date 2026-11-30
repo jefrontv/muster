@@ -1,5 +1,5 @@
-// Who "Post & reassign" offers first: the person last picked in this project, anyone @mentioned in
-// the draft, then the task's delegator and creator. Each person once, never the signed-in user.
+// Who "Post & reassign" offers: people on this task (mentioned in the draft, delegator, creator,
+// subscribers), with the last pick in this project first only when it is one of them. Never you.
 import type { BotsHandBackPerson } from '../../../../shared/bots-comment-draft-types'
 import type { HandBackTo } from './bots-comment-draft-post-action'
 
@@ -22,13 +22,20 @@ export function reassignCandidates(args: {
   remembered: HandBackTo | null
   bodyHtml: string
   handBackPeople: readonly BotsHandBackPerson[]
+  /** Loaded when the menu opens; empty until then. */
+  subscribers?: readonly HandBackTo[]
   selfId: number | null
 }): HandBackTo[] {
-  const ordered = [
-    ...(args.remembered ? [args.remembered] : []),
+  const onTask = [
     ...draftMentionedPeople(args.bodyHtml),
-    ...args.handBackPeople.map(({ userId, name }) => ({ userId, name }))
+    ...args.handBackPeople.map(({ userId, name }) => ({ userId, name })),
+    ...(args.subscribers ?? [])
   ]
+  const remembered = args.remembered
+  // A pick from another task in this project may not be on this one, or may not see a hidden task.
+  const rememberedOnTask =
+    remembered && onTask.some((person) => person.userId === remembered.userId) ? [remembered] : []
+  const ordered = [...rememberedOnTask, ...onTask]
   const seen = new Set<number>()
   return ordered.filter((person) => {
     if (person.userId === args.selfId || seen.has(person.userId)) {

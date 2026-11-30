@@ -284,6 +284,7 @@ export function BotsCommentDraftEditor({
             busy={busy === 'post'}
             disabled={busy !== null || files.busy || !hasText || newer !== null}
             projectId={draft.projectId}
+            taskId={draft.taskId}
             handBackPeople={task?.handBackPeople}
             getBodyHtml={() =>
               editor ? activeCollabCommentBodyHtml(editor.state.doc) : draft.bodyHtml

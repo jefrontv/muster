@@ -273,6 +273,7 @@ export function BotsCommentDraftCard({
           busy={busy === 'post'}
           disabled={locked}
           projectId={draft.projectId}
+          taskId={draft.taskId}
           handBackPeople={task?.handBackPeople}
           getBodyHtml={() => draft.bodyHtml}
           onPost={(handBackTo) =>

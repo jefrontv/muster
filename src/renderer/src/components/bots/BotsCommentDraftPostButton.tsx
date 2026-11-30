@@ -1,7 +1,7 @@
 // Post, with a menu of people to hand the task to: quick picks first, then anyone on the project.
 import { ChevronDown, LoaderCircle } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import {
@@ -21,6 +21,7 @@ import {
   rememberedReassign
 } from './bots-draft-reassign-candidates'
 import { BotsReassignMemberMenu } from './BotsReassignMemberMenu'
+import { loadTaskSubscribers } from './bots-draft-task-subscribers'
 
 export function BotsCommentDraftPostButton({
   label,
@@ -30,6 +31,7 @@ export function BotsCommentDraftPostButton({
   busy,
   disabled,
   projectId,
+  taskId,
   handBackPeople,
   getBodyHtml,
   onPost
@@ -42,6 +44,7 @@ export function BotsCommentDraftPostButton({
   busy: boolean
   disabled: boolean
   projectId: number
+  taskId: number
   handBackPeople: readonly BotsHandBackPerson[] | undefined
   /** Read when the menu opens, so a mention typed a moment ago is offered. */
   getBodyHtml: () => string
@@ -51,17 +54,27 @@ export function BotsCommentDraftPostButton({
   const selfId = useAppStore((s) => s.activeCollabStatus.connection?.userId ?? null)
   const [candidates, setCandidates] = useState<HandBackTo[]>([])
 
+  const openRef = useRef(false)
+
   const onOpenChange = (open: boolean): void => {
-    if (open) {
-      setCandidates(
-        reassignCandidates({
-          remembered: rememberedReassign(projectId),
-          bodyHtml: getBodyHtml(),
-          handBackPeople: handBackPeople ?? [],
-          selfId
-        })
-      )
+    openRef.current = open
+    if (!open) {
+      return
     }
+    const build = (subscribers: readonly HandBackTo[]): HandBackTo[] =>
+      reassignCandidates({
+        remembered: rememberedReassign(projectId),
+        bodyHtml: getBodyHtml(),
+        handBackPeople: handBackPeople ?? [],
+        subscribers,
+        selfId
+      })
+    setCandidates(build([]))
+    void loadTaskSubscribers(projectId, taskId).then((subscribers) => {
+      if (openRef.current && subscribers.length > 0) {
+        setCandidates(build(subscribers))
+      }
+    })
   }
 
   const reassign = (person: HandBackTo): void => {

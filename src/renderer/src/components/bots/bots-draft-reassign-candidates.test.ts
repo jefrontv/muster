@@ -36,6 +36,32 @@ describe('reassign candidates', () => {
     expect(people).toEqual([{ userId: 5, name: 'Sarah' }])
   })
 
+  it('adds subscribers and drops a remembered pick who is not on the task', () => {
+    const people = reassignCandidates({
+      remembered: { userId: 6, name: 'Sam' },
+      bodyHtml: `<p>Hi ${mention(9, 'Felicity')}</p>`,
+      handBackPeople: [],
+      subscribers: [
+        { userId: 1, name: 'Me' },
+        { userId: 9, name: 'Felicity' },
+        { userId: 12, name: 'Tom' }
+      ],
+      selfId: 1
+    })
+    expect(people.map((person) => person.userId)).toEqual([9, 12])
+  })
+
+  it('keeps a remembered pick who subscribes to the task first', () => {
+    const people = reassignCandidates({
+      remembered: { userId: 12, name: 'Tom' },
+      bodyHtml: '<p>Done</p>',
+      handBackPeople: [{ userId: 5, name: 'Sarah', role: 'creator' }],
+      subscribers: [{ userId: 12, name: 'Tom' }],
+      selfId: 1
+    })
+    expect(people.map((person) => person.userId)).toEqual([12, 5])
+  })
+
   it('remembers the pick per project and ignores junk in storage', () => {
     rememberReassign(31, { userId: 9, name: 'Felicity' })
     expect(rememberedReassign(31)).toEqual({ userId: 9, name: 'Felicity' })
