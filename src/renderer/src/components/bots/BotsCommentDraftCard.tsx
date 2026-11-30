@@ -208,13 +208,18 @@ export function BotsCommentDraftCard({
         </p>
       ) : null}
 
-      <BotsCommentDraftBody
-        text={draft.bodyText}
-        html={previewHtml}
-        lines={!expanded ? 2 : bare ? null : 3}
-        onExpand={expanded ? undefined : onExpand}
-      />
-      {expanded ? <BotsCommentDraftAttachments draft={draft} compact /> : null}
+      {/* Expanded, rules set the comment apart from the details above and the actions below. */}
+      <div
+        className={cn('flex flex-col gap-2', expanded && 'my-1.5 border-y border-foreground/10 py-4')}
+      >
+        <BotsCommentDraftBody
+          text={draft.bodyText}
+          html={previewHtml}
+          lines={!expanded ? 2 : bare ? null : 3}
+          onExpand={expanded ? undefined : onExpand}
+        />
+        {expanded ? <BotsCommentDraftAttachments draft={draft} compact /> : null}
+      </div>
       {dialogView ? (
         <BotsDraftDialog
           draft={draft}
