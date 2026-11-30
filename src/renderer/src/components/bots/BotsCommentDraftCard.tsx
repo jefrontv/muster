@@ -9,7 +9,7 @@ import {
   WandSparkles
 } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -33,6 +33,7 @@ import { BotsCommentDraftAttachments, postLabelWithFiles } from './BotsCommentDr
 import { BotsCommentDraftBody } from './BotsCommentDraftBody'
 import { BotsDraftDialog, type BotsDraftDialogView } from './BotsDraftDialog'
 import { BotsCommentDraftPostButton } from './BotsCommentDraftPostButton'
+import { draftPreviewHtml } from './bots-comment-draft-preview-html'
 import { postCommentDraft } from './bots-comment-draft-post-action'
 import { describeBotsCommentDraftFailure } from './bots-comment-draft-failure-message'
 import { canonicalActiveCollabCommentHtml } from '../activecollab-comment-canonical-html'
@@ -162,6 +163,7 @@ export function BotsCommentDraftCard({
     })
   const age = activeCollabStamp(draft.queuedAt, 'relative')
   const edited = editedLine(draft)
+  const previewHtml = useMemo(() => draftPreviewHtml(draft.bodyHtml), [draft.bodyHtml])
   const locked = busy !== null
 
   return (
@@ -208,6 +210,7 @@ export function BotsCommentDraftCard({
 
       <BotsCommentDraftBody
         text={draft.bodyText}
+        html={previewHtml}
         lines={!expanded ? 2 : bare ? null : 3}
         onExpand={expanded ? undefined : onExpand}
       />

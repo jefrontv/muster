@@ -8,16 +8,19 @@ const CLAMP: Record<number, string> = { 2: 'line-clamp-2', 3: 'line-clamp-3' }
 
 export function BotsCommentDraftBody({
   text,
+  html,
   lines,
   onExpand
 }: {
   text: string
+  /** Sanitized preview HTML; a collapsed list row still shows the flat text. */
+  html?: string
   /** Null shows the whole text. */
   lines: 2 | 3 | null
   /** Set by a collapsed list row: clicking the preview opens the row instead of Show more. */
   onExpand?: () => void
 }): React.JSX.Element {
-  const ref = useRef<HTMLParagraphElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
   const [overflows, setOverflows] = useState(false)
   const clamped = lines !== null && !more
@@ -32,22 +35,34 @@ export function BotsCommentDraftBody({
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [text, clamped, onExpand])
+  }, [text, html, clamped, onExpand])
 
   return (
     <div>
       {/* A row preview runs paragraphs together; a clamped card folds blank lines so none spends a line. */}
-      <p
-        ref={ref}
-        onClick={onExpand}
-        className={cn(
-          'text-[13px] leading-5 whitespace-pre-line text-chat-ink-secondary',
-          clamped && lines !== null && CLAMP[lines],
-          onExpand && 'cursor-pointer'
-        )}
-      >
-        {onExpand ? text.replace(/\s+/g, ' ') : clamped ? text.replace(/\n{2,}/g, '\n') : text}
-      </p>
+      {html && !onExpand ? (
+        <div
+          ref={ref}
+          className={cn(
+            'text-[13px] leading-5 text-chat-ink-secondary [&_.new_mention]:font-medium [&_.new_mention]:text-foreground [&_a]:underline [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&>*+*]:mt-2',
+            clamped && lines !== null && CLAMP[lines]
+          )}
+          // Sanitized by draftPreviewHtml to the comment composer's own tags, without link targets.
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      ) : (
+        <p
+          ref={ref}
+          onClick={onExpand}
+          className={cn(
+            'text-[13px] leading-5 whitespace-pre-line text-chat-ink-secondary',
+            clamped && lines !== null && CLAMP[lines],
+            onExpand && 'cursor-pointer'
+          )}
+        >
+          {onExpand ? text.replace(/\s+/g, ' ') : clamped ? text.replace(/\n{2,}/g, '\n') : text}
+        </p>
+      )}
       {!onExpand && (overflows || more) ? (
         <button
           type="button"
