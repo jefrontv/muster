@@ -50,7 +50,7 @@ export default function CommentDraftsSidebarPanel(): React.JSX.Element {
       aria-pressed={showAll === all}
       onClick={() => setShowAll(all)}
       className={cn(
-        'rounded-full px-2 py-0.5 text-2xs font-medium transition-colors',
+        'rounded-full px-2 py-1 text-2xs font-medium transition-colors',
         showAll === all
           ? 'bg-foreground/[0.1] text-foreground'
           : 'text-chat-ink-tertiary hover:text-foreground'
