@@ -19,6 +19,7 @@ import { botsCredentialHint, COMPOSIO_API_KEY_ENV } from '../bots/bots-credentia
 import type { BotsKeyStatus, BotsKeySaveResult } from '../../shared/bots-types'
 import { installBotsSession } from '../bots/bots-session'
 import { registerBotsCommentDraftHandlers } from './bots-comment-drafts'
+import { registerTaskDraftHandlers } from './task-drafts-ipc'
 import type { CommitMessageAgentEnvironmentResolvers } from '../text-generation/commit-message-agent-environment'
 
 const CHANNELS = [
@@ -34,7 +35,7 @@ let stopWhenDisabled: (() => void) | null = null
 
 export function registerBotsHandlers(
   agentEnv?: CommitMessageAgentEnvironmentResolvers,
-  store?: Pick<Store, 'onSettingsChanged'>
+  store?: Pick<Store, 'onSettingsChanged' | 'getSettings'>
 ): void {
   if (agentEnv) {
     setBotsAgentResolvers(agentEnv)
@@ -59,7 +60,8 @@ export function registerBotsHandlers(
   ipcMain.handle('bots:openLog', () =>
     shell.openPath(existsSync(botsLogPath()) ? botsLogPath() : botsDataDir())
   )
-  registerBotsCommentDraftHandlers()
+  registerBotsCommentDraftHandlers(store ? () => store.getSettings() : undefined)
+  registerTaskDraftHandlers(store ? () => store.getSettings() : undefined)
   ipcMain.handle('bots:composioKeyStatus', () => composioKeyStatus())
   ipcMain.handle(
     'bots:setComposioKey',

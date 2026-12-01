@@ -9,6 +9,7 @@ import { useAppStore } from '@/store'
 import { ChatModeToggle } from '../chat-mode/ChatModeToggle'
 import { DotLoader } from '../brand/dot-loader'
 import { BotsCommentDraftsPanel } from './BotsCommentDraftsPanel'
+import { useTaskDrafts } from '../task-drafts/task-drafts-feed'
 import { BotsFailedActions } from './BotsFailedActions'
 import { BotsIntroDialog } from './BotsIntroDialog'
 import { connectBotsDictation } from './bots-dictation-bridge'
@@ -114,7 +115,10 @@ export default function BotsPage({ active = true }: { active?: boolean }): React
   const floatToggle = Boolean(running) && sidebarRoom
   const sidebarWidth = useAppStore((s) => s.sidebarWidth)
   const drafts = useBotsCommentDrafts(Boolean(running))
-  const draftsPanel = useBotsCommentDraftsPanel(drafts.loaded ? drafts.drafts.length : null)
+  const taskDrafts = useTaskDrafts(null)
+  const draftsPanel = useBotsCommentDraftsPanel(
+    drafts.loaded && taskDrafts.loaded ? drafts.drafts.length + taskDrafts.drafts.length : null
+  )
   const [contentRow, setContentRow] = useState<HTMLDivElement | null>(null)
   const draftsOverlay = useBotsDraftsOverlay(contentRow)
 
@@ -184,6 +188,7 @@ export default function BotsPage({ active = true }: { active?: boolean }): React
         {running ? (
           <BotsCommentDraftsPanel
             state={drafts}
+            taskFeed={taskDrafts}
             open={draftsPanel.open}
             overlay={draftsOverlay}
             onOpenChange={draftsPanel.setOpen}

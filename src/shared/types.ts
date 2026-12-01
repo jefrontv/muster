@@ -4,6 +4,7 @@ import type { RemovedSshTargetTombstone, SshRemotePtyLease, SshTarget } from './
 import type { Automation, AutomationExecutionTargetType, AutomationRun } from './automations-types'
 import type { WorkspaceSource } from './workspace-source'
 import type { Site, SiteCustomStep } from './site-types'
+import type { CommentDraftReleaseSettings } from './comment-draft-release'
 import type { GitHubProjectSettings } from './github-project-types'
 import type {
   AgentStatusState,
@@ -3005,6 +3006,13 @@ export type GlobalSettings = {
    *  a worktree made tomorrow already knows its ActiveCollab project and deleting one does not lose
    *  the answer. Repo id → ActiveCollab project id. */
   activeCollabRepoProjects?: Record<string, number>
+  /** Timed release of actioned comment drafts; absent means post instantly. */
+  commentDraftRelease?: CommentDraftReleaseSettings
+  /** Post and reassign need a second click. */
+  confirmCommentDraftPosts?: boolean
+  /** Timed release for task drafts; separate from comments. */
+  taskDraftRelease?: CommentDraftReleaseSettings
+  confirmTaskDraftCreates?: boolean
   /** Why: ActiveCollab has no push channel, so the cadence is a per-user trade between freshness
    *  and API budget. Clamped by `clampActiveCollabPollIntervalMs` so a typo cannot hammer the API. */
   activeCollabPollIntervalMs?: number

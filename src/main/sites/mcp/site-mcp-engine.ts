@@ -81,7 +81,7 @@ function requireBridgeFile(
 
 const NO_GUI_FOR_SETUP = 'No Muster window is running. Open Muster and try again.'
 const NO_GUI_FOR_DRAFTS =
-  'No Muster window is running, so nobody can review the comment. Open Muster and try again.'
+  'No Muster window is running, so nobody can review the draft. Open Muster and try again.'
 const NO_GUI_FOR_PAGES = 'Pages need the Muster window open. Open Muster and try again.'
 
 function agentSource(cwd: string): Record<string, string | null> {
@@ -214,6 +214,16 @@ export function createSiteMcpContext(options: SiteMcpEngineOptions): SiteMcpCont
         },
         noGui: NO_GUI_FOR_DRAFTS,
         refusedLabel: 'comment draft'
+      })) as { value?: unknown }
+      return answer.value
+    },
+    taskDraftTool: async (op, args) => {
+      const answer = (await postToGuiBridge({
+        bridgeFile: requireBridgeFile(options.bridgeFile, NO_GUI_FOR_DRAFTS),
+        path: '/drafts/tool',
+        body: { op, args, source: agentSource(cwd) },
+        noGui: NO_GUI_FOR_DRAFTS,
+        refusedLabel: 'task draft'
       })) as { value?: unknown }
       return answer.value
     },

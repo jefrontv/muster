@@ -14,6 +14,8 @@ import {
 import { siteWriteBridgeServer } from './sites/site-write-bridge-server'
 import { agentCommentDrafts, setCommentDraftsRuntime } from './comment-drafts/comment-drafts'
 import { runCommentDraftToolOp } from './comment-drafts/comment-draft-tool-ops'
+import { runTaskDraftToolOp } from './task-drafts/task-draft-tool-ops'
+import { findTaskList, taskDrafts } from './task-drafts/task-drafts'
 import {
   projectPages,
   projectPagesAttachments,
@@ -893,6 +895,8 @@ function startTerminalRuntimeStartupServices(): Promise<void> {
             onSetupApprovalRequested: openSiteSetupApproval,
             onCommentDraftTool: (op, toolArgs, source) =>
               runCommentDraftToolOp(agentCommentDrafts(), op, toolArgs, source),
+            onTaskDraftTool: (op, toolArgs, source) =>
+              runTaskDraftToolOp({ store: taskDrafts(), findTaskList }, op, toolArgs, source),
             onProjectPagesTool: (op, toolArgs, source) =>
               runProjectPagesToolOp(
                 {

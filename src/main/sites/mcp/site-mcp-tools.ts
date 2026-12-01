@@ -28,6 +28,7 @@ import { SITE_MCP_SSH_TOOLS } from './site-mcp-ssh-tools'
 import { SITE_MCP_TRANSFER_TOOLS } from './site-mcp-transfer-tools'
 import { SITE_MCP_PLAN_TOOLS } from './site-mcp-plan-tools'
 import { SITE_MCP_COMMENT_DRAFT_TOOLS } from './site-mcp-comment-draft-tools'
+import { SITE_MCP_TASK_DRAFT_TOOLS } from './site-mcp-task-draft-tools'
 import { SITE_MCP_PAGES_TOOLS } from './site-mcp-pages-tools'
 import { SITE_MCP_WP_CLI_TOOLS } from './site-mcp-wp-cli-tools'
 import { SITE_MCP_WP_FIELD_TOOLS } from './site-mcp-wp-field-tools'
@@ -51,6 +52,7 @@ export const SITE_MCP_TOOLS: readonly SiteMcpTool[] = [
   ...SITE_MCP_PIPELINE_TOOLS,
   ...SITE_MCP_PLAN_TOOLS,
   ...SITE_MCP_COMMENT_DRAFT_TOOLS,
+  ...SITE_MCP_TASK_DRAFT_TOOLS,
   ...SITE_MCP_PAGES_TOOLS,
   ...SITE_MCP_SETUP_READ_TOOLS,
   ...SITE_MCP_PROJECT_WRITE_TOOLS,

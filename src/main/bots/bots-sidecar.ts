@@ -147,6 +147,8 @@ async function launch(): Promise<BotsSidecarStatus> {
       OMB_DESKTOP_PARENT: '1',
       // The server reports keys saved in its own settings, so they land in Muster's encrypted store.
       OMB_MUSTER_SECRET_SINK: '1',
+      // Bots list their task draft tools only when this Muster takes them on the site write bridge.
+      OMB_MUSTER_TASK_DRAFTS: '1',
       OMB_DATA_DIR: dataDir,
       OMB_PORT: String(port),
       OMB_STATIC_DIR: resources.uiDir,

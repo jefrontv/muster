@@ -169,7 +169,12 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   import_site_config: { source: 'ocsites' },
   // Absolute paths on both sides: the census invokes every tool, and a relative path is refused.
   upload_files: { files: [{ local: '/tmp/muster-census.txt', remote: '/tmp/muster-census.txt' }] },
-  download_files: { files: [{ local: '/tmp/muster-census.txt', remote: '/tmp/muster-census.txt' }] }
+  download_files: {
+    files: [{ local: '/tmp/muster-census.txt', remote: '/tmp/muster-census.txt' }]
+  },
+  queue_task_draft: { project_id: 1, name: 'Hero spacing' },
+  list_task_drafts: {},
+  amend_task_draft: { draft: '1', name: 'Hero spacing' }
 }
 
 describe('site MCP tool table', () => {
@@ -199,7 +204,8 @@ describe('site MCP tool table', () => {
     const all = listSiteMcpToolDescriptors()
     const bytes = (tools: typeof all): number => Buffer.byteLength(JSON.stringify(tools), 'utf8')
     // Pages tools only appear once the user turns Pages on, so they get their own budget.
-    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(47_000)
+    // The three task draft tools take about 2 KB of this.
+    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(49_500)
     // Twenty-six pages tools (four for diagrams, three for comments, one each for Trash and grep), each with the project selector and argument aliases.
     expect(bytes(all.filter((tool) => pages.has(tool.name)))).toBeLessThan(15_500)
   })

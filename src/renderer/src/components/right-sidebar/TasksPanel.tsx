@@ -25,6 +25,11 @@ import { TasksPanelList } from './tasks-panel-list'
 import { TasksPanelProjectPicker } from './tasks-panel-project-picker'
 import { TasksPanelSendBar } from './tasks-panel-send-bar'
 import { TasksPanelSendMenu } from './tasks-panel-send-menu'
+import { TaskDraftsBrowser } from '../task-drafts/TaskDraftsBrowser'
+import {
+  TasksPanelDraftsToggle,
+  useTasksPanelDraftsView
+} from '../task-drafts/TasksPanelDraftsToggle'
 
 function PanelMessage({ children }: { children: React.ReactNode }): React.JSX.Element {
   return <p className="px-3 py-4 text-xs text-muted-foreground">{children}</p>
@@ -32,6 +37,7 @@ function PanelMessage({ children }: { children: React.ReactNode }): React.JSX.El
 
 export default function TasksPanel(): React.JSX.Element {
   const { repoId, projectId, bind } = useActiveCollabRepoProject()
+  const drafts = useTasksPanelDraftsView(projectId)
   const repoName = useAppStore((state) =>
     repoId ? (state.repos.find((repo) => repo.id === repoId)?.displayName ?? null) : null
   )
@@ -92,9 +98,22 @@ export default function TasksPanel(): React.JSX.Element {
     )
   }
 
+  // Unbound, drafts from every project stay reachable; the bind prompt alone would hide them.
+  if (projectId === null && drafts.showDrafts) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="px-3 pt-2 pb-1">
+          <TasksPanelDraftsToggle view={drafts} />
+        </div>
+        <TaskDraftsBrowser feed={drafts.feed} />
+      </div>
+    )
+  }
+
   if (projectId === null) {
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 py-4">
+        {drafts.count > 0 ? <TasksPanelDraftsToggle view={drafts} /> : null}
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-medium text-foreground">
             {translate(
@@ -169,7 +188,15 @@ export default function TasksPanel(): React.JSX.Element {
         </div>
       )}
 
-      {openTaskId !== null ? (
+      {openTaskId === null && drafts.count > 0 ? (
+        <div className="border-b border-border px-3 py-1.5">
+          <TasksPanelDraftsToggle view={drafts} />
+        </div>
+      ) : null}
+
+      {openTaskId === null && drafts.showDrafts ? (
+        <TaskDraftsBrowser feed={drafts.feed} />
+      ) : openTaskId !== null ? (
         <div className="min-h-0 flex-1 overflow-hidden">
           <ActiveCollabTaskWorkspace
             projectId={projectId}
@@ -224,7 +251,7 @@ export default function TasksPanel(): React.JSX.Element {
         />
       )}
 
-      {chosen.length > 0 ? (
+      {chosen.length > 0 && !drafts.showDrafts ? (
         <TasksPanelSendBar
           targets={targets}
           count={chosen.length}

@@ -50,7 +50,7 @@ describe('registerBotsHandlers', () => {
       store.listeners.add(listener)
       return () => store.listeners.delete(listener)
     }
-    registerBotsHandlers(undefined, { onSettingsChanged: subscribe })
+    registerBotsHandlers(undefined, { onSettingsChanged: subscribe, getSettings: vi.fn() })
     store.emit({ experimentalBots: true })
     store.emit({ botsIntroSeen: true })
     expect(stopBotsSidecar).not.toHaveBeenCalled()
@@ -58,7 +58,7 @@ describe('registerBotsHandlers', () => {
     expect(stopBotsSidecar).toHaveBeenCalledTimes(1)
 
     // Registering again replaces the subscription rather than stacking a second one.
-    registerBotsHandlers(undefined, { onSettingsChanged: subscribe })
+    registerBotsHandlers(undefined, { onSettingsChanged: subscribe, getSettings: vi.fn() })
     expect(store.listeners.size).toBe(1)
   })
 })

@@ -96,6 +96,8 @@ import RecentTabSwitcher from './components/tab-bar/RecentTabSwitcher'
 import { useGitStatusPolling } from './components/right-sidebar/useGitStatusPolling'
 import { useNarrowWindowRightSidebarCollapse } from './components/right-sidebar/narrow-window-collapse'
 import { useAgentDraftArrivalToast } from './components/comment-drafts/use-agent-draft-arrival-toast'
+import { useCommentDraftReleaseToasts } from './components/comment-drafts/use-comment-draft-release-toasts'
+import { useTaskDraftArrivalToast } from './components/task-drafts/use-task-draft-arrival-toast'
 import { requestCommitMessageFocus } from './components/right-sidebar/source-control-commit-message-focus'
 import { useEditorExternalWatch } from './hooks/useEditorExternalWatch'
 import { useSiteRootsRefresh } from './lib/use-site-roots-refresh'
@@ -469,6 +471,8 @@ function App(): React.JSX.Element {
   useWebSessionTabsSync()
   useNarrowWindowRightSidebarCollapse()
   useAgentDraftArrivalToast()
+  useCommentDraftReleaseToasts()
+  useTaskDraftArrivalToast()
   const [floatingTerminalOpen, setFloatingTerminalOpen] = useState(false)
   const floatingWorkspaceTourInteractionSnapshotRef = useRef<{
     wasPreviouslyInteracted?: boolean

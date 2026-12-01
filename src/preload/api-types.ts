@@ -640,6 +640,8 @@ import type {
 } from '../shared/workspace-cleanup'
 import type { KeybindingActionId, KeybindingFileSnapshot } from '../shared/keybindings'
 import type { BotsKeySaveResult, BotsKeyStatus, BotsSidecarStatus } from '../shared/bots-types'
+import type { TaskDraft, TaskDraftFields, TaskDraftResult } from '../shared/task-draft-types'
+import type { ActiveCollabTask as CreatedActiveCollabTask } from '../shared/activecollab-types'
 import type {
   BotsCommentDraft,
   BotsCommentDraftEdit,
@@ -647,6 +649,12 @@ import type {
   BotsCommentDraftResult,
   BotsCommentDraftTask
 } from '../shared/bots-comment-draft-types'
+import type {
+  CommentDraftQueueState,
+  CommentDraftReleaseOutcome,
+  DraftKind,
+  QueueCommentDraftArgs
+} from '../shared/comment-draft-release'
 
 type GitLabRepoSelectorArgs = {
   repoPath: string
@@ -1230,6 +1238,44 @@ export type BotsApi = {
     mime: string
   }) => Promise<BotsCommentDraftResult<string>>
   onCommentDraftsChanged: (callback: () => void) => () => void
+  /** Timed release: holds the draft and posts it when its time comes. */
+  queueCommentDraft: (
+    args: QueueCommentDraftArgs
+  ) => Promise<BotsCommentDraftResult<BotsCommentDraft>>
+  commentDraftQueueState: () => Promise<CommentDraftQueueState>
+  /** False when the draft is already being posted. */
+  cancelQueuedCommentDraft: (id: string) => Promise<BotsCommentDraftResult<boolean>>
+  /** Without a kind, every queued draft. */
+  cancelAllQueuedCommentDrafts: (kind?: DraftKind) => Promise<void>
+  releaseQueuedCommentDraftNow: (id: string) => Promise<BotsCommentDraftResult<null>>
+  releaseAllQueuedCommentDrafts: (kind?: DraftKind) => Promise<void>
+  /** Pushes one queued draft back a minute. */
+  delayQueuedCommentDraft: (id: string) => Promise<BotsCommentDraftResult<boolean>>
+  onCommentDraftQueueChanged: (callback: (state: CommentDraftQueueState) => void) => () => void
+  onCommentDraftReleased: (callback: (outcome: CommentDraftReleaseOutcome) => void) => () => void
+}
+
+/** Tasks agents and bots queue for the user to review and create. */
+export type TaskDraftsApi = {
+  list: (status?: 'waiting' | 'all') => Promise<TaskDraftResult<TaskDraft[]>>
+  update: (args: {
+    id: string
+    baseVersion: number
+    fields: Partial<TaskDraftFields>
+  }) => Promise<TaskDraftResult<TaskDraft>>
+  discard: (id: string) => Promise<TaskDraftResult<TaskDraft>>
+  undo: (id: string) => Promise<TaskDraftResult<TaskDraft>>
+  /** Creates the task now; edit is saved first when given. */
+  create: (args: {
+    id: string
+    edit?: { baseVersion: number; fields: Partial<TaskDraftFields> }
+  }) => Promise<TaskDraftResult<{ draft: TaskDraft; task: CreatedActiveCollabTask }>>
+  /** Hands the draft to the timed release queue. */
+  queue: (args: {
+    id: string
+    edit?: { baseVersion: number; fields: Partial<TaskDraftFields> }
+  }) => Promise<TaskDraftResult<TaskDraft>>
+  onChanged: (callback: () => void) => () => void
 }
 
 export type ChatConnectorApi = {
@@ -2129,6 +2175,7 @@ export type PreloadApi = {
   chatMode: ChatModeApi
   chatConnector: ChatConnectorApi
   bots: BotsApi
+  taskDrafts: TaskDraftsApi
   projectPages: ProjectPagesApi
   planAnnotation: PlanAnnotationApi
   siteSetupApproval: SiteSetupApprovalApi

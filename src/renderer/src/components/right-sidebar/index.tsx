@@ -179,7 +179,7 @@ function RightSidebarInner(): React.JSX.Element {
       {
         id: 'comment-drafts',
         icon: MessageSquareText,
-        title: translate('auto.components.right.sidebar.index.commentDraftsTab', 'Comment drafts'),
+        title: translate('auto.components.right.sidebar.index.commentsTab', 'Comments'),
         shortcut: '',
         draftsOnly: true
       },

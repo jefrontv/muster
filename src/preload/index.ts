@@ -6,6 +6,10 @@ import type { DiagramWorkMessage } from '../shared/project-pages-diagram-agent'
 import { glApi } from './gitlab'
 import type { AppIdentity } from '../shared/app-identity'
 import type {
+  CommentDraftQueueState,
+  CommentDraftReleaseOutcome
+} from '../shared/comment-draft-release'
+import type {
   BrowserExtensionAddResult,
   BrowserExtensionStatus,
   BundledExtensionActionResult,
@@ -958,6 +962,29 @@ const api = {
       const listener = (): void => callback()
       ipcRenderer.on('bots:commentDraftsChanged', listener)
       return () => ipcRenderer.removeListener('bots:commentDraftsChanged', listener)
+    },
+    queueCommentDraft: (args) => ipcRenderer.invoke('commentDrafts:queue', args),
+    commentDraftQueueState: () => ipcRenderer.invoke('commentDrafts:queueState'),
+    cancelQueuedCommentDraft: (id) => ipcRenderer.invoke('commentDrafts:cancelQueued', id),
+    cancelAllQueuedCommentDrafts: (kind) =>
+      ipcRenderer.invoke('commentDrafts:cancelAllQueued', kind),
+    releaseQueuedCommentDraftNow: (id) => ipcRenderer.invoke('commentDrafts:releaseQueuedNow', id),
+    releaseAllQueuedCommentDrafts: (kind) =>
+      ipcRenderer.invoke('commentDrafts:releaseAllQueued', kind),
+    delayQueuedCommentDraft: (id) => ipcRenderer.invoke('commentDrafts:delayQueued', id),
+    onCommentDraftQueueChanged: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, state: CommentDraftQueueState): void =>
+        callback(state)
+      ipcRenderer.on('commentDrafts:queueChanged', listener)
+      return () => ipcRenderer.removeListener('commentDrafts:queueChanged', listener)
+    },
+    onCommentDraftReleased: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        outcome: CommentDraftReleaseOutcome
+      ): void => callback(outcome)
+      ipcRenderer.on('commentDrafts:released', listener)
+      return () => ipcRenderer.removeListener('commentDrafts:released', listener)
     }
   } satisfies PreloadApi['bots'],
 
@@ -1038,6 +1065,19 @@ const api = {
     }
   } satisfies PreloadApi['projectPages'],
 
+  taskDrafts: {
+    list: (status) => ipcRenderer.invoke('taskDrafts:list', status),
+    update: (args) => ipcRenderer.invoke('taskDrafts:update', args),
+    discard: (id) => ipcRenderer.invoke('taskDrafts:discard', id),
+    undo: (id) => ipcRenderer.invoke('taskDrafts:undo', id),
+    create: (args) => ipcRenderer.invoke('taskDrafts:create', args),
+    queue: (args) => ipcRenderer.invoke('taskDrafts:queue', args),
+    onChanged: (callback) => {
+      const listener = (): void => callback()
+      ipcRenderer.on('taskDrafts:changed', listener)
+      return () => ipcRenderer.removeListener('taskDrafts:changed', listener)
+    }
+  },
   chatConnector: {
     respondConfirm: (args) => ipcRenderer.invoke('chatConnector:respondConfirm', args),
     onConfirmRequest: (callback) => {

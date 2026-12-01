@@ -10,10 +10,14 @@ import type { BotsCommentDraft } from '../../../../shared/bots-comment-draft-typ
 import { ActionToast } from '@/components/toasts/ActionToast'
 import { commentDraftAuthorLabel } from './comment-draft-author'
 import { commentDraftWorktreeId } from './comment-draft-worktree'
+import { requestCommentDraftFocus } from './comment-draft-focus-request'
 import { onCommentDraftsArrived, useCommentDraftsFeed } from './comment-drafts-feed'
 
 /** Opens the drafts tab, first switching to the project that shows `draft` when one does. */
 export function openCommentDraftsTab(draft?: BotsCommentDraft): void {
+  if (draft) {
+    requestCommentDraftFocus(draft.id)
+  }
   const store = useAppStore.getState()
   store.setActiveView('terminal')
   const worktreeId = draft

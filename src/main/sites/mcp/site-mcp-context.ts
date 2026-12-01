@@ -92,6 +92,11 @@ export type SiteMcpContext = {
     op: 'queue' | 'list' | 'amend',
     args: Record<string, unknown>
   ) => Promise<unknown>
+  /** Task draft tools, answered by the GUI's task draft store. Absent in tests and old transports. */
+  taskDraftTool?: (
+    op: 'queue_task' | 'list_tasks' | 'amend_task',
+    args: Record<string, unknown>
+  ) => Promise<unknown>
   /** Agents' Pages access from settings. Absent = off. */
   projectPagesAccess?: () => ProjectPagesAgentAccess
   /** Pages tools, answered by the GUI's page store. Absent in tests and old transports. */

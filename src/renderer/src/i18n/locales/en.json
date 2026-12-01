@@ -10591,7 +10591,8 @@
             "siteTab": "Site",
             "tasksTab": "Tasks",
             "commentDraftsTab": "Comment drafts",
-            "pagesTab": "Pages"
+            "pagesTab": "Pages",
+            "commentsTab": "Comments"
           },
           "right": {
             "panel": {
@@ -15244,6 +15245,14 @@
           "showMore": "Show more",
           "moreActions": "More actions",
           "discardDraft": "Discard draft"
+        },
+        "drafts": {
+          "panelLabel": "Drafts",
+          "kind": "Draft type",
+          "comments": "Comments",
+          "tasks": "Tasks",
+          "count": "{{value0}} drafts waiting",
+          "resize": "Resize drafts panel"
         }
       },
       "commentDrafts": {
@@ -15266,7 +15275,68 @@
         "review": "Review",
         "toastTask": "Task #{{value0}}",
         "toastMore": "+{{value0}} more",
-        "later": "Later"
+        "later": "Later",
+        "release": {
+          "hintQueued": "Sends #{{value0}} in line, in about {{value1}} min",
+          "hint": "Sends in about {{value0}} min",
+          "queuePost": "Queue post",
+          "queuePostReassign": "Queue post & reassign to {{value0}}",
+          "summaryFixed": "Timed release: {{value0}} min delay",
+          "summaryStagger": "Timed release: {{value0}} min stagger",
+          "summaryInstant": "Posting: instant",
+          "title": "When you post",
+          "instant": "Instant",
+          "delay": "Minutes to wait",
+          "customLabel": "Custom minutes",
+          "confirm": "Confirm before posting",
+          "describeFixed": "Each comment posts {{value0}} min after you queue it.",
+          "describeStagger": "Queued comments post one at a time, {{value0}} min apart.",
+          "describeInstant": "Comments post as soon as you click.",
+          "confirmHint": "Post and reassign need a second click.",
+          "modeDelay": "Delay",
+          "modeStagger": "Stagger",
+          "gapMinutes": "Minutes between posts",
+          "describeVary": "Each one shifts by up to ± {{value0}} min.",
+          "vary": "Vary the timing",
+          "varyHint": "Shifts each post a random amount, so they do not land like clockwork.",
+          "varyBy": "Vary by up to",
+          "varyOption": "± {{value0}} min"
+        },
+        "confirmReassign": "Confirm reassign to {{value0}}",
+        "confirmQueue": "Confirm queue",
+        "confirmPost": "Confirm post",
+        "queued": {
+          "pill": "Queued",
+          "postReassign": "Post, reassign to {{value0}}",
+          "post": "Post",
+          "back": "Drafts",
+          "cancelAll": "Cancel all",
+          "sendAll": "Send all now",
+          "paused": "Paused: {{value0}} Retrying every minute.",
+          "empty": "Nothing queued. Queued posts wait here until they send.",
+          "sending": "sending",
+          "in": "in {{value0}}",
+          "cancel": "Cancel",
+          "sendNow": "Send now",
+          "addMinute": "+1 min",
+          "next": "Next in {{value0}}",
+          "noMatches": "No queued drafts match \"{{value0}}\""
+        },
+        "dismiss": "Dismiss",
+        "released": {
+          "posted": "Comment posted",
+          "postedMany": "Queued comments sent",
+          "postedCount": "{{value0}} comments posted",
+          "openDrafts": "Open drafts",
+          "changed": "Changed since you queued it, back in drafts",
+          "gone": "Not sent: already posted or discarded",
+          "backInDrafts": "Back in drafts"
+        },
+        "confirmCancel": "Cancel",
+        "askQueueReassign": "Queue and reassign to {{value0}}?",
+        "askReassign": "Post and reassign to {{value0}}?",
+        "askQueue": "Queue this post?",
+        "askPost": "Post this comment?"
       },
       "projectPages": {
         "addProperty": "Add property",
@@ -15606,6 +15676,56 @@
         "3b76393e2d": "Diagnostics are separate. You only send them yourself, after reviewing the file, and you get a support code to quote.",
         "e183cbc4e6": "You can change this anytime in Settings > Privacy.",
         "63ef955bf3": "Continue"
+      },
+      "taskDrafts": {
+        "release": {
+          "describeFixed": "Each task is created {{value0}} min after you queue it.",
+          "describeStagger": "Queued tasks are created one at a time, {{value0}} min apart.",
+          "describeInstant": "Tasks are created as soon as you click.",
+          "title": "When you create",
+          "confirm": "Confirm before creating",
+          "confirmHint": "Create needs a second click.",
+          "summaryInstant": "Creating: instant"
+        },
+        "queued": {
+          "create": "Create task"
+        },
+        "defaultList": "Default list",
+        "assigned": "Assigned",
+        "hidden": "Hidden from clients",
+        "edit": "Edit",
+        "undo": "Undo",
+        "discard": "Discard",
+        "confirmQueue": "Queue this task?",
+        "confirmCreate": "Create this task?",
+        "confirmQueueLabel": "Confirm queue",
+        "confirmCreateLabel": "Confirm create",
+        "queueCreate": "Queue create",
+        "create": "Create task",
+        "cancelEdit": "Cancel",
+        "saveEdit": "Save draft",
+        "untitled": "Untitled task",
+        "draftNumber": "Draft {{value0}}",
+        "title": "Task drafts",
+        "searchPlaceholder": "Search task drafts",
+        "emptyBody": "Tasks your bots and agents draft show up here for you to create.",
+        "toggleMine": "Assigned to me",
+        "toggleDrafts": "Drafts",
+        "queueFailed": "Could not queue the task",
+        "createFailed": "Could not create the task",
+        "created": "Task created",
+        "openTask": "Open task",
+        "gone": "Not created: already created or discarded",
+        "arrived": "{{value0}} drafted a task",
+        "bulk": {
+          "shown": "{{value0}} task drafts",
+          "confirm": "Create {{value0}} tasks?",
+          "createAll": "Create all",
+          "creating": "Creating {{value0}} of {{value1}} tasks...",
+          "allCreated": "All tasks created",
+          "createdCount": "Created {{value0}} tasks",
+          "createdSome": "Created {{value0}} of {{value1}} tasks"
+        }
       }
     },
     "i18n": {

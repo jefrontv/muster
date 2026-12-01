@@ -1,5 +1,5 @@
 // Posting a draft, optionally handing the task back; a failed reassign after a good post is a toast with Retry.
-import { toast } from 'sonner'
+// With timed release on, the draft is queued instead and the main process posts it later.
 import { translate } from '@/i18n/i18n'
 import type {
   BotsCommentDraft,
@@ -7,10 +7,17 @@ import type {
   BotsCommentDraftResult,
   BotsHandBackPerson
 } from '../../../../shared/bots-comment-draft-types'
+import { draftTaskMeta, showDraftToast } from '../comment-drafts/comment-draft-toasts'
+import { currentCommentDraftRelease } from '../comment-drafts/use-comment-draft-release-settings'
 
 export type HandBackTo = Pick<BotsHandBackPerson, 'userId' | 'name'>
 
-function retryReassign(draft: BotsCommentDraft, to: HandBackTo): void {
+type DraftRef = Pick<BotsCommentDraft, 'projectId' | 'taskId' | 'bodyText'>
+
+export function retryReassign(
+  draft: Pick<BotsCommentDraft, 'projectId' | 'taskId'>,
+  to: HandBackTo
+): void {
   void window.api.bots
     .reassignCommentDraftTask({
       projectId: draft.projectId,
@@ -19,48 +26,67 @@ function retryReassign(draft: BotsCommentDraft, to: HandBackTo): void {
     })
     .then((result) => {
       if (result.ok) {
-        toast.success(reassignedText(to))
+        showReassigned(draft, to)
       } else {
-        reassignFailed(draft, to, result.reason === 'error' ? result.message : result.reason)
+        showReassignFailed(draft, to, result.reason === 'error' ? result.message : result.reason)
       }
     })
 }
 
-function reassignedText(to: HandBackTo): string {
-  return translate(
-    'auto.components.bots.commentDrafts.reassigned',
-    'Posted and reassigned to {{value0}}',
-    {
-      value0: to.name
-    }
-  )
+function draftTitle(draft: Pick<BotsCommentDraft, 'bodyText'> | { bodyText?: string }): string {
+  return (draft.bodyText ?? '').replace(/\s+/g, ' ').trim()
 }
 
-function reassignFailed(draft: BotsCommentDraft, to: HandBackTo, message: string): void {
-  toast.error(
-    translate(
-      'auto.components.bots.commentDrafts.reassignFailed',
-      "Posted, but couldn't reassign to {{value0}}",
+export function showReassigned(
+  draft: Pick<BotsCommentDraft, 'projectId' | 'taskId'> & { bodyText?: string },
+  to: HandBackTo
+): void {
+  showDraftToast({
+    tone: 'success',
+    eyebrow: translate(
+      'auto.components.bots.commentDrafts.reassigned',
+      'Posted and reassigned to {{value0}}',
       {
         value0: to.name
       }
     ),
-    {
-      description: message,
-      action: {
-        label: translate('auto.components.bots.commentDrafts.retryReassign', 'Retry'),
-        onClick: () => retryReassign(draft, to)
-      }
-    }
-  )
+    title: draftTitle(draft) || to.name,
+    meta: draftTaskMeta(null, draft.taskId)
+  })
+}
+
+export function showReassignFailed(
+  draft: Pick<BotsCommentDraft, 'projectId' | 'taskId'>,
+  to: HandBackTo,
+  message: string
+): void {
+  showDraftToast({
+    tone: 'danger',
+    eyebrow: translate(
+      'auto.components.bots.commentDrafts.reassignFailed',
+      "Posted, but couldn't reassign to {{value0}}",
+      { value0: to.name }
+    ),
+    title: message,
+    meta: draftTaskMeta(null, draft.taskId),
+    primaryLabel: translate('auto.components.bots.commentDrafts.retryReassign', 'Retry'),
+    onPrimary: () => retryReassign(draft, to)
+  })
 }
 
 /** A reassign that fails after the comment posted counts as success here; the toast carries the retry. */
 export async function postCommentDraft(
-  draft: BotsCommentDraft,
+  draft: BotsCommentDraft | DraftRef,
   args: BotsCommentDraftPostArgs,
   handBackTo?: HandBackTo
 ): Promise<BotsCommentDraftResult<BotsCommentDraft>> {
+  if (currentCommentDraftRelease().mode !== 'instant') {
+    return window.api.bots.queueCommentDraft({
+      id: args.id,
+      edit: args.edit,
+      ...(handBackTo ? { reassignTo: handBackTo.userId, reassignName: handBackTo.name } : {})
+    })
+  }
   const result = await window.api.bots.postCommentDraft(
     handBackTo ? { ...args, reassignTo: handBackTo.userId } : args
   )
@@ -68,11 +94,11 @@ export async function postCommentDraft(
     return result
   }
   if (result.ok) {
-    toast.success(reassignedText(handBackTo))
+    showReassigned(draft, handBackTo)
     return result
   }
   if (result.reason === 'reassign-failed') {
-    reassignFailed(draft, handBackTo, result.message)
+    showReassignFailed(draft, handBackTo, result.message)
     return { ok: true, value: result.draft }
   }
   return result

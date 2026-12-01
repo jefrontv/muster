@@ -1,5 +1,5 @@
 // IPC for the Bots comment drafts panel: list, edit, discard, undo, ask the bot, and post.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { BrowserWindow, ipcMain } from 'electron'
@@ -10,11 +10,16 @@ import type {
 } from '../../shared/bots-comment-draft-types'
 import { createBotsDraftTaskLookup } from '../bots/bots-comment-draft-tasks'
 import { postBotsCommentDraft, type UploadAttachments } from '../bots/bots-comment-draft-post'
-import { uploadAcCommentAttachments } from '../activecollab/comment-attachment-upload'
+import { uploadDraftFiles } from '../activecollab/draft-attachment-upload'
 import { commentDrafts, onCommentDraftsChanged } from '../comment-drafts/comment-drafts'
 import { acClient } from './activecollab-operation-context'
 import { acListProjects, acListProjectTasks } from './activecollab-read-operations'
 import { acPostComment, acUpdateTask } from './activecollab-task-write-operations'
+import {
+  queuedCommentDraftIds,
+  registerCommentDraftReleaseHandlers,
+  type ReleaseDeps
+} from './comment-draft-release-ipc'
 
 const CHANNELS = [
   'bots:listCommentDrafts',
@@ -44,28 +49,28 @@ const MAX_PREVIEW_BYTES = 16 * 1024 * 1024
 
 class InvalidDraftArgument extends Error {}
 
-function draftId(value: unknown): string {
+export function draftId(value: unknown): string {
   if (typeof value !== 'string' || !value || value.length > MAX_ID) {
     throw new InvalidDraftArgument('A draft id is required.')
   }
   return value
 }
 
-function text(value: unknown, name: string, max: number): string {
+export function text(value: unknown, name: string, max: number): string {
   if (typeof value !== 'string' || value.length > max) {
     throw new InvalidDraftArgument(`${name} must be text.`)
   }
   return value
 }
 
-function positiveInt(value: unknown, name: string): number {
+export function positiveInt(value: unknown, name: string): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
     throw new InvalidDraftArgument(`${name} must be a positive number.`)
   }
   return value
 }
 
-function editBody(value: unknown): Omit<BotsCommentDraftEdit, 'id'> {
+export function editBody(value: unknown): Omit<BotsCommentDraftEdit, 'id'> {
   const input = (value ?? {}) as Record<string, unknown>
   return {
     bodyHtml: text(input.bodyHtml, 'bodyHtml', MAX_BODY),
@@ -75,7 +80,7 @@ function editBody(value: unknown): Omit<BotsCommentDraftEdit, 'id'> {
 }
 
 // Bad renderer input answers as a result like every other failure instead of rejecting the invoke.
-async function guarded<T>(
+export async function guarded<T>(
   call: () => Promise<BotsCommentDraftResult<T>>
 ): Promise<BotsCommentDraftResult<T>> {
   try {
@@ -133,32 +138,8 @@ function fileName(value: unknown): string {
 }
 
 // Each file gets its own folder so two files with one name both keep it on the ActiveCollab side.
-const uploadDraftAttachments: UploadAttachments = async (draft) => {
-  const folder = await mkdtemp(join(tmpdir(), 'muster-draft-files-'))
-  try {
-    const paths: string[] = []
-    for (const [index, file] of draft.attachments.entries()) {
-      const bytes = await commentDrafts.attachmentBytes(draft.id, file.id)
-      if (!bytes.ok) {
-        return {
-          ok: false,
-          message: `${file.name} couldn't be read: ${'message' in bytes ? bytes.message : bytes.reason}`
-        }
-      }
-      const dir = join(folder, String(index))
-      await mkdir(dir)
-      const path = join(dir, basename(file.name) || `file-${index}`)
-      await writeFile(path, bytes.value)
-      paths.push(path)
-    }
-    const uploaded = await uploadAcCommentAttachments({ http: acClient().http, paths })
-    return { ok: true, codes: uploaded.map((file) => file.code) }
-  } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) }
-  } finally {
-    await rm(folder, { recursive: true, force: true })
-  }
-}
+const uploadDraftAttachments: UploadAttachments = (draft) =>
+  uploadDraftFiles(draft.attachments, (fileId) => commentDrafts.attachmentBytes(draft.id, fileId))
 
 async function addPastedImage(id: string, name: string, base64: string) {
   const folder = await mkdtemp(join(tmpdir(), 'muster-draft-paste-'))
@@ -174,11 +155,28 @@ async function addPastedImage(id: string, name: string, base64: string) {
 
 let stopForwarding: (() => void) | null = null
 
-export function registerBotsCommentDraftHandlers(): void {
+const postDraftNow = (post: BotsCommentDraftPostArgs) =>
+  postBotsCommentDraft(
+    commentDrafts,
+    acPostComment,
+    post,
+    undefined,
+    reassignTask,
+    uploadDraftAttachments
+  )
+
+export function registerBotsCommentDraftHandlers(getSettings?: ReleaseDeps['getSettings']): void {
   for (const channel of CHANNELS) {
     ipcMain.removeHandler(channel)
   }
-  ipcMain.handle('bots:listCommentDrafts', () => commentDrafts.list('waiting'))
+  ipcMain.handle('bots:listCommentDrafts', async () => {
+    const listed = await commentDrafts.list('waiting')
+    if (!listed.ok) {
+      return listed
+    }
+    const queued = queuedCommentDraftIds()
+    return { ok: true, value: listed.value.filter((draft) => !queued.has(draft.id)) }
+  })
   ipcMain.handle('bots:commentDraftTask', (_event, ref: unknown) =>
     guarded(async () => {
       const input = (ref ?? {}) as Record<string, unknown>
@@ -220,14 +218,7 @@ export function registerBotsCommentDraftHandlers(): void {
         reassignTo:
           input.reassignTo === undefined ? undefined : positiveInt(input.reassignTo, 'reassignTo')
       }
-      return postBotsCommentDraft(
-        commentDrafts,
-        acPostComment,
-        post,
-        undefined,
-        reassignTask,
-        uploadDraftAttachments
-      )
+      return postDraftNow(post)
     })
   )
   ipcMain.handle('bots:reassignCommentDraftTask', (_event, args: unknown) =>
@@ -285,6 +276,12 @@ export function registerBotsCommentDraftHandlers(): void {
       return { ok: true, value: `data:${mime};base64,${bytes.value.toString('base64')}` }
     })
   )
+  registerCommentDraftReleaseHandlers({
+    getSettings: getSettings ?? (() => ({})),
+    postNow: postDraftNow,
+    guarded,
+    parse: { draftId, positiveInt, text, editBody }
+  })
   stopForwarding?.()
   stopForwarding = onCommentDraftsChanged(() => {
     for (const window of BrowserWindow.getAllWindows()) {

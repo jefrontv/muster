@@ -23,6 +23,7 @@ import type {
   BotsCommentDraftTask
 } from '../../../../shared/bots-comment-draft-types'
 import type { PreloadApi } from '../../../../preload/api-types'
+import type { TaskDraft } from '../../../../shared/task-draft-types'
 import { ACTIVECOLLAB_MENTION_NODE_NAME } from '../activecollab-comment-mention-node'
 import { BotsCommentDraftCard } from './BotsCommentDraftCard'
 import { BotsCommentDraftsPanel } from './BotsCommentDraftsPanel'
@@ -85,7 +86,20 @@ function fakeBots(): {
       ok: true,
       value: 'data:image/png;base64,AA=='
     })),
-    onCommentDraftsChanged: vi.fn(() => () => {})
+    onCommentDraftsChanged: vi.fn(() => () => {}),
+    queueCommentDraft: vi.fn(),
+    commentDraftQueueState: vi.fn(async () => ({
+      entries: [],
+      paused: null,
+      lastReleasedAt: null
+    })),
+    cancelQueuedCommentDraft: vi.fn(),
+    cancelAllQueuedCommentDrafts: vi.fn(),
+    releaseQueuedCommentDraftNow: vi.fn(),
+    releaseAllQueuedCommentDrafts: vi.fn(),
+    delayQueuedCommentDraft: vi.fn(),
+    onCommentDraftQueueChanged: vi.fn(() => () => {}),
+    onCommentDraftReleased: vi.fn(() => () => {})
   }
 }
 
@@ -175,7 +189,8 @@ describe('BotsCommentDraftsPanel', () => {
           state={{
             drafts,
             tasks: { 1: { title: 'Fix the header', taskNumber: 12, projectName: 'Website' } },
-            error: null
+            error: null,
+            loaded: true
           }}
           open={open}
           overlay={false}
@@ -215,7 +230,7 @@ describe('BotsCommentDraftsPanel', () => {
   it('renders nothing while no draft is waiting', () => {
     const { container } = render(
       <BotsCommentDraftsPanel
-        state={{ drafts: [], tasks: {}, error: null }}
+        state={{ drafts: [], tasks: {}, error: null, loaded: true }}
         open
         overlay={false}
         onOpenChange={vi.fn()}
@@ -227,7 +242,7 @@ describe('BotsCommentDraftsPanel', () => {
   it('stays open on an empty state after the last draft goes, until collapsed', () => {
     const panel = (drafts: BotsCommentDraft[], open: boolean): React.JSX.Element => (
       <BotsCommentDraftsPanel
-        state={{ drafts, tasks: {}, error: null }}
+        state={{ drafts, tasks: {}, error: null, loaded: true }}
         open={open}
         overlay={false}
         onOpenChange={vi.fn()}
@@ -508,5 +523,62 @@ describe('BotsCommentDraftEditor mentions', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(holder.listUsers).not.toHaveBeenCalled()
     expect(options()).toEqual([])
+  })
+})
+
+describe('BotsCommentDraftsPanel with task drafts', () => {
+  const taskFeed = (names: string[]) => {
+    const drafts = names.map(
+      (name, index) =>
+        ({
+          id: `task-draft-${index}`,
+          name,
+          projectId: 1,
+          number: index + 1,
+          queuedAt: index,
+          bodyText: '',
+          labelNames: [],
+          attachments: [],
+          source: { kind: 'agent', agent: 'codex', cwd: '/x' },
+          taskListId: null,
+          assigneeId: null,
+          startOn: null,
+          dueOn: null
+        }) as unknown as TaskDraft
+    )
+    return { drafts, scoped: drafts, hasScope: false, error: null, loaded: true }
+  }
+
+  it('shows a Comments / Tasks switch only when both kinds wait', () => {
+    render(
+      <BotsCommentDraftsPanel
+        state={{ drafts: [draftFixture()], tasks: {}, error: null, loaded: true }}
+        taskFeed={taskFeed(['Hero spacing'])}
+        open
+        overlay={false}
+        onOpenChange={vi.fn()}
+      />,
+      { wrapper: TooltipProvider }
+    )
+    expect(screen.getByRole('complementary', { name: 'Drafts' })).toBeInTheDocument()
+    const tasks = screen.getByRole('radio', { name: /Tasks/ })
+    fireEvent.click(tasks)
+    expect(screen.getByText('Hero spacing')).toBeInTheDocument()
+  })
+
+  it('opens on the task side when only task drafts wait', () => {
+    render(
+      <BotsCommentDraftsPanel
+        state={{ drafts: [], tasks: {}, error: null, loaded: true }}
+        taskFeed={taskFeed(['Footer links'])}
+        open
+        overlay={false}
+        onOpenChange={vi.fn()}
+      />,
+      { wrapper: TooltipProvider }
+    )
+    expect(screen.queryByRole('radio', { name: /Comments/ })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Task drafts' })).toBeInTheDocument()
+    expect(screen.getByText('Footer links')).toBeInTheDocument()
   })
 })

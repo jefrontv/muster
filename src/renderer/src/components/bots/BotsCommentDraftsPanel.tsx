@@ -1,4 +1,4 @@
-// The comment drafts column beside the Bots webview. Collapses to a rail with the waiting count;
+// The drafts column beside the Bots webview: comment drafts, task drafts, or a switch between them. Collapses to a rail with the waiting count;
 // on narrow pages the open panel overlays the webview instead of taking a column.
 import { MessageSquareText, PanelRightClose } from 'lucide-react'
 import type React from 'react'
@@ -6,24 +6,37 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
-import { cn } from '@/lib/utils'
-import { CommentDraftList } from '../comment-drafts/CommentDraftList'
+import type { TaskDraft } from '../../../../shared/task-draft-types'
+import { CommentDraftsBrowser } from '../comment-drafts/CommentDraftsBrowser'
+import type { DraftsBrowserFeed } from '../comment-drafts/DraftsBrowser'
+import { TaskDraftsBrowser } from '../task-drafts/TaskDraftsBrowser'
+import { BotsDraftsKindSwitch, useBotsDraftKind } from './BotsDraftsKindSwitch'
+import { BotsDraftsPanelAside } from './BotsDraftsPanelAside'
 import type { BotsCommentDraftsState } from './use-bots-comment-drafts'
 
-const PANEL_WIDTH = 'w-[340px]'
+const NO_TASK_DRAFTS: DraftsBrowserFeed<TaskDraft> = {
+  drafts: [],
+  scoped: [],
+  hasScope: false,
+  error: null,
+  loaded: true
+}
 
 export function BotsCommentDraftsPanel({
   state,
+  taskFeed = NO_TASK_DRAFTS,
   open,
   overlay,
   onOpenChange
 }: {
-  state: Pick<BotsCommentDraftsState, 'drafts' | 'tasks' | 'error'>
+  state: Pick<BotsCommentDraftsState, 'drafts' | 'tasks' | 'error' | 'loaded'>
+  taskFeed?: DraftsBrowserFeed<TaskDraft>
   open: boolean
   overlay: boolean
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element | null {
-  const count = state.drafts.length
+  const kinds = useBotsDraftKind({ comment: state.drafts.length, task: taskFeed.drafts.length })
+  const count = state.drafts.length + taskFeed.drafts.length
   // Once open with drafts, the panel outlives the last one (an empty state) until it is collapsed.
   const [kept, setKept] = useState(false)
   if (open && count > 0 && !kept) {
@@ -34,11 +47,14 @@ export function BotsCommentDraftsPanel({
   if (count === 0 && !(open && kept)) {
     return null
   }
-  const countLabel = translate(
-    'auto.components.bots.commentDrafts.count',
-    '{{value0}} comment drafts waiting',
-    { value0: String(count) }
-  )
+  const hasTasks = taskFeed.drafts.length > 0
+  const countLabel = hasTasks
+    ? translate('auto.components.bots.drafts.count', '{{value0}} drafts waiting', {
+        value0: String(count)
+      })
+    : translate('auto.components.bots.commentDrafts.count', '{{value0}} comment drafts waiting', {
+        value0: String(count)
+      })
 
   const rail = (
     <div className="flex w-11 shrink-0 flex-col items-center border-l border-chat-line-2 bg-background pt-3">
@@ -70,83 +86,55 @@ export function BotsCommentDraftsPanel({
     return rail
   }
 
+  const collapse = (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="text-chat-ink-tertiary hover:text-foreground"
+          aria-label={translate('auto.components.bots.commentDrafts.collapse', 'Collapse')}
+          onClick={() => onOpenChange(false)}
+        >
+          <PanelRightClose className="size-3.5" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="left">
+        {translate('auto.components.bots.commentDrafts.collapse', 'Collapse')}
+      </TooltipContent>
+    </Tooltip>
+  )
+
   return (
     <>
       {overlay ? rail : null}
-      <aside
-        aria-label={translate('auto.components.bots.commentDrafts.panelLabel', 'Comment drafts')}
-        onKeyDown={(event) => {
-          if (overlay && event.key === 'Escape' && !event.defaultPrevented) {
-            onOpenChange(false)
-          }
-        }}
-        className={cn(
-          'flex min-h-0 shrink-0 flex-col border-l border-chat-line-2 bg-background',
-          PANEL_WIDTH,
-          overlay && 'absolute inset-y-0 right-11 z-20 max-w-[calc(100%-2.75rem)] shadow-chat-panel'
-        )}
+      <BotsDraftsPanelAside
+        label={
+          hasTasks
+            ? translate('auto.components.bots.drafts.panelLabel', 'Drafts')
+            : translate('auto.components.bots.commentDrafts.panelLabel', 'Comment drafts')
+        }
+        overlay={overlay}
+        onEscape={() => onOpenChange(false)}
       >
-        <div className="flex h-12 shrink-0 items-center gap-2 border-b border-chat-line-2 pr-2 pl-4">
-          <h2 className="text-[13px] font-medium text-foreground">
-            {translate('auto.components.bots.commentDrafts.title', 'Comment drafts')}
-          </h2>
-          {count > 0 ? (
-            <span className="rounded-full bg-foreground/[0.07] px-1.5 text-2xs font-medium text-chat-ink-secondary tabular-nums">
-              {count}
-            </span>
-          ) : null}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="ml-auto text-chat-ink-tertiary hover:text-foreground"
-                aria-label={translate('auto.components.bots.commentDrafts.collapse', 'Collapse')}
-                onClick={() => onOpenChange(false)}
-              >
-                <PanelRightClose className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="left">
-              {translate('auto.components.bots.commentDrafts.collapse', 'Collapse')}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-        {state.error ? (
-          <p
-            role="status"
-            className="border-b border-chat-line-2 px-4 py-2 text-xs text-destructive"
-          >
-            {translate(
-              'auto.components.bots.commentDrafts.listFailed',
-              'Could not refresh drafts: {{value0}}',
-              { value0: state.error }
-            )}
-          </p>
+        {/* Its own row: the header has no room beside the browser's icons. */}
+        {kinds.both ? (
+          <div className="shrink-0 px-3 pt-2">
+            <BotsDraftsKindSwitch state={kinds} />
+          </div>
         ) : null}
-        {count === 0 ? (
-          <div
-            role="status"
-            className="flex flex-1 flex-col items-center justify-center gap-1 px-6 pb-12 text-center"
-          >
-            <MessageSquareText className="mb-1 size-5 text-chat-ink-tertiary" />
-            <p className="text-[13px] font-medium text-foreground">
-              {translate('auto.components.bots.commentDrafts.emptyTitle', 'All caught up')}
-            </p>
-            <p className="text-xs text-chat-ink-tertiary">
-              {translate(
-                'auto.components.bots.commentDrafts.emptyBody',
-                'New comment drafts from your bots show up here.'
-              )}
-            </p>
-          </div>
-        ) : (
-          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto p-1.5">
-            <CommentDraftList drafts={state.drafts} tasks={state.tasks} />
-          </div>
-        )}
-      </aside>
+        <div className="flex min-h-0 flex-1 flex-col">
+          {kinds.kind === 'task' ? (
+            <TaskDraftsBrowser feed={taskFeed} headerEnd={collapse} />
+          ) : (
+            <CommentDraftsBrowser
+              feed={{ ...state, scoped: state.drafts, hasScope: false }}
+              headerEnd={collapse}
+            />
+          )}
+        </div>
+      </BotsDraftsPanelAside>
     </>
   )
 }
