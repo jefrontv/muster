@@ -187,6 +187,10 @@ vi.mock('./cli', () => ({
   registerCliHandlers: registerCliHandlersMock
 }))
 
+vi.mock('./project-tool-handlers', () => ({
+  registerProjectToolHandlers: vi.fn()
+}))
+
 vi.mock('./preflight', () => ({
   registerPreflightHandlers: registerPreflightHandlersMock
 }))
