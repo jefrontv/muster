@@ -15798,8 +15798,141 @@
       },
       "lighthouse": {
         "LighthouseTab": {
-          "emptyTitle": "新しい Lighthouse テスト",
-          "emptyBody": "URL に対して Lighthouse を実行し、スコアと分析を確認します。"
+          "overviewFailed": "レポートを読み込めませんでした",
+          "tabLabel": "Lighthouse: {{host}}",
+          "noProject": "このワークスペースはまだ読み込み中です",
+          "noProjectBody": "Lighthouse テストはプロジェクトごとに保存されるため、プロジェクトの読み込みを待っています。",
+          "missing": "このテストはもう保存されていません"
+        },
+        "LighthouseAuditDetailTable": {
+          "omitted": "ほか {{count}} 件は非表示"
+        },
+        "LighthouseAuditList": {
+          "failed": "不合格",
+          "warnings": "警告と診断",
+          "passed": "合格",
+          "other": "手動チェックと該当なし"
+        },
+        "LighthouseComparison": {
+          "before": "前回",
+          "now": "今回",
+          "change": "変化"
+        },
+        "LighthouseInsights": {
+          "saves": "約 {{amount}} の削減",
+          "empty": "このテストで目立つ問題はありません。"
+        },
+        "LighthouseLcpBreakdown": {
+          "element": "LCP 要素"
+        },
+        "LighthouseNoteEditor": {
+          "save": "保存",
+          "cancel": "キャンセル",
+          "failed": "保存できませんでした。",
+          "hint": "Markdown が使えます。"
+        },
+        "LighthouseNotes": {
+          "edit": "編集",
+          "delete": "削除",
+          "placeholder": "これについて知っておくべきことは？",
+          "add": "メモを追加",
+          "count": "メモ {{count}} 件"
+        },
+        "labels": {
+          "mobile": "モバイル",
+          "desktop": "デスクトップ",
+          "electronWarning": "Chrome が見つからなかったため、Muster の非表示ウィンドウで実行しました。スコアは PageSpeed Insights と異なる場合があります。",
+          "scores": "スコア",
+          "vitals": "Core Web Vitals",
+          "comparison": "前回のテストとの比較",
+          "insights": "分析",
+          "summary": "概要",
+          "runNotes": "メモ",
+          "auditNotes": "監査のメモ",
+          "comparedSince": "{{time}} のテストとの比較",
+          "agent": "エージェント",
+          "you": "あなた",
+          "performance": "パフォーマンス",
+          "accessibility": "ユーザー補助",
+          "bestPractices": "おすすめの方法",
+          "seo": "SEO",
+          "lcp": "Largest Contentful Paint",
+          "cls": "Cumulative Layout Shift",
+          "inp": "Interaction to Next Paint",
+          "tbt": "Total Blocking Time",
+          "fcp": "First Contentful Paint",
+          "si": "Speed Index",
+          "ratingGood": "良好",
+          "ratingNeedsImprovement": "要改善",
+          "ratingPoor": "不良"
+        },
+        "LighthouseOverview": {
+          "lcp": "Largest Contentful Paint の内訳",
+          "thirdParty": "サードパーティのコスト",
+          "runNotes": "このテストのメモ",
+          "audits": "すべての監査"
+        },
+        "LighthouseRunStatus": {
+          "running": "Lighthouse を実行中",
+          "starting": "ブラウザを起動中",
+          "elapsed": "{{seconds}} 秒",
+          "duration": "テストには通常 20〜60 秒かかります。",
+          "cancel": "キャンセル",
+          "failed": "テストは完了しませんでした",
+          "retry": "再試行",
+          "edit": "設定を変更"
+        },
+        "LighthouseStartForm": {
+          "title": "新しい Lighthouse テスト",
+          "url": "URL",
+          "invalidUrl": "http または https のアドレスを入力してください。",
+          "urlHint": "このコンピューターで実行するため、ここからアクセスできるアドレスが必要です。",
+          "device": "デバイス",
+          "categories": "カテゴリ",
+          "starting": "開始中…",
+          "run": "テストを実行",
+          "recent": "最近のテスト"
+        },
+        "LighthouseSummary": {
+          "edit": "編集",
+          "write": "概要を書く",
+          "title": "概要",
+          "placeholder": "このページで最も重要なことと、修正する順番。",
+          "empty": "概要はまだありません。書くか、エージェントに依頼してください。"
+        },
+        "LighthouseThirdParty": {
+          "entity": "サードパーティ",
+          "transfer": "転送量",
+          "mainThread": "メインスレッド",
+          "blocking": "ブロック時間"
+        },
+        "LighthouseToolbar": {
+          "running": "実行中",
+          "failed": "失敗",
+          "history": "履歴",
+          "openReport": "レポートを開く",
+          "saveReport": "レポートをプロジェクトに保存",
+          "export": "エクスポート",
+          "exportHtml": "ワークスペースに HTML",
+          "exportPdf": "PDF…",
+          "savePages": "Pages に保存",
+          "newTest": "新しいテスト"
+        },
+        "LighthouseVitals": {
+          "thresholds": "{{good}} 以下で良好、{{poor}} を超えると不良。"
+        },
+        "actions": {
+          "documentTitle": "Lighthouse {{host}} {{date}}",
+          "reportSaved": "レポートをプロジェクトに保存しました",
+          "noWorkspace": "ワークスペースのフォルダーを利用できません。",
+          "htmlExported": "概要をエクスポートしました",
+          "open": "開く",
+          "pdfExported": "PDF を保存しました",
+          "pdfFailed": "PDF を作成できませんでした。",
+          "pageSaved": "Pages に保存しました"
+        },
+        "export": {
+          "title": "Lighthouse の概要"
         }
       }
     },

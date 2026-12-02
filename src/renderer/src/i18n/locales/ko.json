@@ -15798,8 +15798,141 @@
       },
       "lighthouse": {
         "LighthouseTab": {
-          "emptyTitle": "새 Lighthouse 테스트",
-          "emptyBody": "URL에 Lighthouse를 실행해 점수와 인사이트를 확인합니다."
+          "overviewFailed": "보고서를 읽을 수 없습니다",
+          "tabLabel": "Lighthouse: {{host}}",
+          "noProject": "이 워크스페이스를 아직 불러오는 중입니다",
+          "noProjectBody": "Lighthouse 테스트는 프로젝트별로 저장되므로 프로젝트를 불러올 때까지 기다립니다.",
+          "missing": "이 테스트는 더 이상 저장되어 있지 않습니다"
+        },
+        "LighthouseAuditDetailTable": {
+          "omitted": "{{count}}개 더 있음"
+        },
+        "LighthouseAuditList": {
+          "failed": "실패",
+          "warnings": "경고 및 진단",
+          "passed": "통과",
+          "other": "수동 확인 및 해당 없음"
+        },
+        "LighthouseComparison": {
+          "before": "이전",
+          "now": "현재",
+          "change": "변화"
+        },
+        "LighthouseInsights": {
+          "saves": "약 {{amount}} 절약",
+          "empty": "이번 테스트에서 눈에 띄는 문제가 없습니다."
+        },
+        "LighthouseLcpBreakdown": {
+          "element": "LCP 요소"
+        },
+        "LighthouseNoteEditor": {
+          "save": "저장",
+          "cancel": "취소",
+          "failed": "저장하지 못했습니다.",
+          "hint": "Markdown을 사용할 수 있습니다."
+        },
+        "LighthouseNotes": {
+          "edit": "편집",
+          "delete": "삭제",
+          "placeholder": "이것에 대해 알아야 할 점은 무엇인가요?",
+          "add": "메모 추가",
+          "count": "메모 {{count}}개"
+        },
+        "labels": {
+          "mobile": "모바일",
+          "desktop": "데스크톱",
+          "electronWarning": "Chrome을 찾지 못해 숨겨진 Muster 창에서 실행했습니다. 점수가 PageSpeed Insights와 다를 수 있습니다.",
+          "scores": "점수",
+          "vitals": "Core Web Vitals",
+          "comparison": "지난 테스트와 비교",
+          "insights": "인사이트",
+          "summary": "요약",
+          "runNotes": "메모",
+          "auditNotes": "감사 메모",
+          "comparedSince": "{{time}} 테스트 이후",
+          "agent": "에이전트",
+          "you": "나",
+          "performance": "성능",
+          "accessibility": "접근성",
+          "bestPractices": "권장사항",
+          "seo": "검색엔진 최적화",
+          "lcp": "Largest Contentful Paint",
+          "cls": "Cumulative Layout Shift",
+          "inp": "Interaction to Next Paint",
+          "tbt": "Total Blocking Time",
+          "fcp": "First Contentful Paint",
+          "si": "Speed Index",
+          "ratingGood": "좋음",
+          "ratingNeedsImprovement": "개선 필요",
+          "ratingPoor": "나쁨"
+        },
+        "LighthouseOverview": {
+          "lcp": "Largest Contentful Paint 분석",
+          "thirdParty": "서드파티 비용",
+          "runNotes": "이 테스트의 메모",
+          "audits": "모든 감사"
+        },
+        "LighthouseRunStatus": {
+          "running": "Lighthouse 실행 중",
+          "starting": "브라우저 시작 중",
+          "elapsed": "{{seconds}}초",
+          "duration": "테스트는 보통 20~60초 걸립니다.",
+          "cancel": "취소",
+          "failed": "테스트가 끝나지 않았습니다",
+          "retry": "다시 시도",
+          "edit": "설정 변경"
+        },
+        "LighthouseStartForm": {
+          "title": "새 Lighthouse 테스트",
+          "url": "URL",
+          "invalidUrl": "http 또는 https 주소를 입력하세요.",
+          "urlHint": "이 컴퓨터에서 실행되므로 여기에서 접속할 수 있는 주소여야 합니다.",
+          "device": "기기",
+          "categories": "카테고리",
+          "starting": "시작 중…",
+          "run": "테스트 실행",
+          "recent": "최근 테스트"
+        },
+        "LighthouseSummary": {
+          "edit": "편집",
+          "write": "요약 작성",
+          "title": "요약",
+          "placeholder": "이 페이지에서 가장 중요한 것과 고칠 순서.",
+          "empty": "아직 요약이 없습니다. 직접 쓰거나 에이전트에게 요청하세요."
+        },
+        "LighthouseThirdParty": {
+          "entity": "서드파티",
+          "transfer": "전송량",
+          "mainThread": "메인 스레드",
+          "blocking": "차단 시간"
+        },
+        "LighthouseToolbar": {
+          "running": "실행 중",
+          "failed": "실패",
+          "history": "기록",
+          "openReport": "보고서 열기",
+          "saveReport": "보고서를 프로젝트에 저장",
+          "export": "내보내기",
+          "exportHtml": "워크스페이스에 HTML로",
+          "exportPdf": "PDF…",
+          "savePages": "Pages에 저장",
+          "newTest": "새 테스트"
+        },
+        "LighthouseVitals": {
+          "thresholds": "{{good}} 이하이면 좋음, {{poor}}을 넘으면 나쁨."
+        },
+        "actions": {
+          "documentTitle": "Lighthouse {{host}} {{date}}",
+          "reportSaved": "보고서를 프로젝트에 저장했습니다",
+          "noWorkspace": "워크스페이스 폴더를 사용할 수 없습니다.",
+          "htmlExported": "개요를 내보냈습니다",
+          "open": "열기",
+          "pdfExported": "PDF를 저장했습니다",
+          "pdfFailed": "PDF를 만들지 못했습니다.",
+          "pageSaved": "Pages에 저장했습니다"
+        },
+        "export": {
+          "title": "Lighthouse 개요"
         }
       }
     },

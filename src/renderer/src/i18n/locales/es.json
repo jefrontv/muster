@@ -15798,8 +15798,141 @@
       },
       "lighthouse": {
         "LighthouseTab": {
-          "emptyTitle": "Nueva prueba de Lighthouse",
-          "emptyBody": "Ejecuta Lighthouse en una URL para ver puntuaciones y recomendaciones."
+          "overviewFailed": "No se pudo leer el informe",
+          "tabLabel": "Lighthouse: {{host}}",
+          "noProject": "Este espacio de trabajo aún se está cargando",
+          "noProjectBody": "Las pruebas de Lighthouse se guardan por proyecto, así que la pestaña espera a que cargue el proyecto.",
+          "missing": "Esta prueba ya no está guardada"
+        },
+        "LighthouseAuditDetailTable": {
+          "omitted": "{{count}} más sin mostrar"
+        },
+        "LighthouseAuditList": {
+          "failed": "Con errores",
+          "warnings": "Advertencias y diagnósticos",
+          "passed": "Superadas",
+          "other": "Comprobaciones manuales y no aplicables"
+        },
+        "LighthouseComparison": {
+          "before": "Antes",
+          "now": "Ahora",
+          "change": "Cambio"
+        },
+        "LighthouseInsights": {
+          "saves": "Ahorra unos {{amount}}",
+          "empty": "Nada destaca en esta prueba."
+        },
+        "LighthouseLcpBreakdown": {
+          "element": "Elemento LCP"
+        },
+        "LighthouseNoteEditor": {
+          "save": "Guardar",
+          "cancel": "Cancelar",
+          "failed": "No se pudo guardar.",
+          "hint": "Puedes usar Markdown."
+        },
+        "LighthouseNotes": {
+          "edit": "Editar",
+          "delete": "Eliminar",
+          "placeholder": "¿Qué debería saber alguien sobre esto?",
+          "add": "Añadir nota",
+          "count": "{{count}} notas"
+        },
+        "labels": {
+          "mobile": "Móvil",
+          "desktop": "Escritorio",
+          "electronWarning": "No se encontró Chrome, así que se ejecutó en una ventana oculta de Muster. Las puntuaciones pueden diferir de PageSpeed Insights.",
+          "scores": "Puntuaciones",
+          "vitals": "Core Web Vitals",
+          "comparison": "Comparado con la prueba anterior",
+          "insights": "Recomendaciones",
+          "summary": "Resumen",
+          "runNotes": "Notas",
+          "auditNotes": "Notas sobre auditorías",
+          "comparedSince": "Desde la prueba del {{time}}",
+          "agent": "Agente",
+          "you": "Tú",
+          "performance": "Rendimiento",
+          "accessibility": "Accesibilidad",
+          "bestPractices": "Prácticas recomendadas",
+          "seo": "SEO",
+          "lcp": "Largest Contentful Paint",
+          "cls": "Cumulative Layout Shift",
+          "inp": "Interaction to Next Paint",
+          "tbt": "Total Blocking Time",
+          "fcp": "First Contentful Paint",
+          "si": "Speed Index",
+          "ratingGood": "Bueno",
+          "ratingNeedsImprovement": "Necesita mejorar",
+          "ratingPoor": "Deficiente"
+        },
+        "LighthouseOverview": {
+          "lcp": "Desglose de Largest Contentful Paint",
+          "thirdParty": "Coste de terceros",
+          "runNotes": "Notas sobre esta prueba",
+          "audits": "Todas las auditorías"
+        },
+        "LighthouseRunStatus": {
+          "running": "Ejecutando Lighthouse",
+          "starting": "Iniciando el navegador",
+          "elapsed": "{{seconds}} s",
+          "duration": "Una prueba suele tardar entre 20 y 60 segundos.",
+          "cancel": "Cancelar",
+          "failed": "La prueba no terminó",
+          "retry": "Reintentar",
+          "edit": "Cambiar ajustes"
+        },
+        "LighthouseStartForm": {
+          "title": "Nueva prueba de Lighthouse",
+          "url": "URL",
+          "invalidUrl": "Introduce una dirección http o https.",
+          "urlHint": "Se ejecuta en este equipo, así que la dirección debe ser accesible desde aquí.",
+          "device": "Dispositivo",
+          "categories": "Categorías",
+          "starting": "Iniciando…",
+          "run": "Ejecutar prueba",
+          "recent": "Pruebas recientes"
+        },
+        "LighthouseSummary": {
+          "edit": "Editar",
+          "write": "Escribir resumen",
+          "title": "Resumen",
+          "placeholder": "Qué es lo más importante en esta página y en qué orden arreglarlo.",
+          "empty": "Aún no hay resumen. Escribe uno o pídeselo a un agente."
+        },
+        "LighthouseThirdParty": {
+          "entity": "Tercero",
+          "transfer": "Transferencia",
+          "mainThread": "Hilo principal",
+          "blocking": "Bloqueo"
+        },
+        "LighthouseToolbar": {
+          "running": "En curso",
+          "failed": "Con errores",
+          "history": "Historial",
+          "openReport": "Abrir informe",
+          "saveReport": "Guardar informe en el proyecto",
+          "export": "Exportar",
+          "exportHtml": "HTML en el espacio de trabajo",
+          "exportPdf": "PDF…",
+          "savePages": "Guardar en Pages",
+          "newTest": "Nueva prueba"
+        },
+        "LighthouseVitals": {
+          "thresholds": "Bueno hasta {{good}}, deficiente por encima de {{poor}}."
+        },
+        "actions": {
+          "documentTitle": "Lighthouse {{host}} {{date}}",
+          "reportSaved": "Informe guardado en el proyecto",
+          "noWorkspace": "La carpeta del espacio de trabajo no está disponible.",
+          "htmlExported": "Resumen exportado",
+          "open": "Abrir",
+          "pdfExported": "PDF guardado",
+          "pdfFailed": "No se pudo crear el PDF.",
+          "pageSaved": "Guardado en Pages"
+        },
+        "export": {
+          "title": "Resumen de Lighthouse"
         }
       }
     },

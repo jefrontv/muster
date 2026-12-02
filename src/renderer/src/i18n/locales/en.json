@@ -15821,8 +15821,141 @@
       },
       "lighthouse": {
         "LighthouseTab": {
-          "emptyTitle": "New Lighthouse test",
-          "emptyBody": "Run Lighthouse against a URL to see scores and insights."
+          "overviewFailed": "The report could not be read",
+          "tabLabel": "Lighthouse: {{host}}",
+          "noProject": "This workspace is still loading",
+          "noProjectBody": "Lighthouse tests are saved per project, so the tab waits for the project to load.",
+          "missing": "This test is no longer saved"
+        },
+        "LighthouseAuditDetailTable": {
+          "omitted": "{{count}} more not shown"
+        },
+        "LighthouseAuditList": {
+          "failed": "Failed",
+          "warnings": "Warnings and diagnostics",
+          "passed": "Passed",
+          "other": "Manual checks and not applicable"
+        },
+        "LighthouseComparison": {
+          "before": "Before",
+          "now": "Now",
+          "change": "Change"
+        },
+        "LighthouseInsights": {
+          "saves": "Saves about {{amount}}",
+          "empty": "Nothing stands out on this run."
+        },
+        "LighthouseLcpBreakdown": {
+          "element": "LCP element"
+        },
+        "LighthouseNoteEditor": {
+          "save": "Save",
+          "cancel": "Cancel",
+          "failed": "Could not save.",
+          "hint": "Markdown works here."
+        },
+        "LighthouseNotes": {
+          "edit": "Edit",
+          "delete": "Delete",
+          "placeholder": "What should someone know about this?",
+          "add": "Add note",
+          "count": "{{count}} notes"
+        },
+        "labels": {
+          "mobile": "Mobile",
+          "desktop": "Desktop",
+          "electronWarning": "Chrome was not found, so this ran in a hidden Muster window. Scores may differ from PageSpeed Insights.",
+          "scores": "Scores",
+          "vitals": "Core Web Vitals",
+          "comparison": "Compared with the last run",
+          "insights": "Insights",
+          "summary": "Summary",
+          "runNotes": "Notes",
+          "auditNotes": "Notes on audits",
+          "comparedSince": "Since the run on {{time}}",
+          "agent": "Agent",
+          "you": "You",
+          "performance": "Performance",
+          "accessibility": "Accessibility",
+          "bestPractices": "Best practices",
+          "seo": "SEO",
+          "lcp": "Largest Contentful Paint",
+          "cls": "Cumulative Layout Shift",
+          "inp": "Interaction to Next Paint",
+          "tbt": "Total Blocking Time",
+          "fcp": "First Contentful Paint",
+          "si": "Speed Index",
+          "ratingGood": "Good",
+          "ratingNeedsImprovement": "Needs improvement",
+          "ratingPoor": "Poor"
+        },
+        "LighthouseOverview": {
+          "lcp": "Largest Contentful Paint breakdown",
+          "thirdParty": "Third-party cost",
+          "runNotes": "Notes on this run",
+          "audits": "All audits"
+        },
+        "LighthouseRunStatus": {
+          "running": "Running Lighthouse",
+          "starting": "Starting the browser",
+          "elapsed": "{{seconds}} s",
+          "duration": "A test usually takes 20 to 60 seconds.",
+          "cancel": "Cancel",
+          "failed": "The test did not finish",
+          "retry": "Retry",
+          "edit": "Change settings"
+        },
+        "LighthouseStartForm": {
+          "title": "New Lighthouse test",
+          "url": "URL",
+          "invalidUrl": "Enter an http or https address.",
+          "urlHint": "Runs on this computer, so the address must be reachable from here.",
+          "device": "Device",
+          "categories": "Categories",
+          "starting": "Starting…",
+          "run": "Run test",
+          "recent": "Recent tests"
+        },
+        "LighthouseSummary": {
+          "edit": "Edit",
+          "write": "Write summary",
+          "title": "Summary",
+          "placeholder": "What matters most on this page, and in what order to fix it.",
+          "empty": "No summary yet. Write one, or ask an agent to."
+        },
+        "LighthouseThirdParty": {
+          "entity": "Third party",
+          "transfer": "Transfer",
+          "mainThread": "Main thread",
+          "blocking": "Blocking"
+        },
+        "LighthouseToolbar": {
+          "running": "Running",
+          "failed": "Failed",
+          "history": "History",
+          "openReport": "Open report",
+          "saveReport": "Save report to project",
+          "export": "Export",
+          "exportHtml": "HTML into the workspace",
+          "exportPdf": "PDF…",
+          "savePages": "Save to Pages",
+          "newTest": "New test"
+        },
+        "LighthouseVitals": {
+          "thresholds": "Good at {{good}} or less, poor above {{poor}}."
+        },
+        "actions": {
+          "documentTitle": "Lighthouse {{host}} {{date}}",
+          "reportSaved": "Report saved to the project",
+          "noWorkspace": "The workspace folder is not available.",
+          "htmlExported": "Overview exported",
+          "open": "Open",
+          "pdfExported": "PDF saved",
+          "pdfFailed": "Could not make the PDF.",
+          "pageSaved": "Saved to Pages"
+        },
+        "export": {
+          "title": "Lighthouse overview"
         }
       }
     },

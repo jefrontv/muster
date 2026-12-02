@@ -15798,8 +15798,141 @@
       },
       "lighthouse": {
         "LighthouseTab": {
-          "emptyTitle": "新建 Lighthouse 测试",
-          "emptyBody": "对某个 URL 运行 Lighthouse，查看评分和分析。"
+          "overviewFailed": "无法读取报告",
+          "tabLabel": "Lighthouse: {{host}}",
+          "noProject": "此工作区仍在加载",
+          "noProjectBody": "Lighthouse 测试按项目保存，因此此标签页会等待项目加载完成。",
+          "missing": "此测试已不再保存"
+        },
+        "LighthouseAuditDetailTable": {
+          "omitted": "另有 {{count}} 项未显示"
+        },
+        "LighthouseAuditList": {
+          "failed": "未通过",
+          "warnings": "警告和诊断",
+          "passed": "已通过",
+          "other": "手动检查和不适用"
+        },
+        "LighthouseComparison": {
+          "before": "之前",
+          "now": "现在",
+          "change": "变化"
+        },
+        "LighthouseInsights": {
+          "saves": "约可节省 {{amount}}",
+          "empty": "本次测试没有突出的问题。"
+        },
+        "LighthouseLcpBreakdown": {
+          "element": "LCP 元素"
+        },
+        "LighthouseNoteEditor": {
+          "save": "保存",
+          "cancel": "取消",
+          "failed": "无法保存。",
+          "hint": "支持 Markdown。"
+        },
+        "LighthouseNotes": {
+          "edit": "编辑",
+          "delete": "删除",
+          "placeholder": "关于这一点，大家需要知道什么？",
+          "add": "添加备注",
+          "count": "{{count}} 条备注"
+        },
+        "labels": {
+          "mobile": "移动设备",
+          "desktop": "桌面设备",
+          "electronWarning": "未找到 Chrome，因此在隐藏的 Muster 窗口中运行。评分可能与 PageSpeed Insights 不同。",
+          "scores": "评分",
+          "vitals": "Core Web Vitals",
+          "comparison": "与上次测试比较",
+          "insights": "分析",
+          "summary": "摘要",
+          "runNotes": "备注",
+          "auditNotes": "审核备注",
+          "comparedSince": "自 {{time}} 的测试以来",
+          "agent": "智能体",
+          "you": "你",
+          "performance": "性能",
+          "accessibility": "无障碍",
+          "bestPractices": "最佳做法",
+          "seo": "SEO",
+          "lcp": "Largest Contentful Paint",
+          "cls": "Cumulative Layout Shift",
+          "inp": "Interaction to Next Paint",
+          "tbt": "Total Blocking Time",
+          "fcp": "First Contentful Paint",
+          "si": "Speed Index",
+          "ratingGood": "良好",
+          "ratingNeedsImprovement": "需要改进",
+          "ratingPoor": "较差"
+        },
+        "LighthouseOverview": {
+          "lcp": "Largest Contentful Paint 细分",
+          "thirdParty": "第三方开销",
+          "runNotes": "本次测试的备注",
+          "audits": "全部审核"
+        },
+        "LighthouseRunStatus": {
+          "running": "正在运行 Lighthouse",
+          "starting": "正在启动浏览器",
+          "elapsed": "{{seconds}} 秒",
+          "duration": "一次测试通常需要 20 到 60 秒。",
+          "cancel": "取消",
+          "failed": "测试未完成",
+          "retry": "重试",
+          "edit": "更改设置"
+        },
+        "LighthouseStartForm": {
+          "title": "新建 Lighthouse 测试",
+          "url": "URL",
+          "invalidUrl": "请输入 http 或 https 地址。",
+          "urlHint": "测试在这台电脑上运行，因此地址必须能从这里访问。",
+          "device": "设备",
+          "categories": "类别",
+          "starting": "正在开始…",
+          "run": "运行测试",
+          "recent": "最近的测试"
+        },
+        "LighthouseSummary": {
+          "edit": "编辑",
+          "write": "撰写摘要",
+          "title": "摘要",
+          "placeholder": "这个页面最重要的问题，以及修复的先后顺序。",
+          "empty": "还没有摘要。自己写一份，或请智能体来写。"
+        },
+        "LighthouseThirdParty": {
+          "entity": "第三方",
+          "transfer": "传输大小",
+          "mainThread": "主线程",
+          "blocking": "阻塞时间"
+        },
+        "LighthouseToolbar": {
+          "running": "运行中",
+          "failed": "失败",
+          "history": "历史记录",
+          "openReport": "打开报告",
+          "saveReport": "将报告保存到项目",
+          "export": "导出",
+          "exportHtml": "HTML 到工作区",
+          "exportPdf": "PDF…",
+          "savePages": "保存到 Pages",
+          "newTest": "新建测试"
+        },
+        "LighthouseVitals": {
+          "thresholds": "不超过 {{good}} 为良好，超过 {{poor}} 为较差。"
+        },
+        "actions": {
+          "documentTitle": "Lighthouse {{host}} {{date}}",
+          "reportSaved": "报告已保存到项目",
+          "noWorkspace": "工作区文件夹不可用。",
+          "htmlExported": "概览已导出",
+          "open": "打开",
+          "pdfExported": "PDF 已保存",
+          "pdfFailed": "无法生成 PDF。",
+          "pageSaved": "已保存到 Pages"
+        },
+        "export": {
+          "title": "Lighthouse 概览"
         }
       }
     },
