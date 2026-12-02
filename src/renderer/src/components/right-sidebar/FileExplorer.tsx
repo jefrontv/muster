@@ -61,6 +61,7 @@ function FileExplorerFiles(): React.JSX.Element {
   const showRightSidebarFiles = useAppStore((s) => s.showRightSidebarFiles)
   const showRightSidebarSearch = useAppStore((s) => s.showRightSidebarSearch)
   const [nameFilterQuery, setNameFilterQuery] = useState('')
+  const [nameFilterUseRegex, setNameFilterUseRegex] = useState(false)
   const [nameFilterCollapsedPaths, setNameFilterCollapsedPaths] = useState<Set<string>>(
     () => new Set()
   )
@@ -169,6 +170,7 @@ function FileExplorerFiles(): React.JSX.Element {
       hasNameFilter
         ? {
             query: nameFilterQuery,
+            useRegex: nameFilterUseRegex,
             operationOwner: nameFilterFiles.operationOwner,
             relativePaths: nameFilterQueryTooLarge
               ? []
@@ -183,7 +185,8 @@ function FileExplorerFiles(): React.JSX.Element {
       nameFilterFiles.loading,
       nameFilterFiles.operationOwner,
       nameFilterQuery,
-      nameFilterQueryTooLarge
+      nameFilterQueryTooLarge,
+      nameFilterUseRegex
     ]
   )
   const {
@@ -669,6 +672,8 @@ function FileExplorerFiles(): React.JSX.Element {
             >
               <FileExplorerNameFilter
                 query={nameFilterQuery}
+                useRegex={nameFilterUseRegex}
+                onToggleRegex={() => setNameFilterUseRegex((current) => !current)}
                 loading={nameFilterFiles.loading}
                 onQueryChange={setNameFilterQuery}
                 onClear={handleClearNameFilter}

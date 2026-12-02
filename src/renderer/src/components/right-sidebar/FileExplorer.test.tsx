@@ -499,11 +499,34 @@ describe('FileExplorerViewSwitch', () => {
 })
 
 describe('FileExplorerNameFilter', () => {
+  it('marks an invalid regex only while the regex toggle is on', () => {
+    const props = {
+      query: '(scss',
+      onQueryChange: vi.fn(),
+      onToggleRegex: vi.fn(),
+      onClear: vi.fn()
+    }
+
+    const regexInput = findInputByAriaLabel(
+      FileExplorerNameFilter({ ...props, useRegex: true }),
+      'Find files'
+    )
+    const plainInput = findInputByAriaLabel(
+      FileExplorerNameFilter({ ...props, useRegex: false }),
+      'Find files'
+    )
+
+    expect(regexInput.props['aria-invalid']).toBe(true)
+    expect(plainInput.props['aria-invalid']).toBeUndefined()
+  })
+
   it('reports text changes and shows the compact file filter input', () => {
     const onQueryChange = vi.fn()
     const element = FileExplorerNameFilter({
       query: '',
+      useRegex: false,
       onQueryChange,
+      onToggleRegex: vi.fn(),
       onClear: vi.fn()
     })
 
@@ -520,7 +543,9 @@ describe('FileExplorerNameFilter', () => {
     const onClear = vi.fn()
     const element = FileExplorerNameFilter({
       query: 'FileExplorer',
+      useRegex: false,
       onQueryChange: vi.fn(),
+      onToggleRegex: vi.fn(),
       onClear
     })
 

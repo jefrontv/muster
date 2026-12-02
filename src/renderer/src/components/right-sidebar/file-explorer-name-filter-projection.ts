@@ -11,6 +11,8 @@ import { isPathIgnored } from './status-display'
 
 export type FileExplorerNameFilterProjectionSource = {
   query: string
+  /** Match the query as one case-insensitive regular expression against the relative path. */
+  useRegex?: boolean
   relativePaths: readonly string[] | null
   operationOwner?: FileExplorerOperationOwner
 }
@@ -95,6 +97,46 @@ function isFileExplorerNameFilterWhitespace(code: number): boolean {
   )
 }
 
+/** Undefined for an empty pattern, null for one that does not compile. */
+export function compileFileExplorerNameFilterRegex(
+  query: string | undefined
+): RegExp | null | undefined {
+  const source = (query ?? '').trim()
+  if (!source) {
+    return undefined
+  }
+  try {
+    return new RegExp(source, 'i')
+  } catch {
+    return null
+  }
+}
+
+type FileExplorerNameFilterMatcher = (relativePath: string) => boolean
+
+/** Null when the query filters nothing; an invalid regex matches no paths. */
+export function createFileExplorerNameFilterMatcher(
+  query: string | undefined,
+  useRegex = false
+): FileExplorerNameFilterMatcher | null {
+  if (isFileExplorerNameFilterQueryTooLarge(query)) {
+    return null
+  }
+  if (useRegex) {
+    const pattern = compileFileExplorerNameFilterRegex(query)
+    if (pattern === undefined) {
+      return null
+    }
+    return pattern === null
+      ? () => false
+      : (relativePath) => pattern.test(normalizeRelativePath(relativePath))
+  }
+  const tokens = getFileExplorerNameFilterTokens(query)
+  return tokens.length === 0
+    ? null
+    : (relativePath) => relativePathMatchesNameFilter(relativePath, tokens)
+}
+
 function relativePathMatchesNameFilter(relativePath: string, tokens: readonly string[]): boolean {
   if (tokens.length === 0) {
     return true
@@ -113,14 +155,14 @@ export function getFileExplorerNameFilterIgnoredQueryRelativePaths(
   if (source.relativePaths === null) {
     return []
   }
-  const tokens = getFileExplorerNameFilterTokens(source.query)
+  const matches = createFileExplorerNameFilterMatcher(source.query, source.useRegex)
   return source.relativePaths
     .map((relativePath) => normalizeRelativePath(relativePath))
     .filter(
       (relativePath) =>
         Boolean(relativePath) &&
         (showDotfiles || !isDotfileRelativePath(relativePath)) &&
-        relativePathMatchesNameFilter(relativePath, tokens)
+        (matches === null || matches(relativePath))
     )
 }
 
@@ -167,8 +209,11 @@ export function createNameFilteredFileExplorerProjection({
   if (isFileExplorerNameFilterQueryTooLarge(nameFilter.query)) {
     return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
   }
-  const nameFilterTokens = getFileExplorerNameFilterTokens(nameFilter.query)
-  if (nameFilterTokens.length === 0 || nameFilter.relativePaths === null) {
+  const matchesNameFilter = createFileExplorerNameFilterMatcher(
+    nameFilter.query,
+    nameFilter.useRegex
+  )
+  if (matchesNameFilter === null || nameFilter.relativePaths === null) {
     // Why: empty queries use the normal explorer projection, and loading filters must not
     // fall back to a partial cached path list.
     return createFileExplorerRowProjectionFromParts(visibleFlatRows, rowsByPath)
@@ -186,7 +231,7 @@ export function createNameFilteredFileExplorerProjection({
     if (!showGitIgnoredFiles && isPathIgnored(ignoredSet, relativePath)) {
       continue
     }
-    if (!relativePathMatchesNameFilter(relativePath, nameFilterTokens)) {
+    if (!matchesNameFilter(relativePath)) {
       continue
     }
 
