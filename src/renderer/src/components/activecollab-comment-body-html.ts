@@ -154,12 +154,19 @@ function serializeInline(node: ProseMirrorNode): string {
  * left behind by accepting a mention is not something anybody typed on purpose.
  */
 export function activeCollabCommentBodyHtml(doc: ProseMirrorNode): string {
-  return serializeBlocks(doc).join(ACTIVECOLLAB_BLOCK_GAP)
+  return serializeBlocks(doc)
+    .map((html, index) => (index === 0 || isListHtml(html) ? html : ACTIVECOLLAB_BLOCK_GAP + html))
+    .join('')
 }
 
 // ActiveCollab gives paragraphs and lists no margin; its own editor separates them with an empty
 // paragraph, so posted blocks do the same or they render packed together.
 const ACTIVECOLLAB_BLOCK_GAP = '<p>&nbsp;</p>'
+
+// A list sits tight under its lead-in line.
+function isListHtml(html: string): boolean {
+  return html.startsWith('<ul>') || html.startsWith('<ol>')
+}
 
 function serializeBlocks(parent: ProseMirrorNode): string[] {
   const blocks: string[] = []

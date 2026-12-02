@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
+import { CommentDraftQueueTimer } from './CommentDraftQueueTimer'
 import { CommentDraftReleaseMenu } from './CommentDraftReleaseMenu'
 import { CommentDraftsQueuedList } from './CommentDraftsQueuedList'
 import { useCommentDraftQueue } from './comment-draft-queue-feed'
@@ -146,23 +147,12 @@ export function DraftsBrowser<D extends { id: string }>({
         ) : null}
         <div className="ml-auto flex items-center gap-1">
           {queue.entries.length > 0 ? (
-            <button
-              type="button"
-              aria-pressed={showQueued}
-              onClick={() => setShowQueued((open) => !open)}
-              title={queue.paused ?? undefined}
-              className={cn(
-                'flex h-6 items-center gap-1 rounded-full px-2.5 text-2xs font-medium transition-colors',
-                showQueued
-                  ? 'bg-foreground/[0.1] text-foreground'
-                  : queue.paused
-                    ? 'bg-status-attention-background text-status-attention-ink'
-                    : 'text-chat-ink-tertiary hover:text-foreground'
-              )}
-            >
-              {translate('auto.components.commentDrafts.queued.pill', 'Queued')}{' '}
-              <span className="tabular-nums">{queue.entries.length}</span>
-            </button>
+            <CommentDraftQueueTimer
+              entries={queue.entries}
+              paused={queue.paused}
+              open={showQueued}
+              onToggle={() => setShowQueued((open) => !open)}
+            />
           ) : null}
           <CommentDraftReleaseMenu kind={spec.kind} />
           {allDrafts.length > 0 || showQueued ? (
@@ -200,7 +190,7 @@ export function DraftsBrowser<D extends { id: string }>({
           <div className="flex items-center gap-0.5">
             {scopeButton(
               false,
-              translate('auto.components.commentDrafts.thisProject', 'This project'),
+              translate('auto.components.commentDrafts.thisProject', 'Project'),
               scoped.length
             )}
             {scopeButton(

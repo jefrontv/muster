@@ -5,7 +5,6 @@ import { DOMParser as ProseMirrorDOMParser } from '@tiptap/pm/model'
 import { activeCollabCommentBodyHtml } from './activecollab-comment-body-html'
 import { createActiveCollabCommentExtensions } from './activecollab-comment-editor-schema'
 import { activeCollabCommentHtmlForEditor } from './activecollab-comment-mention-document'
-
 let parser: ProseMirrorDOMParser | null = null
 
 export function canonicalActiveCollabCommentHtml(html: string): string {

@@ -1,4 +1,5 @@
 // The GUI side of the MCP task draft tools; arguments arrive from the site bridge.
+import { dropBlankLineBeforeLists } from '../../shared/activecollab-list-lead-in'
 import type { ActiveCollabTaskUpdate } from '../../shared/activecollab-types'
 import type { TaskDraft, TaskDraftFields, TaskDraftSource } from '../../shared/task-draft-types'
 import { AgentDraftError } from '../comment-drafts/agent-comment-draft-files'
@@ -92,7 +93,10 @@ async function fields(
 ): Promise<Partial<TaskDraftFields>> {
   const raw: Record<string, unknown> = {
     name: args.name,
-    bodyHtml: args.body_html,
+    bodyHtml:
+      typeof args.body_html === 'string'
+        ? dropBlankLineBeforeLists(args.body_html)
+        : args.body_html,
     assigneeId: args.assignee_id,
     labelNames: args.labels,
     startOn: args.start_on === undefined ? undefined : day(args.start_on, 'start_on'),

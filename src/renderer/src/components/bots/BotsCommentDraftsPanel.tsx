@@ -113,7 +113,7 @@ export function BotsCommentDraftsPanel({
         label={
           hasTasks
             ? translate('auto.components.bots.drafts.panelLabel', 'Drafts')
-            : translate('auto.components.bots.commentDrafts.panelLabel', 'Comment drafts')
+            : translate('auto.components.bots.commentDrafts.panelLabel', 'Comments')
         }
         overlay={overlay}
         onEscape={() => onOpenChange(false)}

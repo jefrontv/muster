@@ -253,7 +253,7 @@ describe('BotsCommentDraftsPanel', () => {
     })
     rerender(panel([], true))
     expect(screen.getByRole('status')).toHaveTextContent('All caught up')
-    expect(screen.getByRole('complementary', { name: 'Comment drafts' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Comments' })).toBeInTheDocument()
 
     rerender(panel([], false))
     expect(container).toBeEmptyDOMElement()

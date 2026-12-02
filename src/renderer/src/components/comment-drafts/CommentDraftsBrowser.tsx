@@ -17,7 +17,7 @@ type CommentFeed = Pick<
 function commentKind(tasks: CommentFeed['tasks']): DraftsBrowserKind<BotsCommentDraft> {
   return {
     kind: 'comment',
-    title: translate('auto.components.bots.commentDrafts.title', 'Comment drafts'),
+    title: translate('auto.components.bots.commentDrafts.title', 'Comments'),
     searchPlaceholder: translate(
       'auto.components.commentDrafts.searchPlaceholder',
       'Search tasks and comments'

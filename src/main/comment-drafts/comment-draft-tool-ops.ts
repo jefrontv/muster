@@ -3,6 +3,7 @@ import type {
   AgentCommentDraftSource,
   BotsCommentDraft
 } from '../../shared/bots-comment-draft-types'
+import { dropBlankLineBeforeLists } from '../../shared/activecollab-list-lead-in'
 import { AgentDraftError, type AgentCommentDraftStore } from './agent-comment-draft-store'
 
 export const COMMENT_DRAFT_TOOL_OPS = ['queue', 'list', 'amend'] as const
@@ -28,7 +29,7 @@ function body(args: Record<string, unknown>): string {
   if (typeof value !== 'string' || !value.trim() || value.length > MAX_BODY) {
     throw new TypeError('body_html must be non-empty comment HTML.')
   }
-  return value
+  return dropBlankLineBeforeLists(value)
 }
 
 function paths(args: Record<string, unknown>): string[] | undefined {

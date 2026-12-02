@@ -12,7 +12,7 @@ import {
 } from '../../../../shared/comment-draft-release'
 import type { CommentDraftQueueFeed } from './comment-draft-queue-feed'
 
-function useNow(intervalMs: number): number {
+export function useNow(intervalMs: number): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), intervalMs)

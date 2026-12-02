@@ -17,7 +17,7 @@ describe('canonicalActiveCollabCommentHtml', () => {
     const once = canonicalActiveCollabCommentHtml(
       '<p>Steps:</p><ol><li>Pull</li><li>Build</li></ol>'
     )
-    expect(once).toBe('<p>Steps:</p><p>&nbsp;</p><ol><li>Pull</li><li>Build</li></ol>')
+    expect(once).toBe('<p>Steps:</p><ol><li>Pull</li><li>Build</li></ol>')
     expect(canonicalActiveCollabCommentHtml(once)).toBe(once)
   })
 

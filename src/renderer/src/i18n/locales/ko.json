@@ -10567,7 +10567,7 @@
             "parentPrChecks": "PR 검사",
             "siteTab": "Site",
             "tasksTab": "Tasks",
-            "commentDraftsTab": "Comment drafts",
+            "commentDraftsTab": "Comments",
             "pagesTab": "Pages",
             "commentsTab": "Comments"
           },
@@ -15178,8 +15178,8 @@
           "cancel": "Cancel",
           "save": "Save",
           "count": "{{value0}} comment drafts waiting",
-          "panelLabel": "Comment drafts",
-          "title": "Comment drafts",
+          "panelLabel": "Comments",
+          "title": "Comments",
           "collapse": "Collapse",
           "listFailed": "Could not refresh drafts: {{value0}}",
           "postFailed": "Not posted. {{value0}}",
@@ -15234,7 +15234,7 @@
       },
       "commentDrafts": {
         "draftedBy": "Drafted by {{value0}}",
-        "thisProject": "This project",
+        "thisProject": "Project",
         "viewList": "List",
         "viewStack": "Stack",
         "search": "Search drafts",
@@ -15283,7 +15283,7 @@
         "confirmQueue": "Confirm queue",
         "confirmPost": "Confirm post",
         "queued": {
-          "pill": "Queued",
+          "timerLabel": "{{value0}} queued, next in {{value1}}",
           "postReassign": "Post, reassign to {{value0}}",
           "post": "Post",
           "back": "Drafts",
