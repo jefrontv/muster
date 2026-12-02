@@ -42,6 +42,7 @@ import type { MobilePairingConnectionMode } from '../shared/mobile-pairing-conne
 import type { SshMutationExpectation } from '../shared/ssh-types'
 import { REQUESTS_IPC } from '../shared/requests-api-types'
 import { LIGHTHOUSE_IPC } from '../shared/lighthouse-api-types'
+import { PROJECT_TOOL_OPEN_TAB_CHANNEL } from '../shared/project-tool-open-tab-types'
 import type {
   BaseRefSearchResult,
   BaseRefDefaultResult,
@@ -1085,6 +1086,14 @@ const api = {
       ): void => callback(change)
       ipcRenderer.on('projectToolData:changed', listener)
       return () => ipcRenderer.removeListener('projectToolData:changed', listener)
+    },
+    onOpenTab: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        request: Parameters<typeof callback>[0]
+      ): void => callback(request)
+      ipcRenderer.on(PROJECT_TOOL_OPEN_TAB_CHANNEL, listener)
+      return () => ipcRenderer.removeListener(PROJECT_TOOL_OPEN_TAB_CHANNEL, listener)
     }
   } satisfies PreloadApi['projectToolData'],
 

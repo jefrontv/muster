@@ -30,6 +30,8 @@ import { SITE_MCP_PLAN_TOOLS } from './site-mcp-plan-tools'
 import { SITE_MCP_COMMENT_DRAFT_TOOLS } from './site-mcp-comment-draft-tools'
 import { SITE_MCP_TASK_DRAFT_TOOLS } from './site-mcp-task-draft-tools'
 import { SITE_MCP_PAGES_TOOLS } from './site-mcp-pages-tools'
+import { SITE_MCP_REQUEST_TOOLS } from './site-mcp-request-tools'
+import { SITE_MCP_LIGHTHOUSE_TOOLS } from './site-mcp-lighthouse-tools'
 import { SITE_MCP_WP_CLI_TOOLS } from './site-mcp-wp-cli-tools'
 import { SITE_MCP_WP_FIELD_TOOLS } from './site-mcp-wp-field-tools'
 import { SITE_MCP_WP_SNAPSHOT_TOOLS } from './site-mcp-wp-snapshot-tools'
@@ -54,6 +56,8 @@ export const SITE_MCP_TOOLS: readonly SiteMcpTool[] = [
   ...SITE_MCP_COMMENT_DRAFT_TOOLS,
   ...SITE_MCP_TASK_DRAFT_TOOLS,
   ...SITE_MCP_PAGES_TOOLS,
+  ...SITE_MCP_REQUEST_TOOLS,
+  ...SITE_MCP_LIGHTHOUSE_TOOLS,
   ...SITE_MCP_SETUP_READ_TOOLS,
   ...SITE_MCP_PROJECT_WRITE_TOOLS,
   ...SITE_MCP_SITE_WRITE_TOOLS,

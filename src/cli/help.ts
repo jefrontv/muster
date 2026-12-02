@@ -16,6 +16,13 @@ Startup:
 Plan Review:
   annotate                  Open a markdown plan for review in Muster and wait for the decision
 
+Requests and Lighthouse:
+  request open              Open a filled-in HTTP request in a Muster Requests tab
+  request send              Open a request in a Requests tab, send it, and print the response
+  lighthouse run            Run Lighthouse on a URL in a Muster Lighthouse tab and print the scores
+  lighthouse status         Wait for a Lighthouse run and print its scores
+  lighthouse note           Add a Markdown note to a Lighthouse run, audit or metric
+
 Diagnostics:
   diagnostics memory        Collect a memory snapshot for Muster and managed terminals
 
@@ -113,6 +120,8 @@ Common Commands:
   muster serve [--port <port>] [--pairing-address <host>] [--mobile-pairing] [--no-pairing] [--project-root <path>] [--recipe-json] [--json]
   muster status [--json]
   muster annotate <path> [--timeout <seconds>] [--detach] [--json]
+  muster request send <method> <url> [--headers '<json>'] [--body-json <json>] [--json]
+  muster lighthouse run <url> [--device mobile|desktop] [--json]
   muster diagnostics memory [--json]
   muster agent-context [--json]
   muster environment add --name <name> --pairing-code <code> [--json]

@@ -175,6 +175,7 @@ export function createFakeContext(
     // The census invokes every tool; a plan review resolves immediately so it never hangs a sweep.
     annotatePlan: () => Promise.resolve({ requestId: 'r1', round: 1 }),
     commentDraftTool: (op) => Promise.resolve({ op, drafts: [] }),
+    projectToolOp: (op) => Promise.resolve({ op, run_id: 'run-1', status: 'done' }),
     taskDraftTool: (op) => Promise.resolve({ op, drafts: [] }),
     projectPagesAccess: () => 'write' as const,
     projectPagesTool: (op, args) => Promise.resolve({ op, args }),

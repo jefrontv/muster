@@ -17,6 +17,8 @@ import { LINEAR_HANDLERS } from './handlers/linear'
 import { VM_HANDLERS } from './handlers/vm'
 import { SKILL_HANDLERS } from './handlers/skills'
 import { PLAN_REVIEW_HANDLERS } from './handlers/plan-review'
+import { REQUEST_HANDLERS } from './handlers/request'
+import { LIGHTHOUSE_HANDLERS } from './handlers/lighthouse'
 
 export type HandlerContext = {
   flags: Map<string, string | boolean>
@@ -33,6 +35,8 @@ function buildHandlers(): Map<string, CommandHandler> {
   const groups = [
     CORE_HANDLERS,
     PLAN_REVIEW_HANDLERS,
+    REQUEST_HANDLERS,
+    LIGHTHOUSE_HANDLERS,
     AUTOMATION_HANDLERS,
     PROJECT_HANDLERS,
     REPO_HANDLERS,

@@ -44,6 +44,7 @@ import {
   postToGuiBridge
 } from './site-mcp-plan-bridge'
 import { siteMcpClientName } from './site-mcp-client-identity'
+import { PROJECT_TOOL_BRIDGE_ROUTE } from '../../project-tool-data/project-tool-bridge-route'
 import { siteRunHostOf } from '../site-run-telemetry'
 
 export type SiteMcpEngineOptions = {
@@ -83,6 +84,8 @@ const NO_GUI_FOR_SETUP = 'No Muster window is running. Open Muster and try again
 const NO_GUI_FOR_DRAFTS =
   'No Muster window is running, so nobody can review the draft. Open Muster and try again.'
 const NO_GUI_FOR_PAGES = 'Pages need the Muster window open. Open Muster and try again.'
+const NO_GUI_FOR_PROJECT_TOOLS =
+  'Requests and Lighthouse need the Muster window open. Open Muster and try again.'
 
 function agentSource(cwd: string): Record<string, string | null> {
   return {
@@ -182,6 +185,16 @@ export function createSiteMcpContext(options: SiteMcpEngineOptions): SiteMcpCont
         body: { op, args, source: agentSource(cwd) },
         noGui: NO_GUI_FOR_PAGES,
         refusedLabel: 'pages'
+      })) as { value?: unknown }
+      return answer.value
+    },
+    projectToolOp: async (op, args) => {
+      const answer = (await postToGuiBridge({
+        bridgeFile: requireBridgeFile(options.bridgeFile, NO_GUI_FOR_PROJECT_TOOLS),
+        path: PROJECT_TOOL_BRIDGE_ROUTE,
+        body: { op, args, source: agentSource(cwd) },
+        noGui: NO_GUI_FOR_PROJECT_TOOLS,
+        refusedLabel: 'call'
       })) as { value?: unknown }
       return answer.value
     },

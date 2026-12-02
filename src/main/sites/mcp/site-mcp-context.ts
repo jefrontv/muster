@@ -17,6 +17,7 @@ import type { PlanReviewOutcome } from './site-mcp-plan-bridge'
 import type { GlobalSettings } from '../../../shared/types'
 import type { ProjectPagesAgentAccess } from '../../../shared/agent-capabilities'
 import type { ProjectPagesToolOp } from '../../project-pages/project-pages-tool-ops'
+import type { ProjectToolAgentOp } from '../../project-tool-data/project-tool-agent-op-names'
 import type {
   SiteSetupApprovalDecision,
   SiteSetupApprovalInput,
@@ -101,6 +102,8 @@ export type SiteMcpContext = {
   projectPagesAccess?: () => ProjectPagesAgentAccess
   /** Pages tools, answered by the GUI's page store. Absent in tests and old transports. */
   projectPagesTool?: (op: ProjectPagesToolOp, args: Record<string, unknown>) => Promise<unknown>
+  /** Requests and Lighthouse tools, answered by the GUI. Absent in tests and old transports. */
+  projectToolOp?: (op: ProjectToolAgentOp, args: Record<string, unknown>) => Promise<unknown>
   /** A read-only setup lookup the GUI answers (projects, clone sources, stacks). Needs Muster open. */
   readSetup: (op: SiteSetupReadOp, args: Record<string, unknown>) => Promise<unknown>
   /** Runs an approved setup write in the GUI, which spends `approvalId` before acting. */

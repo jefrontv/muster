@@ -180,6 +180,7 @@ import type { MobilePairingConnectionMode } from '../shared/mobile-pairing-conne
 import type { SshMutationExpectation } from '../shared/ssh-types'
 import type { RequestsApi } from '../shared/requests-api-types'
 import type { LighthouseApi } from '../shared/lighthouse-api-types'
+import type { ProjectToolOpenTabRequest } from '../shared/project-tool-open-tab-types'
 import type {
   CreateLocalOrcaProfileArgs,
   CreateLocalOrcaProfileResult,
@@ -1091,6 +1092,8 @@ export type ProjectToolDataApi = {
   /** A stored large file, e.g. a Lighthouse report named by LighthouseRunRecord.reportFile. */
   readFile: (projectId: string, fileName: string) => Promise<ProjectToolDataResult<string | null>>
   onChanged: (callback: (change: ProjectToolDataChange) => void) => () => void
+  /** Fires when an agent asks the app to open a Requests or Lighthouse tab. */
+  onOpenTab: (callback: (request: ProjectToolOpenTabRequest) => void) => () => void
 }
 
 export type ProjectPagesApi = {

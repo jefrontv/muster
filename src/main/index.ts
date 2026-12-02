@@ -12,6 +12,8 @@ import {
   migrateMobilePairingDataToCanonicalUserDataPath
 } from './persistence'
 import { siteWriteBridgeServer } from './sites/site-write-bridge-server'
+import { runProjectToolAgentOp } from './project-tool-data/project-tool-agent-ops'
+import { createProjectToolAgentDeps } from './project-tool-data/project-tool-agent-deps'
 import { agentCommentDrafts, setCommentDraftsRuntime } from './comment-drafts/comment-drafts'
 import { runCommentDraftToolOp } from './comment-drafts/comment-draft-tool-ops'
 import { runTaskDraftToolOp } from './task-drafts/task-draft-tool-ops'
@@ -911,6 +913,13 @@ function startTerminalRuntimeStartupServices(): Promise<void> {
                   repos: () => bridgeStore.getRepos(),
                   settings: () => bridgeStore.getSettings()
                 },
+                op,
+                toolArgs,
+                source
+              ),
+            onProjectToolOp: (op, toolArgs, source) =>
+              runProjectToolAgentOp(
+                createProjectToolAgentDeps(() => runtime),
                 op,
                 toolArgs,
                 source

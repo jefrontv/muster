@@ -38,6 +38,11 @@ import {
   type PagesBridgeCallbacks
 } from './site-write-bridge-pages-routes'
 import { planAnnotationOpenInput } from './plan-annotation-open-input'
+import {
+  answerProjectToolBridgeRoute,
+  PROJECT_TOOL_BRIDGE_ROUTE,
+  type ProjectToolBridgeCallbacks
+} from '../project-tool-data/project-tool-bridge-route'
 
 /** Discovery file the MCP process reads; absent means "no GUI, write to disk". */
 export const SITE_WRITE_BRIDGE_FILE_NAME = 'site-write-bridge.json'
@@ -87,7 +92,8 @@ type StartArgs = {
   >
 } & SetupBridgeCallbacks &
   DraftBridgeCallbacks &
-  PagesBridgeCallbacks
+  PagesBridgeCallbacks &
+  ProjectToolBridgeCallbacks
 
 export class SiteWriteBridgeServer {
   private server: Server | null = null
@@ -138,6 +144,7 @@ export class SiteWriteBridgeServer {
     const setupRoute = req.method === 'POST' && isSetupBridgeRoute(req.url) ? req.url : null
     const isDraftTool = req.method === 'POST' && req.url === DRAFT_BRIDGE_ROUTE
     const isPagesTool = req.method === 'POST' && req.url === PAGES_BRIDGE_ROUTE
+    const isProjectTool = req.method === 'POST' && req.url === PROJECT_TOOL_BRIDGE_ROUTE
     if (
       !isSiteUpdate &&
       !isLibraryUpdate &&
@@ -146,7 +153,8 @@ export class SiteWriteBridgeServer {
       !isSecrets &&
       !setupRoute &&
       !isDraftTool &&
-      !isPagesTool
+      !isPagesTool &&
+      !isProjectTool
     ) {
       reply(404, { error: 'not found' })
       return
@@ -155,12 +163,14 @@ export class SiteWriteBridgeServer {
       reply(401, { error: 'unauthorized' })
       return
     }
-    if (isDraftTool || isPagesTool) {
+    if (isDraftTool || isPagesTool || isProjectTool) {
       try {
         const body = await readJsonBody(req)
-        await (isPagesTool
-          ? answerPagesBridgeRoute(body, reply, args)
-          : answerDraftBridgeRoute(body, reply, args))
+        await (isProjectTool
+          ? answerProjectToolBridgeRoute(body, reply, args)
+          : isPagesTool
+            ? answerPagesBridgeRoute(body, reply, args)
+            : answerDraftBridgeRoute(body, reply, args))
       } catch (error) {
         reply(500, { error: error instanceof Error ? error.message : String(error) })
       }

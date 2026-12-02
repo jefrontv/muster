@@ -13,10 +13,14 @@ import { LINEAR_COMMAND_SPECS } from './linear'
 import { VM_COMMAND_SPECS } from './vm'
 import { SKILL_COMMAND_SPECS } from './skills'
 import { PLAN_REVIEW_COMMAND_SPECS } from './plan-review'
+import { REQUEST_COMMAND_SPECS } from './request'
+import { LIGHTHOUSE_COMMAND_SPECS } from './lighthouse'
 
 export const COMMAND_SPECS: CommandSpec[] = [
   ...CORE_COMMAND_SPECS,
   ...PLAN_REVIEW_COMMAND_SPECS,
+  ...REQUEST_COMMAND_SPECS,
+  ...LIGHTHOUSE_COMMAND_SPECS,
   ...PROJECT_COMMAND_SPECS,
   ...FILE_COMMAND_SPECS,
   ...AUTOMATION_COMMAND_SPECS,

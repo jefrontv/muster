@@ -98,6 +98,7 @@ import { useNarrowWindowRightSidebarCollapse } from './components/right-sidebar/
 import { useAgentDraftArrivalToast } from './components/comment-drafts/use-agent-draft-arrival-toast'
 import { useCommentDraftReleaseToasts } from './components/comment-drafts/use-comment-draft-release-toasts'
 import { useTaskDraftArrivalToast } from './components/task-drafts/use-task-draft-arrival-toast'
+import { useProjectToolOpenRequests } from './components/project-tools/use-project-tool-open-requests'
 import { requestCommitMessageFocus } from './components/right-sidebar/source-control-commit-message-focus'
 import { useEditorExternalWatch } from './hooks/useEditorExternalWatch'
 import { useSiteRootsRefresh } from './lib/use-site-roots-refresh'
@@ -473,6 +474,7 @@ function App(): React.JSX.Element {
   useAgentDraftArrivalToast()
   useCommentDraftReleaseToasts()
   useTaskDraftArrivalToast()
+  useProjectToolOpenRequests()
   const [floatingTerminalOpen, setFloatingTerminalOpen] = useState(false)
   const floatingWorkspaceTourInteractionSnapshotRef = useRef<{
     wasPreviouslyInteracted?: boolean

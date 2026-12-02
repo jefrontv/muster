@@ -233,6 +233,26 @@ It blocks up to `--timeout` seconds (default 540). Branch on the exit code: `0` 
 
 Use `path` for a plan that lives in the repo; that review opens in the plan review tab as usual. Use `page` when the plan should live in Pages, or the user asks for it there: write it with the pages tools in whatever folder fits, then call `annotate_plan` with `page` (its id or path in Pages). The review opens on that page, the person's edits save to it (`edits.appliedToDisk` is true, so don't re-apply them), and their notes stay on the page as comment threads: `list_page_comments` gives their ids, and `reply_page_comment` (with `resolve=true` once handled) answers them. When a path/content review is also saved to Pages (the person turned that on, or chose Add to Pages), pass `pages_folder` (a folder id or path such as `Specs/Q4`; missing folders are created) to pick where it goes; without it the page goes in `Plans`. Later rounds update the same page, and the result returns `page_id`.
 
+## Requests and Lighthouse
+
+Use the muster-sites MCP tools to hand the user a working demo in a tab. Everything is saved to the project in Muster's app data, not the repo.
+
+- `open_request` opens a filled-in request (method, url, headers, query, body as `{json}`, `{form}` or `{raw, content_type}`) in a Requests tab. `send=true` also sends it from the app and returns status, time, size and the first 2 KB of the body. `save_http_file` writes a `.http` file inside your cwd.
+- `run_lighthouse` opens a Lighthouse tab the user can watch and returns the run id, scores (0-100), Core Web Vitals and the top insights. A run takes 20 to 60 seconds; if it is still running when the wait ends, call `run_lighthouse` again with its `run_id` to keep waiting. The URL must be reachable from this computer.
+- `get_lighthouse_audit` returns one audit's details; use it instead of reading the full report. `list_lighthouse_runs` lists earlier runs.
+- `add_lighthouse_note` puts a Markdown note on the run, `audit:<id>` or `metric:<lcp|cls|tbt|inp|fcp|si>`; `set_lighthouse_summary` writes the run's Summary. Both show live in the tab.
+
+The CLI has the same commands for agents without MCP:
+
+```text
+ORCA request send POST https://example.test/api --body-json '{"name":"Ada"}' --json
+ORCA lighthouse run https://example.com --device desktop --json
+ORCA lighthouse note <runId> --target metric:lcp --markdown 'The hero image loads late.'
+ORCA lighthouse summary <runId> --markdown '1. Compress the hero image.'
+```
+
+`lighthouse run` exits `2` when the run is still going after `--timeout`; continue with `ORCA lighthouse status <runId>`.
+
 ## Built-In Browser
 
 The built-in browser is Muster's embedded browser tab surface, scoped to Muster worktrees; it is not Chrome/Safari or desktop app UI.
