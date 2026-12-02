@@ -2,8 +2,8 @@
 import {
   parseAgentRequestDraft,
   type AgentRequestDraft
-} from '../../main/project-tool-data/project-tool-agent-input'
-import { writeHttpFile } from '../../main/project-tool-data/project-tool-http-file'
+} from '../../shared/project-tool-agent-input'
+import { writeHttpFile } from '../../shared/project-tool-http-file'
 import type { CommandHandler, HandlerContext } from '../dispatch'
 import { getOptionalStringFlag } from '../flags'
 import { printResult } from '../format'

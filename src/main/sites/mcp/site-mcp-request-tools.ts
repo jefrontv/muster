@@ -1,7 +1,7 @@
 // Requests tools: open, update and send saved requests, list what the project has, and set environments.
 import { HTTP_METHODS } from '../../../shared/requests-types'
-import { parseAgentRequestDraft } from '../../project-tool-data/project-tool-agent-input'
-import { writeHttpFile } from '../../project-tool-data/project-tool-http-file'
+import { parseAgentRequestDraft } from '../../../shared/project-tool-agent-input'
+import { writeHttpFile } from '../../../shared/project-tool-http-file'
 import type { SiteMcpContext, SiteMcpTool } from './site-mcp-context'
 import { callProjectToolOp } from './site-mcp-project-tool-bridge'
 import { objectSchema } from './site-mcp-schemas'

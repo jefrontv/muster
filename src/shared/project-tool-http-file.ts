@@ -1,7 +1,7 @@
 // Writes an agent's request as a .http file (VS Code REST Client / JetBrains format) in its working folder.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, extname, isAbsolute, relative, resolve } from 'node:path'
-import type { RequestBody, RequestHeader } from '../../shared/requests-types'
+import type { RequestBody, RequestHeader } from './requests-types'
 import { ProjectToolAgentInputError, type AgentRequestDraft } from './project-tool-agent-input'
 
 // Keeps {{variables}} readable instead of percent-encoding their braces.

@@ -1,6 +1,6 @@
 // Shared plumbing for `muster request` and `muster lighthouse`: one RPC into the app's agent ops.
-import type { ProjectToolAgentOp } from '../../main/project-tool-data/project-tool-agent-op-names'
-import { ProjectToolAgentInputError } from '../../main/project-tool-data/project-tool-agent-input'
+import type { ProjectToolAgentOp } from '../../shared/project-tool-agent-op-names'
+import { ProjectToolAgentInputError } from '../../shared/project-tool-agent-input'
 import type { HandlerContext } from '../dispatch'
 import { getOptionalStringFlag } from '../flags'
 import { RuntimeClientError, type RuntimeRpcSuccess } from '../runtime-client'

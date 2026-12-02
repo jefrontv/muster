@@ -68,9 +68,6 @@
     "../src/main/openclaude/hook-service.ts",
     "../src/main/rolling-file-backup.ts",
     "../src/main/runtime/runtime-metadata.ts",
-    "../src/main/project-tool-data/project-tool-agent-input.ts",
-    "../src/main/project-tool-data/project-tool-agent-op-names.ts",
-    "../src/main/project-tool-data/project-tool-http-file.ts",
     "../src/main/win32-utils.ts"
   ],
   "compilerOptions": {

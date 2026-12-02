@@ -17,7 +17,7 @@ import type { PlanReviewOutcome } from './site-mcp-plan-bridge'
 import type { GlobalSettings } from '../../../shared/types'
 import type { ProjectPagesAgentAccess } from '../../../shared/agent-capabilities'
 import type { ProjectPagesToolOp } from '../../project-pages/project-pages-tool-ops'
-import type { ProjectToolAgentOp } from '../../project-tool-data/project-tool-agent-op-names'
+import type { ProjectToolAgentOp } from '../../../shared/project-tool-agent-op-names'
 import type {
   SiteSetupApprovalDecision,
   SiteSetupApprovalInput,

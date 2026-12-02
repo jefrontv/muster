@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ProjectToolAgentInputError } from './project-tool-agent-input'
+import { ProjectToolAgentInputError } from '../../shared/project-tool-agent-input'
 import { answerProjectToolBridgeRoute } from './project-tool-bridge-route'
 
 const SOURCE = { cwd: '/work/site', agent: 'codex', worktreeId: 'site::/work/site' }

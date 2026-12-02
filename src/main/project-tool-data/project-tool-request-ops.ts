@@ -21,7 +21,7 @@ import {
   ProjectToolAgentInputError,
   readFlag,
   requireRecordId
-} from './project-tool-agent-input'
+} from '../../shared/project-tool-agent-input'
 import { compactSendResult } from './project-tool-agent-results'
 import { parseEnvironmentUpdate } from './project-tool-request-input'
 

@@ -1,6 +1,9 @@
 // The Requests and Lighthouse route on the site write bridge: muster-sites MCP tools reach the app here.
-import { ProjectToolAgentInputError } from './project-tool-agent-input'
-import { isProjectToolAgentOp, type ProjectToolAgentOp } from './project-tool-agent-op-names'
+import { ProjectToolAgentInputError } from '../../shared/project-tool-agent-input'
+import {
+  isProjectToolAgentOp,
+  type ProjectToolAgentOp
+} from '../../shared/project-tool-agent-op-names'
 import type { ProjectToolAgentSource } from './project-tool-agent-caller'
 import { ProjectToolDataError } from './project-tool-data-store'
 

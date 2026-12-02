@@ -4,14 +4,14 @@ import {
   type HttpMethod,
   type RequestBody,
   type RequestHeader
-} from '../../shared/requests-types'
+} from './requests-types'
 import {
   LIGHTHOUSE_CATEGORIES,
   type LighthouseCategory,
   type LighthouseDevice,
   type LighthouseMetricId,
   type LighthouseNoteTarget
-} from '../../shared/lighthouse-types'
+} from './lighthouse-types'
 
 export class ProjectToolAgentInputError extends Error {}
 

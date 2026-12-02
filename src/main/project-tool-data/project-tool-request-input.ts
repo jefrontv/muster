@@ -4,7 +4,7 @@ import {
   optionalText,
   parseRows,
   ProjectToolAgentInputError
-} from './project-tool-agent-input'
+} from '../../shared/project-tool-agent-input'
 
 type Args = Record<string, unknown>
 

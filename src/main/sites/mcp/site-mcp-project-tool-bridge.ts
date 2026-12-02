@@ -1,5 +1,5 @@
 // Calls the app's Requests and Lighthouse ops from the MCP process, and holds on a running Lighthouse test.
-import type { ProjectToolAgentOp } from '../../project-tool-data/project-tool-agent-op-names'
+import type { ProjectToolAgentOp } from '../../../shared/project-tool-agent-op-names'
 import { SiteMcpToolError } from './site-mcp-arguments'
 import type { SiteMcpContext } from './site-mcp-context'
 import { holdInSlices } from './site-mcp-held-wait'

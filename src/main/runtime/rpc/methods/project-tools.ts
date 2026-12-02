@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { defineMethod, type RpcMethod } from '../core'
 import { OptionalString, requiredString } from '../schemas'
-import { PROJECT_TOOL_AGENT_OPS } from '../../../project-tool-data/project-tool-agent-op-names'
+import { PROJECT_TOOL_AGENT_OPS } from '../../../../shared/project-tool-agent-op-names'
 import { runProjectToolAgentOp } from '../../../project-tool-data/project-tool-agent-ops'
 import { createProjectToolAgentDeps } from '../../../project-tool-data/project-tool-agent-deps'
 

@@ -8,14 +8,14 @@ import {
   ProjectToolAgentInputError,
   requireMarkdown,
   requireRecordId
-} from './project-tool-agent-input'
+} from '../../shared/project-tool-agent-input'
 import {
   compactAuditDetail,
   compactLighthouseRun,
   compactRunRow
 } from './project-tool-agent-results'
 import { resolveProjectToolCaller, type ProjectToolAgentSource } from './project-tool-agent-caller'
-import type { ProjectToolAgentOp } from './project-tool-agent-op-names'
+import type { ProjectToolAgentOp } from '../../shared/project-tool-agent-op-names'
 import {
   tabStatus,
   type AgentArgs,
