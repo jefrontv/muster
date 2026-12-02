@@ -15747,8 +15747,76 @@
       },
       "requests": {
         "RequestsTab": {
-          "emptyTitle": "New request",
-          "emptyBody": "Build an HTTP request and send it from here."
+          "copiedCurl": "Copied as cURL",
+          "noCurl": "The clipboard has no curl command.",
+          "exported": "Saved {{value0}}",
+          "unresolved": "Not set in {{value0}}: {{value1}}"
+        },
+        "RequestBodyEditor": {
+          "none": "None",
+          "form": "Form",
+          "raw": "Raw",
+          "noBodyForMethod": "{{value0}} requests are sent without a body.",
+          "fieldName": "Field",
+          "fieldValue": "Value",
+          "contentType": "Content type",
+          "bodyText": "Body",
+          "format": "Format"
+        },
+        "RequestEditorPanels": {
+          "name": "Name",
+          "value": "Value",
+          "params": "Params",
+          "headers": "Headers",
+          "body": "Body",
+          "header": "Header"
+        },
+        "RequestEnvironmentPicker": {
+          "untitled": "Environment",
+          "label": "Environment",
+          "none": "No environment",
+          "edit": "Edit environment",
+          "namePlaceholder": "Environment name, e.g. Local",
+          "hint": "Use a variable in a request by writing its name in double braces.",
+          "variable": "Variable",
+          "value": "Value",
+          "delete": "Delete",
+          "new": "New environment",
+          "save": "Save"
+        },
+        "RequestKeyValueRows": {
+          "enable": "Include",
+          "remove": "Remove"
+        },
+        "RequestResponsePanel": {
+          "sending": "Sending…",
+          "cancel": "Cancel",
+          "empty": "Send the request to see the response here.",
+          "failed": "No response",
+          "body": "Body",
+          "headers": "Headers",
+          "truncated": "Truncated",
+          "binary": "Binary response ({{value0}}), not shown."
+        },
+        "RequestSidebar": {
+          "actions": "Request actions",
+          "rename": "Rename",
+          "delete": "Delete",
+          "saved": "Saved",
+          "noSaved": "Saved requests show up here.",
+          "recent": "Recent",
+          "noRecent": "Nothing sent yet."
+        },
+        "RequestUrlBar": {
+          "method": "Method",
+          "url": "URL",
+          "cancel": "Cancel",
+          "send": "Send",
+          "save": "Save request",
+          "more": "More actions",
+          "copyCurl": "Copy as cURL",
+          "pasteCurl": "Paste cURL",
+          "exportHttp": "Export as .http file"
         }
       },
       "lighthouse": {

@@ -15724,8 +15724,76 @@
       },
       "requests": {
         "RequestsTab": {
-          "emptyTitle": "新しいリクエスト",
-          "emptyBody": "ここで HTTP リクエストを作成して送信します。"
+          "copiedCurl": "cURL としてコピーしました",
+          "noCurl": "クリップボードに curl コマンドがありません。",
+          "exported": "{{value0}} を保存しました",
+          "unresolved": "{{value0}} で未設定: {{value1}}"
+        },
+        "RequestBodyEditor": {
+          "none": "なし",
+          "form": "フォーム",
+          "raw": "Raw",
+          "noBodyForMethod": "{{value0}} リクエストは本文なしで送信されます。",
+          "fieldName": "フィールド",
+          "fieldValue": "値",
+          "contentType": "コンテンツタイプ",
+          "bodyText": "本文",
+          "format": "整形"
+        },
+        "RequestEditorPanels": {
+          "name": "名前",
+          "value": "値",
+          "params": "パラメーター",
+          "headers": "ヘッダー",
+          "body": "本文",
+          "header": "ヘッダー"
+        },
+        "RequestEnvironmentPicker": {
+          "untitled": "環境",
+          "label": "環境",
+          "none": "環境なし",
+          "edit": "環境を編集",
+          "namePlaceholder": "環境名（例: Local）",
+          "hint": "変数をリクエストで使うには、名前を二重の波かっこで囲みます。",
+          "variable": "変数",
+          "value": "値",
+          "delete": "削除",
+          "new": "新しい環境",
+          "save": "保存"
+        },
+        "RequestKeyValueRows": {
+          "enable": "含める",
+          "remove": "削除"
+        },
+        "RequestResponsePanel": {
+          "sending": "送信中…",
+          "cancel": "キャンセル",
+          "empty": "リクエストを送信すると、ここに応答が表示されます。",
+          "failed": "応答なし",
+          "body": "本文",
+          "headers": "ヘッダー",
+          "truncated": "切り詰め",
+          "binary": "バイナリ応答（{{value0}}）のため表示しません。"
+        },
+        "RequestSidebar": {
+          "actions": "リクエストの操作",
+          "rename": "名前を変更",
+          "delete": "削除",
+          "saved": "保存済み",
+          "noSaved": "保存したリクエストがここに表示されます。",
+          "recent": "最近",
+          "noRecent": "まだ何も送信していません。"
+        },
+        "RequestUrlBar": {
+          "method": "メソッド",
+          "url": "URL",
+          "cancel": "キャンセル",
+          "send": "送信",
+          "save": "リクエストを保存",
+          "more": "その他の操作",
+          "copyCurl": "cURL としてコピー",
+          "pasteCurl": "cURL を貼り付け",
+          "exportHttp": ".http ファイルとして書き出す"
         }
       },
       "lighthouse": {

@@ -15724,8 +15724,76 @@
       },
       "requests": {
         "RequestsTab": {
-          "emptyTitle": "新建请求",
-          "emptyBody": "在这里创建并发送 HTTP 请求。"
+          "copiedCurl": "已复制为 cURL",
+          "noCurl": "剪贴板中没有 curl 命令。",
+          "exported": "已保存 {{value0}}",
+          "unresolved": "{{value0}} 中未设置：{{value1}}"
+        },
+        "RequestBodyEditor": {
+          "none": "无",
+          "form": "表单",
+          "raw": "原始",
+          "noBodyForMethod": "{{value0}} 请求不带正文发送。",
+          "fieldName": "字段",
+          "fieldValue": "值",
+          "contentType": "内容类型",
+          "bodyText": "正文",
+          "format": "格式化"
+        },
+        "RequestEditorPanels": {
+          "name": "名称",
+          "value": "值",
+          "params": "参数",
+          "headers": "请求头",
+          "body": "正文",
+          "header": "请求头"
+        },
+        "RequestEnvironmentPicker": {
+          "untitled": "环境",
+          "label": "环境",
+          "none": "无环境",
+          "edit": "编辑环境",
+          "namePlaceholder": "环境名称，例如 Local",
+          "hint": "在请求中使用变量时，用双大括号括住变量名。",
+          "variable": "变量",
+          "value": "值",
+          "delete": "删除",
+          "new": "新建环境",
+          "save": "保存"
+        },
+        "RequestKeyValueRows": {
+          "enable": "包含",
+          "remove": "移除"
+        },
+        "RequestResponsePanel": {
+          "sending": "正在发送…",
+          "cancel": "取消",
+          "empty": "发送请求后，响应会显示在这里。",
+          "failed": "无响应",
+          "body": "正文",
+          "headers": "响应头",
+          "truncated": "已截断",
+          "binary": "二进制响应（{{value0}}），不显示。"
+        },
+        "RequestSidebar": {
+          "actions": "请求操作",
+          "rename": "重命名",
+          "delete": "删除",
+          "saved": "已保存",
+          "noSaved": "已保存的请求会显示在这里。",
+          "recent": "最近",
+          "noRecent": "尚未发送任何请求。"
+        },
+        "RequestUrlBar": {
+          "method": "方法",
+          "url": "URL",
+          "cancel": "取消",
+          "send": "发送",
+          "save": "保存请求",
+          "more": "更多操作",
+          "copyCurl": "复制为 cURL",
+          "pasteCurl": "粘贴 cURL",
+          "exportHttp": "导出为 .http 文件"
         }
       },
       "lighthouse": {

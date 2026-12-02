@@ -15724,8 +15724,76 @@
       },
       "requests": {
         "RequestsTab": {
-          "emptyTitle": "새 요청",
-          "emptyBody": "여기에서 HTTP 요청을 만들고 보냅니다."
+          "copiedCurl": "cURL로 복사했습니다",
+          "noCurl": "클립보드에 curl 명령이 없습니다.",
+          "exported": "{{value0}} 저장됨",
+          "unresolved": "{{value0}}에 설정되지 않음: {{value1}}"
+        },
+        "RequestBodyEditor": {
+          "none": "없음",
+          "form": "폼",
+          "raw": "Raw",
+          "noBodyForMethod": "{{value0}} 요청은 본문 없이 전송됩니다.",
+          "fieldName": "필드",
+          "fieldValue": "값",
+          "contentType": "콘텐츠 유형",
+          "bodyText": "본문",
+          "format": "서식 지정"
+        },
+        "RequestEditorPanels": {
+          "name": "이름",
+          "value": "값",
+          "params": "매개변수",
+          "headers": "헤더",
+          "body": "본문",
+          "header": "헤더"
+        },
+        "RequestEnvironmentPicker": {
+          "untitled": "환경",
+          "label": "환경",
+          "none": "환경 없음",
+          "edit": "환경 편집",
+          "namePlaceholder": "환경 이름(예: Local)",
+          "hint": "요청에서 변수를 쓰려면 이름을 이중 중괄호로 감싸세요.",
+          "variable": "변수",
+          "value": "값",
+          "delete": "삭제",
+          "new": "새 환경",
+          "save": "저장"
+        },
+        "RequestKeyValueRows": {
+          "enable": "포함",
+          "remove": "제거"
+        },
+        "RequestResponsePanel": {
+          "sending": "보내는 중…",
+          "cancel": "취소",
+          "empty": "요청을 보내면 여기에 응답이 표시됩니다.",
+          "failed": "응답 없음",
+          "body": "본문",
+          "headers": "헤더",
+          "truncated": "잘림",
+          "binary": "바이너리 응답({{value0}})이라 표시하지 않습니다."
+        },
+        "RequestSidebar": {
+          "actions": "요청 작업",
+          "rename": "이름 바꾸기",
+          "delete": "삭제",
+          "saved": "저장됨",
+          "noSaved": "저장한 요청이 여기에 표시됩니다.",
+          "recent": "최근",
+          "noRecent": "아직 보낸 요청이 없습니다."
+        },
+        "RequestUrlBar": {
+          "method": "메서드",
+          "url": "URL",
+          "cancel": "취소",
+          "send": "보내기",
+          "save": "요청 저장",
+          "more": "추가 작업",
+          "copyCurl": "cURL로 복사",
+          "pasteCurl": "cURL 붙여넣기",
+          "exportHttp": ".http 파일로 내보내기"
         }
       },
       "lighthouse": {

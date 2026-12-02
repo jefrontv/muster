@@ -15724,8 +15724,76 @@
       },
       "requests": {
         "RequestsTab": {
-          "emptyTitle": "Nueva solicitud",
-          "emptyBody": "Crea una solicitud HTTP y envíala desde aquí."
+          "copiedCurl": "Copiado como cURL",
+          "noCurl": "El portapapeles no contiene un comando curl.",
+          "exported": "Guardado {{value0}}",
+          "unresolved": "Sin definir en {{value0}}: {{value1}}"
+        },
+        "RequestBodyEditor": {
+          "none": "Ninguno",
+          "form": "Formulario",
+          "raw": "Sin formato",
+          "noBodyForMethod": "Las solicitudes {{value0}} se envían sin cuerpo.",
+          "fieldName": "Campo",
+          "fieldValue": "Valor",
+          "contentType": "Tipo de contenido",
+          "bodyText": "Cuerpo",
+          "format": "Formatear"
+        },
+        "RequestEditorPanels": {
+          "name": "Nombre",
+          "value": "Valor",
+          "params": "Parámetros",
+          "headers": "Encabezados",
+          "body": "Cuerpo",
+          "header": "Encabezado"
+        },
+        "RequestEnvironmentPicker": {
+          "untitled": "Entorno",
+          "label": "Entorno",
+          "none": "Sin entorno",
+          "edit": "Editar entorno",
+          "namePlaceholder": "Nombre del entorno, p. ej. Local",
+          "hint": "Para usar una variable en una solicitud, escribe su nombre entre llaves dobles.",
+          "variable": "Variable",
+          "value": "Valor",
+          "delete": "Eliminar",
+          "new": "Nuevo entorno",
+          "save": "Guardar"
+        },
+        "RequestKeyValueRows": {
+          "enable": "Incluir",
+          "remove": "Quitar"
+        },
+        "RequestResponsePanel": {
+          "sending": "Enviando…",
+          "cancel": "Cancelar",
+          "empty": "Envía la solicitud para ver aquí la respuesta.",
+          "failed": "Sin respuesta",
+          "body": "Cuerpo",
+          "headers": "Encabezados",
+          "truncated": "Recortado",
+          "binary": "Respuesta binaria ({{value0}}), no se muestra."
+        },
+        "RequestSidebar": {
+          "actions": "Acciones de la solicitud",
+          "rename": "Cambiar nombre",
+          "delete": "Eliminar",
+          "saved": "Guardadas",
+          "noSaved": "Las solicitudes guardadas aparecen aquí.",
+          "recent": "Recientes",
+          "noRecent": "Aún no se ha enviado nada."
+        },
+        "RequestUrlBar": {
+          "method": "Método",
+          "url": "URL",
+          "cancel": "Cancelar",
+          "send": "Enviar",
+          "save": "Guardar solicitud",
+          "more": "Más acciones",
+          "copyCurl": "Copiar como cURL",
+          "pasteCurl": "Pegar cURL",
+          "exportHttp": "Exportar como archivo .http"
         }
       },
       "lighthouse": {
