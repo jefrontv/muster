@@ -77,7 +77,7 @@ describe('open_request', () => {
       tab: 'opened'
     })
     expect(tabs).toEqual([
-      { worktreeId: WORKTREE, kind: 'requests', requestId: saved.id }
+      { worktreeId: WORKTREE, kind: 'requests', requestId: saved.id, label: saved.name }
     ])
   })
 
@@ -155,6 +155,23 @@ describe('lighthouse ops', () => {
     expect(tabs).toEqual([
       { worktreeId: WORKTREE, kind: 'lighthouse', runId: 'run-1', url: 'https://example.com/' }
     ])
+  })
+
+  it('names a Lighthouse run and its tab', async () => {
+    const start = vi.fn((input) =>
+      Promise.resolve({
+        ok: true as const,
+        value: runRecord({ url: input.url, name: input.name })
+      })
+    )
+    registerProjectToolServices({ startLighthouseRun: start })
+    const result = await run('start_lighthouse', {
+      url: 'https://example.com',
+      name: '  Home (mobile)  '
+    })
+    expect(start).toHaveBeenCalledWith(expect.objectContaining({ name: 'Home (mobile)' }))
+    expect(result).toMatchObject({ name: 'Home (mobile)' })
+    expect(tabs[0]).toMatchObject({ kind: 'lighthouse', label: 'Home (mobile)' })
   })
 
   it('reports a still-running run after its wait slice', async () => {

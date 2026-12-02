@@ -123,7 +123,7 @@ Common Commands:
   muster status [--json]
   muster annotate <path> [--timeout <seconds>] [--detach] [--json]
   muster request send <method> <url> [--headers '<json>'] [--body-json <json>] [--json]
-  muster lighthouse run <url> [--device mobile|desktop] [--json]
+  muster lighthouse run <url> [--name <title>] [--device mobile|desktop] [--json]
   muster diagnostics memory [--json]
   muster agent-context [--json]
   muster environment add --name <name> --pairing-code <code> [--json]

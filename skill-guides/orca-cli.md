@@ -240,7 +240,7 @@ Use the muster-sites MCP tools to hand the user a working demo in a tab. Everyth
 - `open_request` opens a filled-in request (method, url, headers, query, body as `{json}`, `{form}` or `{raw, content_type}`) in a Requests tab. `send=true` also sends it from the app and returns status, time, size and the first 2 KB of the body. `save_http_file` writes a `.http` file inside your cwd. Pass `request_id` to update or rename a saved request (only the fields you pass change), and `environment` to fill `{{variables}}` from that environment.
 - `list_requests` shows saved requests, environments (secret values masked) and recent sends; with `request_id` it returns that request's headers, query and body.
 - `set_request_environment` creates or updates an environment by name. `variables` merge in; `secret_names` marks values that Muster masks and encrypts.
-- `run_lighthouse` opens a Lighthouse tab the user can watch and returns the run id, scores (0-100), Core Web Vitals and the top insights. A run takes 20 to 60 seconds; if it is still running when the wait ends, call `run_lighthouse` again with its `run_id` to keep waiting. The URL must be reachable from this computer.
+- `run_lighthouse` opens a Lighthouse tab the user can watch (pass `name` for a short tab title, e.g. `Home (mobile)`) and returns the run id, scores (0-100), Core Web Vitals and the top insights. A run takes 20 to 60 seconds; if it is still running when the wait ends, call `run_lighthouse` again with its `run_id` to keep waiting. The URL must be reachable from this computer.
 - `get_lighthouse_audit` returns one audit's details; use it instead of reading the full report. `list_lighthouse_runs` lists earlier runs.
 - `add_lighthouse_note` puts a Markdown note on the run, `audit:<id>` or `metric:<lcp|cls|tbt|inp|fcp|si>`; `set_lighthouse_summary` writes the run's Summary. Both show live in the tab.
 
@@ -251,7 +251,7 @@ ORCA request send POST https://example.test/api --body-json '{"name":"Ada"}' --j
 ORCA request env Local --set '{"baseUrl":"https://site.test","token":"abc"}' --secret token
 ORCA request send --request-id <id> --environment Local --json
 ORCA request list --json
-ORCA lighthouse run https://example.com --device desktop --json
+ORCA lighthouse run https://example.com --name 'Home (desktop)' --device desktop --json
 ORCA lighthouse note <runId> --target metric:lcp --markdown 'The hero image loads late.'
 ORCA lighthouse summary <runId> --markdown '1. Compress the hero image.'
 ```

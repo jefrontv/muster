@@ -28,6 +28,7 @@ export type AgentRequestDraft = {
 
 export type AgentLighthouseStart = {
   url: string
+  name?: string
   device: LighthouseDevice
   categories: LighthouseCategory[]
 }
@@ -256,8 +257,10 @@ export function parseLighthouseStart(args: Args): AgentLighthouseStart {
   if (unknown.length > 0) {
     fail(`Unknown categories: ${unknown.join(', ')}. Use ${LIGHTHOUSE_CATEGORIES.join(', ')}.`)
   }
+  const name = optionalText(args, 'name', 80)
   return {
     url: url.toString(),
+    ...(name ? { name } : {}),
     device,
     categories:
       categories.length > 0

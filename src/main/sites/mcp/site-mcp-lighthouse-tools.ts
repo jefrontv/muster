@@ -15,6 +15,7 @@ export const SITE_MCP_LIGHTHOUSE_TOOLS: readonly SiteMcpTool[] = [
       'Run Lighthouse in a Muster tab the user watches; returns scores, vitals and top insights. Pass run_id instead of url to keep waiting on a run.',
     inputSchema: objectSchema({
       url: { type: 'string' },
+      name: { type: 'string', description: 'Short tab title, e.g. "Home (mobile)".' },
       run_id: RUN_ID,
       device: { type: 'string', enum: ['mobile', 'desktop'] },
       categories: { type: 'array', items: { type: 'string', enum: [...LIGHTHOUSE_CATEGORIES] } },

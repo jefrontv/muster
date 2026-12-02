@@ -20,6 +20,8 @@ export type OpenRequestTabOptions = {
   targetGroupId?: string
   /** Opens without taking focus and marks the tab with a pulsing dot (agents). */
   background?: boolean
+  /** Tab title now, so a tab opened in the background is not stuck on the default until viewed. */
+  label?: string
 }
 
 export type OpenLighthouseTabOptions = {
@@ -29,6 +31,7 @@ export type OpenLighthouseTabOptions = {
   url?: string
   targetGroupId?: string
   background?: boolean
+  label?: string
 }
 
 export type ProjectToolTabPatch = {
@@ -87,9 +90,14 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
     toolTab: ProjectToolTabState,
     existingId: string | null,
     targetGroupId: string | undefined,
-    background = false
+    background = false,
+    title?: string
   ): string {
     const id = existingId ?? buildProjectToolTabId(worktreeId, toolTab.kind)
+    const initialLabel = title?.trim() || defaultProjectToolTabLabel(toolTab.kind)
+    if (existingId && title?.trim()) {
+      get().updateProjectToolTab(existingId, { label: title })
+    }
     const label = () =>
       get().openFiles.find((f) => f.id === id)?.relativePath ??
       defaultProjectToolTabLabel(toolTab.kind)
@@ -98,12 +106,7 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
         set((s) => ({
           openFiles: [
             ...s.openFiles,
-            buildProjectToolTabFile(
-              id,
-              worktreeId,
-              toolTab,
-              defaultProjectToolTabLabel(toolTab.kind)
-            )
+            buildProjectToolTabFile(id, worktreeId, toolTab, initialLabel)
           ]
         }))
       }
@@ -126,15 +129,7 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
     set((s) => ({
       openFiles: existingId
         ? s.openFiles
-        : [
-            ...s.openFiles,
-            buildProjectToolTabFile(
-              id,
-              worktreeId,
-              toolTab,
-              defaultProjectToolTabLabel(toolTab.kind)
-            )
-          ],
+        : [...s.openFiles, buildProjectToolTabFile(id, worktreeId, toolTab, initialLabel)],
       activeFileId: id,
       activeTabType: 'editor',
       activeFileIdByWorktree: { ...s.activeFileIdByWorktree, [worktreeId]: id },
@@ -170,7 +165,8 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
         },
         existingId,
         options?.targetGroupId,
-        options?.background
+        options?.background,
+        options?.label
       )
       if (existingId && options?.autoSend) {
         get().updateProjectToolTab(existingId, { autoSend: true })
@@ -192,7 +188,8 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
         },
         existingId,
         options?.targetGroupId,
-        options?.background
+        options?.background,
+        options?.label
       )
     },
 

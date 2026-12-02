@@ -8,7 +8,8 @@ import type { LighthouseRunOptions, LighthouseRunRecord } from '../../../../shar
 import { DotEmptyMark } from '../brand/dot-empty-mark'
 import { LighthouseNotesContext, useLighthouseNotesApi } from './lighthouse-notes-context'
 import { LighthouseRunContext, useLighthouseRunContextValue } from './lighthouse-run-context'
-import { lighthouseRunHost, runsForUrl, sortRunsNewestFirst } from './lighthouse-runs'
+import { runsForUrl, sortRunsNewestFirst } from './lighthouse-runs'
+import { lighthouseTabLabel } from './lighthouse-tab-label'
 import { LighthouseOverview } from './LighthouseOverview'
 import { LighthouseRunStatus } from './LighthouseRunStatus'
 import { LighthouseStartForm } from './LighthouseStartForm'
@@ -155,20 +156,15 @@ export default function LighthouseTab({
       updateProjectToolTab(fileId, {
         runId: result.value.id,
         url: options.url,
-        label: translate(
-          'auto.components.lighthouse.LighthouseTab.tabLabel',
-          'Lighthouse: {{host}}',
-          {
-            host: lighthouseRunHost(options.url)
-          }
-        )
+        label: lighthouseTabLabel(options)
       })
       return true
     },
     [projectId, fileId, updateProjectToolTab]
   )
   const onOpenRun = useCallback(
-    (run: LighthouseRunRecord) => updateProjectToolTab(fileId, { runId: run.id, url: run.url }),
+    (run: LighthouseRunRecord) =>
+      updateProjectToolTab(fileId, { runId: run.id, url: run.url, label: lighthouseTabLabel(run) }),
     [fileId, updateProjectToolTab]
   )
 

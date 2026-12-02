@@ -32,8 +32,11 @@ export function LighthouseOverview({
     <div className="mx-auto max-w-[920px] space-y-8 px-6 py-6" data-testid="lighthouse-overview">
       <header className="space-y-1">
         <h1 className="truncate text-lg font-semibold" title={overview.finalUrl || run.url}>
-          {overview.finalUrl || run.url}
+          {run.name || overview.finalUrl || run.url}
         </h1>
+        {run.name ? (
+          <p className="truncate text-sm text-muted-foreground">{overview.finalUrl || run.url}</p>
+        ) : null}
         <p className="text-xs text-muted-foreground">
           {run.device === 'mobile'
             ? translate('auto.components.lighthouse.labels.mobile', 'Mobile')

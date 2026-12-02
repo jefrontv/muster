@@ -66,8 +66,14 @@ async function startLighthouse(ctx: Context, args: Args): Promise<unknown> {
     run_id: run.id,
     status: run.status,
     url: run.url,
+    ...(run.name ? { name: run.name } : {}),
     device: run.device,
-    tab: tabStatus(ctx, { kind: 'lighthouse', runId: run.id, url: run.url })
+    tab: tabStatus(ctx, {
+      kind: 'lighthouse',
+      runId: run.id,
+      url: run.url,
+      ...(run.name ? { label: run.name } : {})
+    })
   }
 }
 

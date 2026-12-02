@@ -105,6 +105,7 @@ export function compactRunRow(run: LighthouseRunRecord): Record<string, unknown>
   return {
     run_id: run.id,
     url: run.url,
+    ...(run.name ? { name: run.name } : {}),
     device: run.device,
     status: run.status,
     started_at: iso(run.startedAt),

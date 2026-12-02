@@ -170,6 +170,7 @@ export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<u
     tab: tabStatus(ctx, {
       kind: 'requests',
       requestId: saved.id,
+      label: saved.name,
       ...(outcome && 'response' in outcome ? { response: outcome.response } : {}),
       ...(environment ? { environment: { projectId: ctx.projectId, id: environment.id } } : {})
     })

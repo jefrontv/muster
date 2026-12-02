@@ -75,6 +75,7 @@ function HistoryMenu({
           <DropdownMenuItem key={run.id} onSelect={() => onOpenRun(run)} className="gap-2 pl-8">
             {run.id === currentRunId ? <Check className="absolute left-2 size-3.5" /> : null}
             <span className="min-w-0 flex-1 truncate">
+              {run.name ? `${run.name} · ` : null}
               {formatLighthouseNoteTime(run.startedAt)}
               <span className="text-muted-foreground">
                 {' · '}

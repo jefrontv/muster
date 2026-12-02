@@ -14,4 +14,6 @@ export type ProjectToolOpenTabRequest = {
   environment?: { projectId: string; id: string }
   runId?: string
   url?: string
+  /** Tab title, so a background tab is named before the user opens it. */
+  label?: string
 }

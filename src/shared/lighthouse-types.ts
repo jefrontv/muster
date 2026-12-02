@@ -15,6 +15,8 @@ export type LighthouseRunOptions = {
   url: string
   device: LighthouseDevice
   categories: LighthouseCategory[]
+  /** Short title for the tab and history, e.g. "Homepage (mobile)". */
+  name?: string
 }
 
 export type LighthouseRunStatus = 'running' | 'done' | 'failed'
@@ -44,6 +46,7 @@ export type LighthouseRunRecord = {
   id: string
   projectId: string
   url: string
+  name?: string
   device: LighthouseDevice
   categories: LighthouseCategory[]
   status: LighthouseRunStatus

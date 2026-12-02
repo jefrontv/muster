@@ -90,6 +90,7 @@ export const LIGHTHOUSE_HANDLERS: Record<string, CommandHandler> = {
   'lighthouse run': async (ctx) => {
     const started = await callProjectTool(ctx, 'start_lighthouse', {
       url: getRequiredStringFlag(ctx.flags, 'url'),
+      name: getOptionalStringFlag(ctx.flags, 'name'),
       device: getOptionalStringFlag(ctx.flags, 'device'),
       categories: getOptionalStringFlag(ctx.flags, 'categories')
     })

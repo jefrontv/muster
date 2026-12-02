@@ -45,6 +45,22 @@ describe('project tool tabs', () => {
     expect(toolTabs(store, 'requests')[1].attention).toBeUndefined()
   })
 
+  it('names a background tab before it is viewed', () => {
+    const store = createTestStore()
+    store.getState().openRequestTab('wt-1')
+    const id = store.getState().openRequestTab('wt-1', {
+      requestId: 'req-1',
+      label: 'List users',
+      background: true
+    })
+    expect(store.getState().openFiles.find((f) => f.id === id)?.relativePath).toBe('List users')
+    expect(toolTabs(store, 'requests')[1].label).toBe('List users')
+    store
+      .getState()
+      .openRequestTab('wt-1', { requestId: 'req-1', label: 'Renamed', background: true })
+    expect(toolTabs(store, 'requests')[1].label).toBe('Renamed')
+  })
+
   it('detaches a Requests tab from its saved request', () => {
     const store = createTestStore()
     const id = store.getState().openRequestTab('wt-1', { requestId: 'req-1' })

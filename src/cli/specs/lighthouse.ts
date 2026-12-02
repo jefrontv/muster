@@ -10,8 +10,17 @@ export const LIGHTHOUSE_COMMAND_SPECS: CommandSpec[] = [
     path: ['lighthouse', 'run'],
     summary: 'Run Lighthouse on a URL in a Muster Lighthouse tab and print the scores',
     usage:
-      'muster lighthouse run <url> [--device mobile|desktop] [--categories performance,accessibility,best-practices,seo] [--timeout <seconds>] [--detach] [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'url', 'device', 'categories', 'timeout', 'detach', 'worktree'],
+      'muster lighthouse run <url> [--name <title>] [--device mobile|desktop] [--categories performance,accessibility,best-practices,seo] [--timeout <seconds>] [--detach] [--worktree <selector>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'url',
+      'name',
+      'device',
+      'categories',
+      'timeout',
+      'detach',
+      'worktree'
+    ],
     positionalArgs: ['url'],
     notes: [
       'Same as the run_lighthouse MCP tool. The URL must be reachable from the computer running Muster.',

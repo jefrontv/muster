@@ -213,6 +213,9 @@ export function createLighthouseRunner({
         id: newRunId(),
         projectId: input.projectId,
         url,
+        ...(typeof input.name === 'string' && input.name.trim()
+          ? { name: input.name.trim().slice(0, 80) }
+          : {}),
         device: input.device,
         categories: lighthouseCategoriesToRun(
           Array.isArray(input.categories) ? input.categories : []
