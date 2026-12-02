@@ -1,4 +1,4 @@
-// Sends a request from this computer with Node's fetch, so CORS never applies.
+// Sends a request from this computer through the main process, so CORS never applies.
 import type { RequestMessage } from '../../shared/request-message'
 import type { RequestHeader, RequestSendResult } from '../../shared/requests-types'
 import {
@@ -6,6 +6,7 @@ import {
   decodeResponseBody,
   REQUEST_DISPLAY_BODY_BYTES
 } from './request-response-body'
+import { requestsSessionFetch } from './requests-session'
 
 // Past this the download stops; the size shown is what arrived.
 const MAX_READ_BYTES = 200 * 1024 * 1024
@@ -57,7 +58,7 @@ export async function sendLocalRequest(
   if (invalid) {
     return requestErrorResult(invalid, 0)
   }
-  const doFetch = options.fetchImpl ?? fetch
+  const doFetch = options.fetchImpl ?? requestsSessionFetch
   const response = await doFetch(message.url, {
     method: message.method,
     headers: message.headers,

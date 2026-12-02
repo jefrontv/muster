@@ -43,7 +43,7 @@ describe('sendLocalRequest', () => {
         headers: [['Content-Type', 'text/plain']],
         body: 'hé'
       },
-      { signal: new AbortController().signal }
+      { fetchImpl: fetch, signal: new AbortController().signal }
     )
     expect(result.status).toBe(201)
     expect(result.headers).toContainEqual({ name: 'x-test', value: 'yes', enabled: true })
@@ -55,12 +55,12 @@ describe('sendLocalRequest', () => {
   it('follows redirects and caps the displayed body', async () => {
     const redirected = await sendLocalRequest(
       { method: 'GET', url: `${origin}/redirect`, headers: [], body: null },
-      { signal: new AbortController().signal }
+      { fetchImpl: fetch, signal: new AbortController().signal }
     )
     expect(redirected.status).toBe(201)
     const big = await sendLocalRequest(
       { method: 'GET', url: `${origin}/big`, headers: [], body: null },
-      { signal: new AbortController().signal, bodyLimit: 10 }
+      { fetchImpl: fetch, signal: new AbortController().signal, bodyLimit: 10 }
     )
     expect(big.body).toEqual({ text: 'aaaaaaaaaa', truncated: true })
     expect(big.sizeBytes).toBe(1000)
@@ -69,7 +69,7 @@ describe('sendLocalRequest', () => {
   it('rejects URLs it cannot send without touching the network', async () => {
     const result = await sendLocalRequest(
       { method: 'GET', url: 'file:///etc/passwd', headers: [], body: null },
-      { signal: new AbortController().signal }
+      { fetchImpl: fetch, signal: new AbortController().signal }
     )
     expect(result.error).toBe('Only http and https URLs can be sent.')
     expect(validateRequestUrl('')).toBe('Enter a URL.')
