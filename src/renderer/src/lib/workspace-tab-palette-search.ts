@@ -23,6 +23,8 @@ export type WorkspaceTabContentType =
   | 'check-details'
   | 'project-pages'
   | 'plan-review'
+  | 'requests'
+  | 'lighthouse'
 
 export type SearchableWorkspaceTab = {
   tab: Tab & { contentType: WorkspaceTabContentType }
@@ -131,7 +133,9 @@ function isWorkspaceTabContentType(
     contentType === 'conflict-review' ||
     contentType === 'check-details' ||
     contentType === 'project-pages' ||
-    contentType === 'plan-review'
+    contentType === 'plan-review' ||
+    contentType === 'requests' ||
+    contentType === 'lighthouse'
   )
 }
 

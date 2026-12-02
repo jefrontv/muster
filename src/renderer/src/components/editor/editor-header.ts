@@ -23,6 +23,15 @@ export function getEditorHeaderCopyState(file: OpenFile): EditorHeaderCopyState 
     }
   }
 
+  if (file.mode === 'requests' || file.mode === 'lighthouse') {
+    return {
+      copyText: null,
+      copyToastLabel: 'Copied',
+      pathLabel: file.relativePath,
+      pathTitle: file.relativePath
+    }
+  }
+
   if (file.mode === 'project-pages' || file.mode === 'plan-review') {
     return {
       copyText: null,

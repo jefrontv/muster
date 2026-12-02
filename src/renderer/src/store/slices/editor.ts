@@ -21,6 +21,8 @@ import {
   planReviewTabLabel,
   type OpenPlanReviewState
 } from '@/components/plan-annotation/plan-review-tab'
+import type { ProjectToolTabState } from '../../../../shared/project-tool-tab-types'
+import { restoreProjectToolTabFile } from './project-tool-tab-files'
 import { openHttpLink, type HttpLinkSourceOwner } from '@/lib/http-link-routing'
 import { getConnectionIdForFileFromState } from '@/lib/connection-owner-resolution'
 import { isLocalPathOpenBlocked, showLocalPathOpenBlockedToast } from '@/lib/local-path-open-guard'
@@ -284,10 +286,14 @@ export type OpenFile = {
     | 'check-details'
     | 'project-pages'
     | 'plan-review'
+    | 'requests'
+    | 'lighthouse'
   /** Virtual Pages tab: the project's pages scope and the page the tab was last asked to show. */
   projectPages?: OpenProjectPagesState
   /** Virtual plan review tab: the queued review it shows. */
   planReview?: OpenPlanReviewState
+  /** Requests or Lighthouse tab: the request, run or URL it shows. */
+  toolTab?: ProjectToolTabState
 }
 
 export type ActivityBarPosition = 'top' | 'side'
@@ -762,7 +768,7 @@ export type EditorSlice = {
   ) => void
 }
 
-function openWorkspaceEditorItem(
+export function openWorkspaceEditorItem(
   state: AppState,
   fileId: string,
   worktreeId: string,
@@ -794,7 +800,7 @@ function openWorkspaceEditorItem(
   return created?.id ?? fileId
 }
 
-type EditorFamilyContentType = Exclude<Tab['contentType'], 'terminal' | 'browser'>
+export type EditorFamilyContentType = Exclude<Tab['contentType'], 'terminal' | 'browser'>
 
 function isEditorTabContentType(contentType: Tab['contentType']): boolean {
   return (
@@ -803,7 +809,9 @@ function isEditorTabContentType(contentType: Tab['contentType']): boolean {
     contentType === 'conflict-review' ||
     contentType === 'check-details' ||
     contentType === 'project-pages' ||
-    contentType === 'plan-review'
+    contentType === 'plan-review' ||
+    contentType === 'requests' ||
+    contentType === 'lighthouse'
   )
 }
 
@@ -1685,7 +1693,9 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
         ? 'conflict-review'
         : file.mode === 'check-details' ||
             file.mode === 'project-pages' ||
-            file.mode === 'plan-review'
+            file.mode === 'plan-review' ||
+            file.mode === 'requests' ||
+            file.mode === 'lighthouse'
           ? file.mode
           : file.mode === 'diff'
             ? 'diff'
@@ -2304,7 +2314,9 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
             entry.contentType === 'conflict-review' ||
             entry.contentType === 'check-details' ||
             entry.contentType === 'project-pages' ||
-            entry.contentType === 'plan-review')
+            entry.contentType === 'plan-review' ||
+            entry.contentType === 'requests' ||
+            entry.contentType === 'lighthouse')
       )
       if (unifiedTab) {
         get().closeUnifiedTab(unifiedTab.id)
@@ -2356,7 +2368,9 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
             item.contentType === 'conflict-review' ||
             item.contentType === 'check-details' ||
             item.contentType === 'project-pages' ||
-            item.contentType === 'plan-review') &&
+            item.contentType === 'plan-review' ||
+            item.contentType === 'requests' ||
+            item.contentType === 'lighthouse') &&
           (!activeWorktreeId || item.worktreeId === activeWorktreeId)
       )
       .map((item) => item.id)
@@ -4748,6 +4762,13 @@ export const createEditorSlice: StateCreator<AppState, [], [], EditorSlice> = (s
           continue
         }
         for (const pf of files) {
+          const toolTabFile = restoreProjectToolTabFile(pf, worktreeId)
+          if (toolTabFile) {
+            // Why: a tool tab's filePath is its synthetic id, so it skips path-based id migration.
+            usedOpenFileIds.add(toolTabFile.id)
+            openFiles.push(toolTabFile)
+            continue
+          }
           const legacyId = resolveLegacyHydratedEditorFileId(
             legacyHydratedOpenFiles,
             pf,
@@ -5020,7 +5041,9 @@ function reconcileOpenFilesForStatus(
       file.mode === 'conflict-review' ||
       file.mode === 'check-details' ||
       file.mode === 'project-pages' ||
-      file.mode === 'plan-review'
+      file.mode === 'plan-review' ||
+      file.mode === 'requests' ||
+      file.mode === 'lighthouse'
     ) {
       return [file]
     }

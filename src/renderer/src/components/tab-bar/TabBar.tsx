@@ -1,7 +1,7 @@
 /* oxlint-disable max-lines -- Why: per-type tab render branches (terminal/browser/editor) share little beyond drag data; consolidating costs more clarity than the ~5 lines it saves. */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { FilePlus, FileText, Globe, Plus, TerminalSquare } from 'lucide-react'
+import { FilePlus, FileText, Gauge, Globe, Plus, Send, TerminalSquare } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
   BrowserTab as BrowserTabState,
@@ -13,6 +13,7 @@ import type {
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/project-execution-runtime'
 import { resolveTerminalTabTitle } from '../../../../shared/tab-title-resolution'
 import { DEFAULT_DISABLED_TUI_AGENTS } from '../../../../shared/tui-agent-selection'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/constants'
 import { useAppStore } from '../../store'
 import { buildStatusMap } from '../right-sidebar/status-display'
 import type { OpenFile } from '../../store/slices/editor'
@@ -241,6 +242,9 @@ function TabBarInner({
   const newBrowserShortcut = useShortcutLabel('tab.newBrowser')
   const newFileShortcut = useShortcutLabel('tab.newMarkdown')
   const openMarkdownShortcut = useOptionalShortcutLabel('tab.openMarkdown')
+  const openRequestTab = useAppStore((s) => s.openRequestTab)
+  const openLighthouseTab = useAppStore((s) => s.openLighthouseTab)
+  const hasProjectToolTabs = !terminalOnly && worktreeId !== FLOATING_TERMINAL_WORKTREE_ID
   const generatedTabTitlesEnabled = useAppStore((s) => s.settings?.tabAutoGenerateTitle === true)
   const gitStatusEntries = useAppStore(
     (s) => s.gitStatusByWorktree[worktreeId] ?? EMPTY_GIT_STATUS_ENTRIES
@@ -492,9 +496,10 @@ function TabBarInner({
         windowsShellEntries,
         hasNewBrowser: !terminalOnly,
         hasNewMarkdown: !terminalOnly && Boolean(onNewFileTab),
-        hasOpenMarkdown: !terminalOnly && Boolean(onOpenFileTab)
+        hasOpenMarkdown: !terminalOnly && Boolean(onOpenFileTab),
+        hasProjectToolTabs
       }),
-    [onNewFileTab, onOpenFileTab, terminalOnly, windowsShellEntries]
+    [hasProjectToolTabs, onNewFileTab, onOpenFileTab, terminalOnly, windowsShellEntries]
   )
   const handleSelectCreateMenuOption = (option: TabCreateMenuOption): void => {
     switch (option.kind) {
@@ -520,6 +525,12 @@ function TabBarInner({
         break
       case 'new-markdown':
         onNewFileTab?.()
+        break
+      case 'new-request':
+        openRequestTab(worktreeId, { targetGroupId: groupId })
+        break
+      case 'new-lighthouse':
+        openLighthouseTab(worktreeId, { targetGroupId: groupId })
         break
       case 'open-markdown':
         onOpenFileTab?.()
@@ -633,6 +644,18 @@ function TabBarInner({
         <DropdownMenuShortcut>{newFileShortcut}</DropdownMenuShortcut>
       </DropdownMenuItem>
     ) : null
+  const projectToolMenuItems = hasProjectToolTabs ? (
+    <>
+      <DropdownMenuItem onSelect={() => openRequestTab(worktreeId, { targetGroupId: groupId })}>
+        <Send className="size-4 text-muted-foreground" />
+        {translate('auto.components.tab.bar.TabBar.newRequest', 'New request')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => openLighthouseTab(worktreeId, { targetGroupId: groupId })}>
+        <Gauge className="size-4 text-muted-foreground" />
+        {translate('auto.components.tab.bar.TabBar.newLighthouseTest', 'New Lighthouse test')}
+      </DropdownMenuItem>
+    </>
+  ) : null
   const openMarkdownMenuItem =
     !terminalOnly && onOpenFileTab ? (
       <DropdownMenuItem onSelect={onOpenFileTab}>
@@ -647,6 +670,7 @@ function TabBarInner({
     newTabMenuOrder === 'markdown-first' ? (
       <>
         {newMarkdownMenuItem}
+        {projectToolMenuItems}
         {openMarkdownMenuItem}
         {defaultTerminalMenuItems}
         {newBrowserMenuItem}
@@ -656,6 +680,7 @@ function TabBarInner({
         {defaultTerminalMenuItems}
         {newBrowserMenuItem}
         {newMarkdownMenuItem}
+        {projectToolMenuItems}
         {openMarkdownMenuItem}
       </>
     )

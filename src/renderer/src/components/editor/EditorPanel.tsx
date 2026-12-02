@@ -308,7 +308,9 @@ function EditorPanelInner({
     if (
       activeFile.mode === 'check-details' ||
       activeFile.mode === 'project-pages' ||
-      activeFile.mode === 'plan-review'
+      activeFile.mode === 'plan-review' ||
+      activeFile.mode === 'requests' ||
+      activeFile.mode === 'lighthouse'
     ) {
       return
     }

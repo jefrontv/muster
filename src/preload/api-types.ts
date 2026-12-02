@@ -29,6 +29,13 @@ import type {
 } from '../shared/project-pages-types'
 import type { PagesGraph } from '../shared/project-pages-graph-types'
 import type {
+  ProjectToolDataChange,
+  ProjectToolDataCollection,
+  ProjectToolDataInput,
+  ProjectToolDataRecordMap,
+  ProjectToolDataResult
+} from '../shared/project-tool-data-types'
+import type {
   PageCommentCreateInput,
   PageCommentsChange,
   PageCommentStatus,
@@ -1058,6 +1065,32 @@ export type ChatModeApi = {
 }
 
 /** Muster Bots: the bundled bots server behind the Bots tab. */
+/** Requests and Lighthouse records per project, in app data. onChanged fires for agent writes too. */
+export type ProjectToolDataApi = {
+  list: <C extends ProjectToolDataCollection>(
+    projectId: string,
+    collection: C
+  ) => Promise<ProjectToolDataResult<ProjectToolDataRecordMap[C][]>>
+  get: <C extends ProjectToolDataCollection>(
+    projectId: string,
+    collection: C,
+    id: string
+  ) => Promise<ProjectToolDataResult<ProjectToolDataRecordMap[C] | null>>
+  save: <C extends ProjectToolDataCollection>(
+    projectId: string,
+    collection: C,
+    record: ProjectToolDataInput<C>
+  ) => Promise<ProjectToolDataResult<ProjectToolDataRecordMap[C]>>
+  delete: (
+    projectId: string,
+    collection: ProjectToolDataCollection,
+    id: string
+  ) => Promise<ProjectToolDataResult<boolean>>
+  /** A stored large file, e.g. a Lighthouse report named by LighthouseRunRecord.reportFile. */
+  readFile: (projectId: string, fileName: string) => Promise<ProjectToolDataResult<string | null>>
+  onChanged: (callback: (change: ProjectToolDataChange) => void) => () => void
+}
+
 export type ProjectPagesApi = {
   list: (scopeKey: string) => Promise<ProjectPagesResult<ProjectPagesTree>>
   read: (scopeKey: string, pageId: string) => Promise<ProjectPagesResult<ProjectPageDocument>>
@@ -2177,6 +2210,7 @@ export type PreloadApi = {
   bots: BotsApi
   taskDrafts: TaskDraftsApi
   projectPages: ProjectPagesApi
+  projectToolData: ProjectToolDataApi
   planAnnotation: PlanAnnotationApi
   siteSetupApproval: SiteSetupApprovalApi
   siteSetupAgent: SiteSetupAgentApi

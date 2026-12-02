@@ -326,7 +326,9 @@ function isReplaceablePreviewContentType(contentType: Tab['contentType']): boole
     contentType === 'conflict-review' ||
     contentType === 'check-details' ||
     contentType === 'project-pages' ||
-    contentType === 'plan-review'
+    contentType === 'plan-review' ||
+    contentType === 'requests' ||
+    contentType === 'lighthouse'
   )
 }
 
@@ -473,7 +475,9 @@ function deriveActiveSurfaceForWorktree(
       activeUnifiedTab.contentType === 'conflict-review' ||
       activeUnifiedTab.contentType === 'check-details' ||
       activeUnifiedTab.contentType === 'project-pages' ||
-      activeUnifiedTab.contentType === 'plan-review'
+      activeUnifiedTab.contentType === 'plan-review' ||
+      activeUnifiedTab.contentType === 'requests' ||
+      activeUnifiedTab.contentType === 'lighthouse'
         ? activeUnifiedTab.entityId
         : fileStillOpen
           ? restoredFileId

@@ -102,6 +102,8 @@ const RECOGNIZED_TAB_CONTENT_TYPES = [
   'check-details',
   'project-pages',
   'plan-review',
+  'requests',
+  'lighthouse',
   'browser'
 ] as const
 
@@ -202,7 +204,18 @@ const persistedOpenFileSchema = z.object({
   dirtyDraftContent: z.string().optional(),
   lastKnownDiskSignature: z.string().optional(),
   readOnly: z.boolean().optional(),
-  liveTail: z.boolean().optional()
+  liveTail: z.boolean().optional(),
+  toolTab: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('requests'), requestId: z.string().optional() }),
+      z.object({
+        kind: z.literal('lighthouse'),
+        runId: z.string().optional(),
+        url: z.string().optional()
+      })
+    ])
+    .optional()
+    .catch(undefined)
 })
 
 // ─── Browser ────────────────────────────────────────────────────────

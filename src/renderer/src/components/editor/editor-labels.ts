@@ -33,7 +33,12 @@ export function getEditorDisplayLabel(
     return file.checkRunDetails?.check.name ?? getBaseLabel(file, variant)
   }
 
-  if (file.mode === 'project-pages' || file.mode === 'plan-review') {
+  if (
+    file.mode === 'project-pages' ||
+    file.mode === 'plan-review' ||
+    file.mode === 'requests' ||
+    file.mode === 'lighthouse'
+  ) {
     return file.relativePath
   }
 

@@ -140,6 +140,12 @@ vi.mock('lucide-react', () => ({
   FilePlus: function FilePlus() {
     return null
   },
+  Gauge: function Gauge() {
+    return null
+  },
+  Send: function Send() {
+    return null
+  },
   Globe: function Globe() {
     return null
   },

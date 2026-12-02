@@ -4644,7 +4644,9 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
           activeUnifiedTab.contentType === 'conflict-review' ||
           activeUnifiedTab.contentType === 'check-details' ||
           activeUnifiedTab.contentType === 'project-pages' ||
-          activeUnifiedTab.contentType === 'plan-review'
+          activeUnifiedTab.contentType === 'plan-review' ||
+          activeUnifiedTab.contentType === 'requests' ||
+          activeUnifiedTab.contentType === 'lighthouse'
             ? activeUnifiedTab.entityId
             : fileStillOpen
               ? restoredFileId
@@ -4943,7 +4945,9 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
         activeUnifiedTab?.contentType === 'conflict-review' ||
         activeUnifiedTab?.contentType === 'check-details' ||
         activeUnifiedTab?.contentType === 'project-pages' ||
-        activeUnifiedTab?.contentType === 'plan-review'
+        activeUnifiedTab?.contentType === 'plan-review' ||
+        activeUnifiedTab?.contentType === 'requests' ||
+        activeUnifiedTab?.contentType === 'lighthouse'
           ? activeUnifiedTab.entityId
           : fileStillOpen
             ? restoredFileId

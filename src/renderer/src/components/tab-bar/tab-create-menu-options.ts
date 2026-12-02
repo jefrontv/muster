@@ -6,6 +6,8 @@ import { isClipboardTextByteLengthOverLimit } from '../../../../shared/clipboard
 export type TabCreateMenuOptionKind =
   | 'new-browser'
   | 'new-markdown'
+  | 'new-request'
+  | 'new-lighthouse'
   | 'new-terminal'
   | 'new-terminal-shell'
   | 'open-markdown'
@@ -22,6 +24,8 @@ export type TabCreateMenuOptionsContext = {
   hasNewBrowser: boolean
   hasNewMarkdown: boolean
   hasOpenMarkdown: boolean
+  /** Requests and Lighthouse tabs need a project, so the floating workspace has none. */
+  hasProjectToolTabs?: boolean
   terminalOnly: boolean
   windowsShellEntries?: readonly { label: string; shell: BuiltInWindowsTerminalShell }[]
 }
@@ -122,6 +126,29 @@ export function buildTabCreateMenuOptions(
         translate('auto.components.tab.bar.tab.create.menu.options.fb50e3d874', 'new markdown'),
         translate('auto.components.tab.bar.tab.create.menu.options.6d8b6b4117', 'new file'),
         translate('auto.components.tab.bar.tab.create.menu.options.b330f72434', 'mark')
+      ]
+    })
+  }
+
+  if (context.hasProjectToolTabs) {
+    options.push({
+      id: 'new-request',
+      kind: 'new-request',
+      label: translate('auto.components.tab.bar.TabBar.newRequest', 'New request'),
+      keywords: [
+        translate('auto.components.tab.bar.tab.create.menu.options.request', 'request'),
+        translate('auto.components.tab.bar.tab.create.menu.options.http', 'http'),
+        translate('auto.components.tab.bar.tab.create.menu.options.api', 'api')
+      ]
+    })
+    options.push({
+      id: 'new-lighthouse',
+      kind: 'new-lighthouse',
+      label: translate('auto.components.tab.bar.TabBar.newLighthouseTest', 'New Lighthouse test'),
+      keywords: [
+        translate('auto.components.tab.bar.tab.create.menu.options.lighthouse', 'lighthouse'),
+        translate('auto.components.tab.bar.tab.create.menu.options.performance', 'performance'),
+        translate('auto.components.tab.bar.tab.create.menu.options.audit', 'audit')
       ]
     })
   }

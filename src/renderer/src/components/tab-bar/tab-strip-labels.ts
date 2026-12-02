@@ -48,6 +48,10 @@ export function getTabStripEditorKind(file: Pick<OpenFile, 'mode'>): string | nu
       return translate('auto.components.tab.bar.tabStripLabels.planReview', 'Plan review')
     case 'markdown-preview':
       return translate('auto.components.tab.bar.tabStripLabels.markdownPreview', 'Markdown preview')
+    case 'requests':
+      return translate('auto.components.tab.bar.tabStripLabels.request', 'Request')
+    case 'lighthouse':
+      return translate('auto.components.tab.bar.tabStripLabels.lighthouse', 'Lighthouse test')
     case 'edit':
     case 'diff':
     case 'conflict-review':

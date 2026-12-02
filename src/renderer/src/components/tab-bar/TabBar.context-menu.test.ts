@@ -73,6 +73,12 @@ vi.mock('lucide-react', () => ({
   FilePlus: function FilePlus() {
     return null
   },
+  Gauge: function Gauge() {
+    return null
+  },
+  Send: function Send() {
+    return null
+  },
   FileText: function FileText() {
     return null
   },
@@ -484,9 +490,11 @@ describe('TabBar context menu wiring', () => {
     )
 
     expect(menuLabels[0]).toContain('New Markdown')
-    expect(menuLabels[1]).toContain('Open Markdown…')
-    expect(menuLabels[2]).toContain('New terminal')
-    expect(menuLabels[3]).toContain('New browser tab')
+    expect(menuLabels[1]).toContain('New request')
+    expect(menuLabels[2]).toContain('New Lighthouse test')
+    expect(menuLabels[3]).toContain('Open Markdown…')
+    expect(menuLabels[4]).toContain('New terminal')
+    expect(menuLabels[5]).toContain('New browser tab')
   })
 
   it('cancels delayed menu focus when the tab bar root unmounts', async () => {

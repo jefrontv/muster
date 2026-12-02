@@ -1065,6 +1065,27 @@ const api = {
     }
   } satisfies PreloadApi['projectPages'],
 
+  projectToolData: {
+    list: (projectId, collection) =>
+      ipcRenderer.invoke('projectToolData:list', projectId, collection),
+    get: (projectId, collection, id) =>
+      ipcRenderer.invoke('projectToolData:get', projectId, collection, id),
+    save: (projectId, collection, record) =>
+      ipcRenderer.invoke('projectToolData:save', projectId, collection, record),
+    delete: (projectId, collection, id) =>
+      ipcRenderer.invoke('projectToolData:delete', projectId, collection, id),
+    readFile: (projectId, fileName) =>
+      ipcRenderer.invoke('projectToolData:readFile', projectId, fileName),
+    onChanged: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        change: Parameters<typeof callback>[0]
+      ): void => callback(change)
+      ipcRenderer.on('projectToolData:changed', listener)
+      return () => ipcRenderer.removeListener('projectToolData:changed', listener)
+    }
+  } satisfies PreloadApi['projectToolData'],
+
   taskDrafts: {
     list: (status) => ipcRenderer.invoke('taskDrafts:list', status),
     update: (args) => ipcRenderer.invoke('taskDrafts:update', args),

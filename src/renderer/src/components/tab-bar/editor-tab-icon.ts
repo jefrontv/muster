@@ -1,5 +1,13 @@
 import type React from 'react'
-import { ClipboardCheck, Eye, FileText, GitCompareArrows, ListChecks } from 'lucide-react'
+import {
+  ClipboardCheck,
+  Eye,
+  FileText,
+  Gauge,
+  GitCompareArrows,
+  ListChecks,
+  Send
+} from 'lucide-react'
 import { getFileTypeIcon } from '@/lib/file-type-icons'
 import type { OpenFile } from '@/store/slices/editor'
 
@@ -14,6 +22,10 @@ export function getEditorTabIcon(file: Pick<OpenFile, 'mode' | 'filePath'>): Tab
       return ClipboardCheck
     case 'project-pages':
       return FileText
+    case 'requests':
+      return Send
+    case 'lighthouse':
+      return Gauge
     case 'diff':
       return GitCompareArrows
     case 'markdown-preview':

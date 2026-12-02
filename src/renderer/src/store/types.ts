@@ -25,6 +25,7 @@ import type {
   ActiveCollabTaskPageViewState
 } from './slices/activecollab-task-page-view'
 import type { EditorSlice } from './slices/editor'
+import type { ProjectToolTabsSlice } from './slices/project-tool-tabs'
 import type { SitesSlice } from './slices/sites'
 import type { StatsSlice } from './slices/stats'
 import type { MemorySlice } from './slices/memory'
@@ -76,6 +77,7 @@ export type AppState = RepoSlice &
   ActiveCollabTaskPageViewState &
   ActiveCollabTaskPageViewActions &
   EditorSlice &
+  ProjectToolTabsSlice &
   SitesSlice &
   StatsSlice &
   MemorySlice &

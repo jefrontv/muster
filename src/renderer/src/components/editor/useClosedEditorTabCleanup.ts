@@ -77,6 +77,8 @@ function disposeClosedEditorTab(prevId: string, prevFile: OpenFile): void {
     case 'check-details':
     case 'project-pages':
     case 'plan-review':
+    case 'requests':
+    case 'lighthouse':
       break
   }
 }

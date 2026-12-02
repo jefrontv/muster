@@ -160,7 +160,9 @@ export function isTransientEditorContentType(contentType: TabContentType): boole
     contentType === 'conflict-review' ||
     contentType === 'check-details' ||
     contentType === 'project-pages' ||
-    contentType === 'plan-review'
+    contentType === 'plan-review' ||
+    contentType === 'requests' ||
+    contentType === 'lighthouse'
   )
 }
 

@@ -97,7 +97,9 @@ export function EditorPanelShell({
       {!model.isCombinedDiff &&
         activeFile.mode !== 'check-details' &&
         activeFile.mode !== 'project-pages' &&
-        activeFile.mode !== 'plan-review' && (
+        activeFile.mode !== 'plan-review' &&
+        activeFile.mode !== 'requests' &&
+        activeFile.mode !== 'lighthouse' && (
           <EditorPanelHeader
             activeFile={activeFile}
             copiedPathVisible={copiedPathVisible}

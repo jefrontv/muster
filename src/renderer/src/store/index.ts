@@ -18,6 +18,7 @@ import { createActiveCollabUnreadSlice } from './slices/activecollab-unread'
 import { createActiveCollabOpenRequestSlice } from './slices/activecollab-open-request'
 import { createActiveCollabTaskPageViewSlice } from './slices/activecollab-task-page-view'
 import { createEditorSlice } from './slices/editor'
+import { createProjectToolTabsSlice } from './slices/project-tool-tabs'
 import { createSitesSlice } from './slices/sites'
 import { createStatsSlice } from './slices/stats'
 import { createMemorySlice } from './slices/memory'
@@ -74,6 +75,7 @@ export const useAppStore = create<AppState>()((...a) => ({
   ...createActiveCollabOpenRequestSlice(...a),
   ...createActiveCollabTaskPageViewSlice(...a),
   ...createEditorSlice(...a),
+  ...createProjectToolTabsSlice(...a),
   ...createSitesSlice(...a),
   ...createStatsSlice(...a),
   ...createMemorySlice(...a),

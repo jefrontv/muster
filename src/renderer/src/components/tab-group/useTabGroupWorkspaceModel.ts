@@ -161,7 +161,9 @@ export function useTabGroupWorkspaceModel({
             item.contentType === 'conflict-review' ||
             item.contentType === 'check-details' ||
             item.contentType === 'project-pages' ||
-            item.contentType === 'plan-review'
+            item.contentType === 'plan-review' ||
+            item.contentType === 'requests' ||
+            item.contentType === 'lighthouse'
         )
         .map((item) => {
           const file = worktreeState.openFiles.find((candidate) => candidate.id === item.entityId)
@@ -194,7 +196,9 @@ export function useTabGroupWorkspaceModel({
             item.contentType === 'conflict-review' ||
             item.contentType === 'check-details' ||
             item.contentType === 'project-pages' ||
-            item.contentType === 'plan-review')
+            item.contentType === 'plan-review' ||
+            item.contentType === 'requests' ||
+            item.contentType === 'lighthouse')
       )
       if (!otherReference) {
         const file = useAppStore.getState().openFiles.find((candidate) => candidate.id === entityId)
@@ -479,7 +483,9 @@ export function useTabGroupWorkspaceModel({
         item.contentType === 'conflict-review' ||
         item.contentType === 'check-details' ||
         item.contentType === 'project-pages' ||
-        item.contentType === 'plan-review'
+        item.contentType === 'plan-review' ||
+        item.contentType === 'requests' ||
+        item.contentType === 'lighthouse'
       ) {
         closeItem(item.id)
       }

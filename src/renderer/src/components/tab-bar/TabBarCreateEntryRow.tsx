@@ -1,5 +1,5 @@
 import React from 'react'
-import { FilePlus, FileText, Globe, Loader2, TerminalSquare } from 'lucide-react'
+import { FilePlus, FileText, Gauge, Globe, Loader2, Send, TerminalSquare } from 'lucide-react'
 import { AgentIcon } from '@/lib/agent-catalog'
 import { cn } from '@/lib/utils'
 import { translate } from '@/i18n/i18n'
@@ -83,6 +83,10 @@ function getActionPresentation(option: ActiveOption): {
         <Globe className="size-3.5 shrink-0" aria-hidden="true" />
       ) : option.option.kind === 'new-markdown' ? (
         <FilePlus className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : option.option.kind === 'new-request' ? (
+        <Send className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : option.option.kind === 'new-lighthouse' ? (
+        <Gauge className="size-3.5 shrink-0" aria-hidden="true" />
       ) : option.option.kind === 'open-markdown' ? (
         <FileText className="size-3.5 shrink-0" aria-hidden="true" />
       ) : (

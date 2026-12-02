@@ -27,6 +27,7 @@ import { createActiveCollabUnreadSlice } from './activecollab-unread'
 import { createActiveCollabOpenRequestSlice } from './activecollab-open-request'
 import { createActiveCollabTaskPageViewSlice } from './activecollab-task-page-view'
 import { createEditorSlice } from './editor'
+import { createProjectToolTabsSlice } from './project-tool-tabs'
 import { createStatsSlice } from './stats'
 import { createMemorySlice } from './memory'
 import { createWorkspaceSpaceSlice } from './workspace-space'
@@ -86,6 +87,7 @@ export function createTestStore() {
     ...createActiveCollabOpenRequestSlice(...a),
     ...createActiveCollabTaskPageViewSlice(...a),
     ...createEditorSlice(...a),
+    ...createProjectToolTabsSlice(...a),
     ...createStatsSlice(...a),
     ...createMemorySlice(...a),
     ...createWorkspaceSpaceSlice(...a),

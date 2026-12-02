@@ -51,7 +51,9 @@ export function EditorPanelHeaderPath({
   const isVirtualEditorTab =
     activeFile.mode === 'check-details' ||
     activeFile.mode === 'project-pages' ||
-    activeFile.mode === 'plan-review'
+    activeFile.mode === 'plan-review' ||
+    activeFile.mode === 'requests' ||
+    activeFile.mode === 'lighthouse'
   const markdownPreviewShortcutLabel = useShortcutLabel('editor.markdownPreview')
   const {
     canRename,

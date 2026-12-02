@@ -319,6 +319,10 @@
             "f518e89aa5": "Project already exists in that profile",
             "f03ae7f27b": "Failed to transfer project"
           }
+        },
+        "projectToolTabs": {
+          "requestLabel": "New request",
+          "lighthouseLabel": "Lighthouse test"
         }
       }
     },
@@ -2879,7 +2883,9 @@
             "2148f65e04": "PowerShell",
             "ab589350e5": "Could not build launch command for {{value0}}.",
             "7a9b4af2af": "Scroll tabs left",
-            "232e075b07": "Scroll tabs right"
+            "232e075b07": "Scroll tabs right",
+            "newRequest": "New request",
+            "newLighthouseTest": "New Lighthouse test"
           },
           "TabBarCreateEntry": {
             "d62d63b807": "Create file",
@@ -2946,7 +2952,13 @@
                   "164c394bab": "open file",
                   "8a580f88cf": "iphone",
                   "7ecdc5ef08": "ipad",
-                  "14965cc123": "mobile"
+                  "14965cc123": "mobile",
+                  "request": "request",
+                  "http": "http",
+                  "api": "api",
+                  "lighthouse": "lighthouse",
+                  "performance": "performance",
+                  "audit": "audit"
                 }
               }
             }
@@ -2997,7 +3009,9 @@
             "a11yActivity": "new activity",
             "a11yPinned": "pinned",
             "a11yPreview": "preview",
-            "closeNamedTab": "Close tab {{value0}}"
+            "closeNamedTab": "Close tab {{value0}}",
+            "request": "Request",
+            "lighthouse": "Lighthouse test"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15729,6 +15743,18 @@
           "allCreated": "All tasks created",
           "createdCount": "Created {{value0}} tasks",
           "createdSome": "Created {{value0}} of {{value1}} tasks"
+        }
+      },
+      "requests": {
+        "RequestsTab": {
+          "emptyTitle": "New request",
+          "emptyBody": "Build an HTTP request and send it from here."
+        }
+      },
+      "lighthouse": {
+        "LighthouseTab": {
+          "emptyTitle": "New Lighthouse test",
+          "emptyBody": "Run Lighthouse against a URL to see scores and insights."
         }
       }
     },

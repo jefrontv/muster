@@ -6,7 +6,9 @@ const EDITOR_SESSION_CONTENT_TYPES = new Set([
   'conflict-review',
   'check-details',
   'project-pages',
-  'plan-review'
+  'plan-review',
+  'requests',
+  'lighthouse'
 ])
 
 export function closeMobileSessionTabInStore(

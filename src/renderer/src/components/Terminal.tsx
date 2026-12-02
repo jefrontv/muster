@@ -145,7 +145,9 @@ const EDITOR_TAB_CONTENT_TYPES = new Set<TabContentType>([
   'conflict-review',
   'check-details',
   'project-pages',
-  'plan-review'
+  'plan-review',
+  'requests',
+  'lighthouse'
 ])
 
 type TerminalStoreSnapshot = ReturnType<typeof useAppStore.getState>

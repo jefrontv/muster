@@ -41,6 +41,8 @@ const MermaidViewer = lazy(() => import('./MermaidViewer'))
 const CsvViewer = lazy(() => import('./CsvViewer'))
 const ProjectPagesTab = lazy(() => import('../project-pages/ProjectPagesTab'))
 const PlanReviewTab = lazy(() => import('../plan-annotation/PlanReviewTab'))
+const RequestsTab = lazy(() => import('../requests/RequestsTab'))
+const LighthouseTab = lazy(() => import('../lighthouse/LighthouseTab'))
 const IpynbViewer = lazy(() => import('./IpynbViewer'))
 
 // Why: module-level for a stable no-op identity so read-only tabs don't rebuild callbacks each render.
@@ -616,6 +618,31 @@ export function EditorContent({
     return (
       <React.Suspense fallback={null}>
         <ProjectPagesTab file={activeFile} />
+      </React.Suspense>
+    )
+  }
+
+  if (activeFile.toolTab?.kind === 'requests') {
+    return (
+      <React.Suspense fallback={null}>
+        <RequestsTab
+          fileId={activeFile.id}
+          worktreeId={activeFile.worktreeId}
+          requestId={activeFile.toolTab.requestId}
+        />
+      </React.Suspense>
+    )
+  }
+
+  if (activeFile.toolTab?.kind === 'lighthouse') {
+    return (
+      <React.Suspense fallback={null}>
+        <LighthouseTab
+          fileId={activeFile.id}
+          worktreeId={activeFile.worktreeId}
+          runId={activeFile.toolTab.runId}
+          url={activeFile.toolTab.url}
+        />
       </React.Suspense>
     )
   }

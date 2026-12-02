@@ -45,6 +45,28 @@ describe('tab create menu options', () => {
     ).toEqual(['powershell.exe', 'cmd.exe'])
   })
 
+  it('offers Requests and Lighthouse tabs right after New Markdown when the workspace has a project', () => {
+    const options = buildTabCreateMenuOptions({
+      terminalOnly: false,
+      hasNewBrowser: true,
+      hasNewMarkdown: true,
+      hasOpenMarkdown: true,
+      hasProjectToolTabs: true
+    })
+    expect(options.map((option) => option.kind)).toEqual([
+      'new-terminal',
+      'new-browser',
+      'new-markdown',
+      'new-request',
+      'new-lighthouse',
+      'open-markdown'
+    ])
+    expect(
+      findMatchingTabCreateMenuOptions('lighthouse', options).map((option) => option.kind)
+    ).toEqual(['new-lighthouse'])
+    expect(defaultOptions.some((option) => option.kind === 'new-request')).toBe(false)
+  })
+
   it('returns no matches for an empty query', () => {
     expect(findMatchingTabCreateMenuOptions('', defaultOptions)).toEqual([])
     expect(findMatchingTabCreateMenuOptions('   ', defaultOptions)).toEqual([])

@@ -34,6 +34,7 @@ import type { StartupCommandDelivery } from './codex-startup-delivery'
 import type { AgentKind, LaunchSource, RequestKind } from './telemetry-events'
 import type { SleepingAgentLaunchConfig, SleepingAgentSessionRecord } from './agent-session-resume'
 import type { ClaudeAgentTeamsMode } from './claude-agent-teams-tmux-compat'
+import type { ProjectToolTabState } from './project-tool-tab-types'
 import type { TerminalCustomTheme } from './terminal-custom-themes'
 import type { EditorCustomTheme } from './vscode-themes'
 import type { UiLanguage } from './ui-language'
@@ -823,6 +824,8 @@ export type TabContentType =
   | 'check-details'
   | 'project-pages'
   | 'plan-review'
+  | 'requests'
+  | 'lighthouse'
   | 'browser'
 
 export type WorkspaceVisibleTabType = 'terminal' | 'editor' | 'browser'
@@ -1115,6 +1118,8 @@ export type PersistedOpenFile = {
   readOnly?: boolean
   /** Opt-in streaming append for a read-only local log tab. */
   liveTail?: boolean
+  /** Set for a Requests or Lighthouse tab, whose filePath is a synthetic tab id. */
+  toolTab?: ProjectToolTabState
 }
 
 export type WorkspaceSessionState = {

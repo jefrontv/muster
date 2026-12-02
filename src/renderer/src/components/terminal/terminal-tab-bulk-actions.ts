@@ -14,7 +14,9 @@ const EDITOR_TAB_CONTENT_TYPES = new Set<TabContentType>([
   'conflict-review',
   'check-details',
   'project-pages',
-  'plan-review'
+  'plan-review',
+  'requests',
+  'lighthouse'
 ])
 
 type TerminalTabBulkActionState = ReturnType<typeof useAppStore.getState>

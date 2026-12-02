@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { registerAppHandlers } from './app'
 import { registerCliHandlers } from './cli'
 import { registerProjectPagesHandlers } from './project-pages'
+import { registerProjectToolDataHandlers } from './project-tool-data'
 import { registerPreflightHandlers } from './preflight'
 import type { Store } from '../persistence'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -194,6 +195,7 @@ export function registerCoreHandlers(
   }
   registerExportHandlers()
   registerProjectPagesHandlers()
+  registerProjectToolDataHandlers()
   registerStatsHandlers(stats)
   registerMemoryHandlers(store)
   registerNotificationHandlers(store, runtime)
