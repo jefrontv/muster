@@ -14,6 +14,7 @@ import type { RequestHistoryEntry, SavedRequest } from '../../../../shared/reque
 import {
   draftFromParts,
   draftParts,
+  isDraftDirty,
   newRequestDraft,
   requestDisplayName,
   withQueryParams,
@@ -21,6 +22,7 @@ import {
 } from './request-draft'
 import { exportRequestToWorkspace, requestHttpFileContent } from './request-http-export'
 import {
+  findReusableRequestTab,
   readActiveEnvironmentId,
   writeActiveEnvironmentId,
   writeRequestTabSession
@@ -76,15 +78,29 @@ export default function RequestsTab({
     writeActiveEnvironmentId(projectId, id)
   }
 
+  const canReuseTab = tab.blank || tab.reusable
+
   const openSaved = useCallback(
     (request: SavedRequest): void => {
-      if (tab.blank) {
-        updateProjectToolTab(fileId, { requestId: request.id })
+      const openElsewhere = useAppStore
+        .getState()
+        .openFiles.some(
+          (f) =>
+            f.id !== fileId &&
+            f.worktreeId === worktreeId &&
+            f.toolTab?.kind === 'requests' &&
+            f.toolTab.requestId === request.id
+        )
+      if (request.id === requestId) {
+        return
+      }
+      if (!openElsewhere && canReuseTab) {
+        updateProjectToolTab(fileId, { requestId: request.id, label: request.name })
       } else {
         openRequestTab(worktreeId, { requestId: request.id })
       }
     },
-    [tab.blank, fileId, worktreeId, openRequestTab, updateProjectToolTab]
+    [canReuseTab, requestId, fileId, worktreeId, openRequestTab, updateProjectToolTab]
   )
 
   const openHistory = (entry: RequestHistoryEntry): void => {
@@ -96,12 +112,23 @@ export default function RequestsTab({
       return
     }
     const next = withUrlText({ ...newRequestDraft(), method: entry.method }, entry.url)
-    if (tab.blank) {
-      setDraft(next)
+    if (!requestId && canReuseTab) {
+      tab.replaceDraft(next)
       return
     }
-    const id = openRequestTab(worktreeId)
-    writeRequestTabSession(id, { draft: next, loadedRequestId: null, response: null })
+    const session = { draft: next, loadedRequestId: null, response: null, cleanDraft: next }
+    const reuseId = findReusableRequestTab(
+      useAppStore.getState().openFiles,
+      worktreeId,
+      fileId,
+      (draft) => !isDraftDirty(draft, null)
+    )
+    if (reuseId) {
+      writeRequestTabSession(reuseId, session)
+      openRequestTab(worktreeId, { fileId: reuseId })
+      return
+    }
+    writeRequestTabSession(openRequestTab(worktreeId), session)
   }
 
   const rename = async (request: SavedRequest, name: string): Promise<void> => {

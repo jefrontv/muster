@@ -7,6 +7,8 @@ export type RequestTabSession = {
   /** The saved request the draft was loaded from. */
   loadedRequestId: string | null
   response: RequestSendResult | null
+  /** The draft last opened from history or sent; while the draft is still it, nothing is lost by replacing it. */
+  cleanDraft?: RequestDraft | null
 }
 
 const MAX_SESSIONS = 50
@@ -25,6 +27,34 @@ export function writeRequestTabSession(fileId: string, session: RequestTabSessio
       sessions.delete(oldest)
     }
   }
+}
+
+/** Another unsaved Requests tab whose draft can be replaced without losing typing. */
+export function findReusableRequestTab(
+  tabs: readonly {
+    id: string
+    worktreeId: string
+    toolTab?: { kind: string; requestId?: string }
+  }[],
+  worktreeId: string,
+  exceptId: string,
+  isBlank: (draft: RequestDraft) => boolean
+): string | null {
+  for (const tab of tabs) {
+    if (
+      tab.id === exceptId ||
+      tab.worktreeId !== worktreeId ||
+      tab.toolTab?.kind !== 'requests' ||
+      tab.toolTab.requestId
+    ) {
+      continue
+    }
+    const session = sessions.get(tab.id)
+    if (!session || session.draft === session.cleanDraft || isBlank(session.draft)) {
+      return tab.id
+    }
+  }
+  return null
 }
 
 const ENVIRONMENT_KEY = 'muster.requests.environment.'

@@ -15,6 +15,8 @@ export type OpenRequestTabOptions = {
   requestId?: string
   /** The tab sends once when it opens, for agent demos. */
   autoSend?: boolean
+  /** An open Requests tab to focus instead of opening a new one. */
+  fileId?: string
   targetGroupId?: string
 }
 
@@ -108,13 +110,20 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
   return {
     openRequestTab: (worktreeId, options) => {
       const requestId = options?.requestId
-      const existingId = requestId
-        ? findToolTabFile(
-            get(),
-            worktreeId,
-            (t) => t.kind === 'requests' && t.requestId === requestId
-          )
-        : null
+      const reuseId =
+        options?.fileId &&
+        get().openFiles.some((f) => f.id === options.fileId && f.toolTab?.kind === 'requests')
+          ? options.fileId
+          : null
+      const existingId =
+        reuseId ??
+        (requestId
+          ? findToolTabFile(
+              get(),
+              worktreeId,
+              (t) => t.kind === 'requests' && t.requestId === requestId
+            )
+          : null)
       const id = openToolTab(
         worktreeId,
         {

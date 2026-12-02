@@ -47,6 +47,7 @@ export function useRequestTab(args: Args) {
   const [draft, setDraft] = useState<RequestDraft>(() => session?.draft ?? newRequestDraft())
   const [loadedRequestId, setLoadedRequestId] = useState(session?.loadedRequestId ?? null)
   const [response, setResponse] = useState(session?.response ?? null)
+  const [cleanDraft, setCleanDraft] = useState(session?.cleanDraft ?? null)
   const [sending, setSending] = useState(false)
   const saved = requestId ? (args.savedRequests.find((r) => r.id === requestId) ?? null) : null
 
@@ -73,6 +74,7 @@ export function useRequestTab(args: Args) {
     if (loadedRequestId !== saved.id) {
       setDraft(draftFromSaved(saved))
       setLoadedRequestId(saved.id)
+      setResponse(null)
     } else if (
       previous &&
       previous.updatedAt !== saved.updatedAt &&
@@ -84,8 +86,8 @@ export function useRequestTab(args: Args) {
   }, [saved, loadedRequestId])
 
   useEffect(() => {
-    writeRequestTabSession(fileId, { draft, loadedRequestId, response })
-  }, [fileId, draft, loadedRequestId, response])
+    writeRequestTabSession(fileId, { draft, loadedRequestId, response, cleanDraft })
+  }, [fileId, draft, loadedRequestId, response, cleanDraft])
 
   const savedName = saved?.name
   useEffect(() => {
@@ -117,12 +119,13 @@ export function useRequestTab(args: Args) {
     sendIdRef.current = null
     if (mountedRef.current) {
       setResponse(result)
+      setCleanDraft(current)
       setSending(false)
     } else {
       // The tab was hidden mid-send; keep the answer for when it comes back.
       const latest = readRequestTabSession(fileId)
       if (latest) {
-        writeRequestTabSession(fileId, { ...latest, response: result })
+        writeRequestTabSession(fileId, { ...latest, response: result, cleanDraft: current })
       }
     }
   }, [fileId, worktreeId, projectId])
@@ -182,6 +185,14 @@ export function useRequestTab(args: Args) {
     sending,
     dirty: isDraftDirty(draft, baseline),
     blank: !requestId && !isDraftDirty(draft, null),
+    /** Shows another request in place, dropping the old response. */
+    /** Replacing the draft loses nothing the user typed. */
+    reusable: !isDraftDirty(draft, baseline) || draft === cleanDraft,
+    replaceDraft: (next: RequestDraft): void => {
+      setDraft(next)
+      setCleanDraft(next)
+      setResponse(null)
+    },
     send,
     cancel,
     save
