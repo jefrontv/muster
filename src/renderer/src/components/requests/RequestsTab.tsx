@@ -32,6 +32,7 @@ import { RequestEnvironmentPicker } from './RequestEnvironmentPicker'
 import { RequestResponsePanel } from './RequestResponsePanel'
 import { RequestSidebar } from './RequestSidebar'
 import { RequestUrlBar } from './RequestUrlBar'
+import { RequestVariablesContext } from './request-variables-context'
 import { useProjectToolRecords, useRequestsProjectId } from './use-request-project'
 import { useRequestTab } from './use-request-tab'
 
@@ -209,71 +210,73 @@ export default function RequestsTab({
   }
 
   return (
-    <div
-      className="flex h-full min-h-0 bg-editor-surface"
-      data-testid="requests-tab"
-      data-file-id={fileId}
-      data-request-id={requestId}
-      onKeyDown={onKeyDown}
-    >
-      <RequestSidebar
-        saved={savedRequests.records}
-        history={history.records}
-        currentRequestId={tab.saved?.id ?? null}
-        onOpenSaved={openSaved}
-        onOpenHistory={openHistory}
-        onRename={(request, name) => void rename(request, name)}
-        onDelete={(request) => void remove(request)}
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-3">
-        <RequestUrlBar
-          method={draft.method}
-          urlText={draft.urlText}
-          sending={tab.sending}
-          dirty={tab.dirty}
-          canSave={projectId !== null}
-          onMethodChange={(method) => setDraft((current) => ({ ...current, method }))}
-          onUrlChange={(urlText) => setDraft((current) => withUrlText(current, urlText))}
-          onSend={() => void tab.send()}
-          onCancel={tab.cancel}
-          onSave={() => void tab.save()}
-          onCopyCurl={() => void copyCurl()}
-          onPasteCurl={() => void pasteCurl()}
-          onExportHttp={() => void exportHttp()}
-          environmentPicker={
-            <RequestEnvironmentPicker
-              projectId={projectId}
-              environments={environments.records}
-              activeId={environment?.id ?? null}
-              onActiveChange={chooseEnvironment}
-            />
-          }
+    <RequestVariablesContext.Provider value={variables}>
+      <div
+        className="flex h-full min-h-0 bg-editor-surface"
+        data-testid="requests-tab"
+        data-file-id={fileId}
+        data-request-id={requestId}
+        onKeyDown={onKeyDown}
+      >
+        <RequestSidebar
+          saved={savedRequests.records}
+          history={history.records}
+          currentRequestId={tab.saved?.id ?? null}
+          onOpenSaved={openSaved}
+          onOpenHistory={openHistory}
+          onRename={(request, name) => void rename(request, name)}
+          onDelete={(request) => void remove(request)}
         />
-        {unresolved.length > 0 ? (
-          <p className="-mt-1 text-xs text-status-attention">
-            {translate(
-              'auto.components.requests.RequestsTab.unresolved',
-              'Not set in {{value0}}: {{value1}}',
-              { value0: environment?.name ?? '', value1: unresolved.join(', ') }
-            )}
-          </p>
-        ) : null}
-        <div className="flex max-h-[45%] min-h-36 flex-col">
-          <RequestEditorPanels
-            draft={draft}
-            onQueryParamsChange={(rows) => setDraft((current) => withQueryParams(current, rows))}
-            onHeadersChange={(headers) => setDraft((current) => ({ ...current, headers }))}
-            onBodyChange={(body) => setDraft((current) => ({ ...current, body }))}
-          />
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col border-t border-border pt-3">
-          <RequestResponsePanel
-            response={tab.response}
+        <div className="flex min-w-0 flex-1 flex-col gap-3 p-3">
+          <RequestUrlBar
+            method={draft.method}
+            urlText={draft.urlText}
             sending={tab.sending}
+            dirty={tab.dirty}
+            canSave={projectId !== null}
+            onMethodChange={(method) => setDraft((current) => ({ ...current, method }))}
+            onUrlChange={(urlText) => setDraft((current) => withUrlText(current, urlText))}
+            onSend={() => void tab.send()}
             onCancel={tab.cancel}
+            onSave={() => void tab.save()}
+            onCopyCurl={() => void copyCurl()}
+            onPasteCurl={() => void pasteCurl()}
+            onExportHttp={() => void exportHttp()}
+            environmentPicker={
+              <RequestEnvironmentPicker
+                projectId={projectId}
+                environments={environments.records}
+                activeId={environment?.id ?? null}
+                onActiveChange={chooseEnvironment}
+              />
+            }
           />
+          {unresolved.length > 0 ? (
+            <p className="-mt-1 text-xs text-status-attention">
+              {translate(
+                'auto.components.requests.RequestsTab.unresolved',
+                'Not set in {{value0}}: {{value1}}',
+                { value0: environment?.name ?? '', value1: unresolved.join(', ') }
+              )}
+            </p>
+          ) : null}
+          <div className="flex max-h-[45%] min-h-36 flex-col">
+            <RequestEditorPanels
+              draft={draft}
+              onQueryParamsChange={(rows) => setDraft((current) => withQueryParams(current, rows))}
+              onHeadersChange={(headers) => setDraft((current) => ({ ...current, headers }))}
+              onBodyChange={(body) => setDraft((current) => ({ ...current, body }))}
+            />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col border-t border-border pt-3">
+            <RequestResponsePanel
+              response={tab.response}
+              sending={tab.sending}
+              onCancel={tab.cancel}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </RequestVariablesContext.Provider>
   )
 }

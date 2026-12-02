@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import type { RequestEnvironment } from '../../../../shared/requests-types'
 import { RequestKeyValueRows, type KeyValueRow } from './RequestKeyValueRows'
+import { RequestVariablesContext } from './request-variables-context'
 
 const NONE = '__none__'
 
@@ -166,19 +167,21 @@ export function RequestEnvironmentPicker({
             </p>
           </div>
           <div className="max-h-64 overflow-y-auto px-3 pb-3 scrollbar-sleek">
-            <RequestKeyValueRows
-              rows={rows}
-              onChange={setRows}
-              toggleable={false}
-              namePlaceholder={translate(
-                'auto.components.requests.RequestEnvironmentPicker.variable',
-                'Variable'
-              )}
-              valuePlaceholder={translate(
-                'auto.components.requests.RequestEnvironmentPicker.value',
-                'Value'
-              )}
-            />
+            <RequestVariablesContext.Provider value={null}>
+              <RequestKeyValueRows
+                rows={rows}
+                onChange={setRows}
+                toggleable={false}
+                namePlaceholder={translate(
+                  'auto.components.requests.RequestEnvironmentPicker.variable',
+                  'Variable'
+                )}
+                valuePlaceholder={translate(
+                  'auto.components.requests.RequestEnvironmentPicker.value',
+                  'Value'
+                )}
+              />
+            </RequestVariablesContext.Provider>
           </div>
           <div className="flex items-center gap-1 border-t border-border px-3 py-2">
             {target ? (

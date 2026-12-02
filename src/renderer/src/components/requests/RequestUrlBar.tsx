@@ -9,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Select,
@@ -19,6 +18,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { HTTP_METHODS, type HttpMethod } from '../../../../shared/requests-types'
+import { RequestVariableInput } from './RequestVariableInput'
 
 const URL_PLACEHOLDER = 'https://example.com/api'
 
@@ -59,19 +59,14 @@ export function RequestUrlBar(props: Props): React.JSX.Element {
           ))}
         </SelectContent>
       </Select>
-      <Input
+      <RequestVariableInput
         value={urlText}
-        onChange={(event) => props.onUrlChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            props.onSend()
-          }
-        }}
+        onChange={props.onUrlChange}
+        onEnter={props.onSend}
         placeholder={URL_PLACEHOLDER}
-        aria-label={translate('auto.components.requests.RequestUrlBar.url', 'URL')}
-        className="h-8 flex-1 font-mono text-xs md:text-xs"
-        spellCheck={false}
+        ariaLabel={translate('auto.components.requests.RequestUrlBar.url', 'URL')}
+        className="h-8 flex-1 rounded-full bg-foreground/[0.05] focus-within:ring-2 focus-within:ring-ring"
+        textClassName="px-3.5 font-mono text-xs"
       />
       {sending ? (
         <Button size="sm" variant="secondary" onClick={props.onCancel}>

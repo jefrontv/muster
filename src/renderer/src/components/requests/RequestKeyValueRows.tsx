@@ -5,6 +5,7 @@ import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { RequestVariableInput } from './RequestVariableInput'
 
 export type KeyValueRow = { name: string; value: string; enabled: boolean }
 
@@ -22,8 +23,8 @@ const BLANK: KeyValueRow = { name: '', value: '', enabled: true }
 const COLUMNS_TOGGLEABLE = 'grid-cols-[2rem_minmax(0,1fr)_minmax(0,2fr)_2rem]'
 const COLUMNS_PLAIN = 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)_2rem]'
 
-const CELL_INPUT =
-  'h-8 w-full min-w-0 bg-transparent px-2.5 font-mono text-xs text-foreground outline-none transition-colors placeholder:font-sans placeholder:text-muted-foreground focus:bg-foreground/[0.05]'
+const CELL_BOX = 'h-8 w-full transition-colors focus-within:bg-foreground/[0.05]'
+const CELL_TEXT = 'px-2.5 font-mono text-xs placeholder:font-sans'
 
 export function RequestKeyValueRows({
   rows,
@@ -92,23 +93,25 @@ export function RequestKeyValueRows({
               </div>
             ) : null}
             <div role="cell" className="min-w-0">
-              <input
+              <RequestVariableInput
                 value={row.name}
                 placeholder={isBlank ? namePlaceholder : ''}
-                aria-label={namePlaceholder}
-                onChange={(event) => update(index, { name: event.target.value })}
-                className={cn(CELL_INPUT, off && 'text-muted-foreground line-through')}
-                spellCheck={false}
+                ariaLabel={namePlaceholder}
+                onChange={(name) => update(index, { name })}
+                className={CELL_BOX}
+                textClassName={CELL_TEXT}
+                displayClassName={off ? 'text-muted-foreground line-through' : undefined}
               />
             </div>
             <div role="cell" className="min-w-0 border-l border-border">
-              <input
+              <RequestVariableInput
                 value={row.value}
                 placeholder={isBlank ? valuePlaceholder : ''}
-                aria-label={valuePlaceholder}
-                onChange={(event) => update(index, { value: event.target.value })}
-                className={cn(CELL_INPUT, off && 'text-muted-foreground')}
-                spellCheck={false}
+                ariaLabel={valuePlaceholder}
+                onChange={(value) => update(index, { value })}
+                className={CELL_BOX}
+                textClassName={CELL_TEXT}
+                displayClassName={off ? 'text-muted-foreground' : undefined}
               />
             </div>
             <div role="cell" className="flex items-center justify-center">

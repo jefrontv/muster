@@ -2453,6 +2453,21 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning, #f59e0b) 52%, transparent);
 }
 
+/* Requests tab: {{variables}} in the body editor, matching the one-line fields. */
+.monaco-editor .monaco-request-variable {
+  color: var(--status-info) !important;
+  background: var(--status-info-background);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--status-info-border);
+}
+
+.monaco-editor .monaco-request-variable-missing {
+  color: var(--status-danger) !important;
+  background: var(--status-danger-background);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--status-danger-border);
+}
+
 .monaco-editor .monaco-markdown-doc-link {
   color: #58a6ff !important;
   text-decoration: underline;
