@@ -14,6 +14,14 @@ const TONE_TEXT: Record<StatusTone, string> = {
   info: 'text-status-info'
 }
 
+// Why: the tooltip is inverted, so status text colours tuned for the dark sidebar wash out there.
+const TONE_DOT: Record<StatusTone, string> = {
+  success: 'bg-status-success',
+  attention: 'bg-status-attention',
+  danger: 'bg-status-danger',
+  info: 'bg-status-info'
+}
+
 function historyLabel(url: string): string {
   return url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
 }
@@ -31,7 +39,8 @@ export function RequestHistoryRow({
   method,
   onOpen
 }: Props): React.JSX.Element {
-  const tone = entry.status === null ? TONE_TEXT.danger : TONE_TEXT[statusTone(entry.status)]
+  const toneKey: StatusTone = entry.status === null ? 'danger' : statusTone(entry.status)
+  const tone = TONE_TEXT[toneKey]
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -53,7 +62,8 @@ export function RequestHistoryRow({
           })}{' '}
           ({formatSentAgo(entry.sentAt, Date.now())})
         </span>
-        <span className={tone}>
+        <span className="flex items-center gap-1.5">
+          <span className={cn('size-1.5 shrink-0 rounded-full', TONE_DOT[toneKey])} aria-hidden />
           {entry.status === null
             ? (entry.error ??
               translate('auto.components.requests.RequestHistoryRow.noResponse', 'No response'))
