@@ -15797,6 +15797,11 @@
           "copyCurl": "复制为 cURL",
           "pasteCurl": "粘贴 cURL",
           "exportHttp": "导出为 .http 文件"
+        },
+        "RequestResponseImage": {
+          "alt": "响应图片",
+          "viewSource": "查看源代码",
+          "viewImage": "查看图片"
         }
       },
       "lighthouse": {

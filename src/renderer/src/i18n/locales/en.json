@@ -15820,6 +15820,11 @@
           "copyCurl": "Copy as cURL",
           "pasteCurl": "Paste cURL",
           "exportHttp": "Export as .http file"
+        },
+        "RequestResponseImage": {
+          "alt": "Response image",
+          "viewSource": "View source",
+          "viewImage": "View image"
         }
       },
       "lighthouse": {

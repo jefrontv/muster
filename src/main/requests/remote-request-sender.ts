@@ -6,7 +6,7 @@ import type { RequestSendResult } from '../../shared/requests-types'
 import { getSshConnectionManager } from '../ipc/ssh'
 import { requestErrorResult, validateRequestUrl } from './local-request-sender'
 import { buildRemoteCurlCommand, createOutputCapture, parseRemoteCurlOutput } from './remote-curl'
-import { decodeResponseBody, REQUEST_DISPLAY_BODY_BYTES } from './request-response-body'
+import { REQUEST_DISPLAY_BODY_BYTES, responseBody } from './request-response-body'
 
 const HEADER_ROOM_BYTES = 256 * 1024
 const STDERR_LIMIT = 4096
@@ -95,6 +95,6 @@ export async function sendRemoteRequest(
     durationMs: parsed.durationMs || elapsed(),
     sizeBytes: parsed.sizeBytes,
     headers: parsed.headers,
-    body: { text: decodeResponseBody(parsed.body, contentType), truncated: parsed.truncated }
+    body: responseBody(parsed.body, contentType, parsed.truncated)
   }
 }

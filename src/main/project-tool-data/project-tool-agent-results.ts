@@ -38,6 +38,9 @@ export function compactSendResult(result: RequestSendResult): Record<string, unk
     size_bytes: result.sizeBytes,
     ...(contentType ? { content_type: contentType.value } : {}),
     body: preview,
+    ...(result.body.image
+      ? { image: `${result.body.image.mimeType}, shown in the Requests tab` }
+      : {}),
     ...(result.body.truncated || preview.length < result.body.text.length
       ? { body_truncated: true }
       : {}),

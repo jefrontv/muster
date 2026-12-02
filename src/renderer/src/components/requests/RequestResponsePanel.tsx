@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { RequestSendResult } from '../../../../shared/requests-types'
 import { RequestResponseBody } from './RequestResponseBody'
+import { RequestResponseImage } from './RequestResponseImage'
 import {
   formatByteSize,
   formatDuration,
@@ -93,7 +94,9 @@ export function RequestResponsePanel({ response, sending, onCancel }: Props): Re
         </div>
       </div>
       <TabsContent value="body" className="min-h-0 flex-1 overflow-hidden rounded-md">
-        {binary ? (
+        {response.body.image ? (
+          <RequestResponseImage image={response.body.image} source={response.body.text} />
+        ) : binary ? (
           <Placeholder>
             {translate(
               'auto.components.requests.RequestResponsePanel.binary',

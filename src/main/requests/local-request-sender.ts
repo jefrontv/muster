@@ -1,11 +1,7 @@
 // Sends a request from this computer through the main process, so CORS never applies.
 import type { RequestMessage } from '../../shared/request-message'
 import type { RequestHeader, RequestSendResult } from '../../shared/requests-types'
-import {
-  createBodyAccumulator,
-  decodeResponseBody,
-  REQUEST_DISPLAY_BODY_BYTES
-} from './request-response-body'
+import { createBodyAccumulator, displayBodyLimit, responseBody } from './request-response-body'
 import { requestsSessionFetch } from './requests-session'
 
 // Past this the download stops; the size shown is what arrived.
@@ -66,7 +62,8 @@ export async function sendLocalRequest(
     redirect: 'follow',
     signal: options.signal
   })
-  const accumulator = createBodyAccumulator(options.bodyLimit ?? REQUEST_DISPLAY_BODY_BYTES)
+  const contentType = response.headers.get('content-type')
+  const accumulator = createBodyAccumulator(options.bodyLimit ?? displayBodyLimit(contentType))
   if (response.body) {
     const reader = response.body.getReader()
     for (;;) {
@@ -89,9 +86,6 @@ export async function sendLocalRequest(
     durationMs: elapsed(),
     sizeBytes: accumulator.total,
     headers,
-    body: {
-      text: decodeResponseBody(accumulator.bytes(), response.headers.get('content-type')),
-      truncated: accumulator.truncated
-    }
+    body: responseBody(accumulator.bytes(), contentType, accumulator.truncated)
   }
 }

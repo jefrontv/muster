@@ -15797,6 +15797,11 @@
           "copyCurl": "Copiar como cURL",
           "pasteCurl": "Pegar cURL",
           "exportHttp": "Exportar como archivo .http"
+        },
+        "RequestResponseImage": {
+          "alt": "Imagen de la respuesta",
+          "viewSource": "Ver código",
+          "viewImage": "Ver imagen"
         }
       },
       "lighthouse": {

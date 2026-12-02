@@ -15797,6 +15797,11 @@
           "copyCurl": "cURL としてコピー",
           "pasteCurl": "cURL を貼り付け",
           "exportHttp": ".http ファイルとして書き出す"
+        },
+        "RequestResponseImage": {
+          "alt": "レスポンス画像",
+          "viewSource": "ソースを表示",
+          "viewImage": "画像を表示"
         }
       },
       "lighthouse": {

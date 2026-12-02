@@ -15797,6 +15797,11 @@
           "copyCurl": "cURL로 복사",
           "pasteCurl": "cURL 붙여넣기",
           "exportHttp": ".http 파일로 내보내기"
+        },
+        "RequestResponseImage": {
+          "alt": "응답 이미지",
+          "viewSource": "소스 보기",
+          "viewImage": "이미지 보기"
         }
       },
       "lighthouse": {

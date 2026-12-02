@@ -66,6 +66,8 @@ export type RequestSendResult = {
     text: string
     /** True when the body was cut to the display limit. */
     truncated: boolean
+    /** A whole image response, for the tab to preview. */
+    image?: { mimeType: string; base64: string }
   }
   /** Set when the request never got a response (DNS, refused, timeout). */
   error?: string
