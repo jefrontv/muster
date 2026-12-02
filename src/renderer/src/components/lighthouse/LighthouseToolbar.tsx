@@ -70,7 +70,7 @@ function HistoryMenu({
           <ChevronDown />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-80 w-72 overflow-y-auto">
+      <DropdownMenuContent align="start" className="scrollbar-sleek max-h-80 w-72 overflow-y-auto">
         {runs.map((run) => (
           <DropdownMenuItem key={run.id} onSelect={() => onOpenRun(run)} className="gap-2 pl-8">
             {run.id === currentRunId ? <Check className="absolute left-2 size-3.5" /> : null}

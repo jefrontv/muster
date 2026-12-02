@@ -52,15 +52,13 @@ export function lighthouseCellText(
     return value ? 'Yes' : 'No'
   }
   if (typeof value === 'number') {
-    switch (valueType) {
-      case 'bytes':
-        return formatLighthouseBytes(value)
-      case 'ms':
-      case 'timespanMs':
-        return formatLighthouseMs(value)
-      default:
-        return roundTo(value, granularity)
+    if (valueType === 'bytes') {
+      return formatLighthouseBytes(value)
     }
+    if (valueType === 'ms' || valueType === 'timespanMs') {
+      return formatLighthouseMs(value)
+    }
+    return roundTo(value, granularity)
   }
   if (typeof value === 'string') {
     return value

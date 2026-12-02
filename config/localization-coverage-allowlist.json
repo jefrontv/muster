@@ -349,5 +349,103 @@
     "text": "Muster",
     "dynamic": false,
     "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/lighthouse/LighthouseOverview.tsx",
+    "kind": "jsx-text",
+    "text": "Lighthouse",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/lighthouse/LighthouseStartForm.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "https://example.com",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "emmet",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "abbreviation",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "html",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "css",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "jsx",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "expand",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "snippet",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "editor",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "font",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ligatures",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "fira code",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/general-editor-search.ts",
+    "kind": "object-property:keywords",
+    "text": "arrows",
+    "dynamic": false,
+    "count": 1
   }
 ]

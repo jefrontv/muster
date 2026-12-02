@@ -123,7 +123,7 @@ function RunView({
             onOpenRun={onOpenRun}
             onNewTest={onNewTest}
           />
-          <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>
+          <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto">{body}</div>
         </div>
       </LighthouseNotesContext.Provider>
     </LighthouseRunContext.Provider>
@@ -187,7 +187,7 @@ export default function LighthouseTab({
   if (!runId) {
     return (
       <div
-        className="h-full overflow-y-auto bg-editor-surface"
+        className="scrollbar-sleek h-full overflow-y-auto bg-editor-surface"
         data-testid="lighthouse-tab"
         data-file-id={fileId}
       >
