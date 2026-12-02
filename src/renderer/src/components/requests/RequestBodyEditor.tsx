@@ -3,18 +3,35 @@ import type React from 'react'
 import { useRef } from 'react'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { HttpMethod, RequestBody } from '../../../../shared/requests-types'
 import { methodAllowsBody } from '../../../../shared/request-message'
+import { RequestBodyCodeEditor } from './RequestBodyCodeEditor'
 import { RequestKeyValueRows } from './RequestKeyValueRows'
+import { responseLanguage } from './request-response-view'
 
 type BodyKind = RequestBody['kind']
 
 // Format names and MIME types read the same in every language.
 const JSON_LABEL = 'JSON'
 const DEFAULT_RAW_TYPE = 'text/plain'
+const RAW_TYPES = [
+  'text/plain',
+  'application/xml',
+  'text/xml',
+  'text/html',
+  'text/css',
+  'application/javascript',
+  'application/x-www-form-urlencoded',
+  'application/octet-stream'
+]
 
 type Props = {
   method: HttpMethod
@@ -58,34 +75,90 @@ export function RequestBodyEditor({ method, body, onChange }: Props): React.JSX.
     }
   }
   const problem = body.kind === 'json' ? jsonProblem(body.text) : null
+  const bodyLabel = translate('auto.components.requests.RequestBodyEditor.bodyText', 'Body')
+  const rawTypes =
+    body.kind === 'raw' && !RAW_TYPES.includes(body.contentType)
+      ? [body.contentType, ...RAW_TYPES]
+      : RAW_TYPES
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <ToggleGroup
-        type="single"
-        variant="segmented"
-        size="sm"
-        value={body.kind}
-        onValueChange={(value) => value && switchTo(value as BodyKind)}
-        className="w-72"
-      >
-        <ToggleGroupItem value="none">
-          {translate('auto.components.requests.RequestBodyEditor.none', 'None')}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="json">{JSON_LABEL}</ToggleGroupItem>
-        <ToggleGroupItem value="form">
-          {translate('auto.components.requests.RequestBodyEditor.form', 'Form')}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="raw">
-          {translate('auto.components.requests.RequestBodyEditor.raw', 'Raw')}
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <div className="flex min-h-8 items-center gap-2">
+        <ToggleGroup
+          type="single"
+          variant="segmented"
+          size="sm"
+          value={body.kind}
+          onValueChange={(value) => value && switchTo(value as BodyKind)}
+          className="w-72"
+        >
+          <ToggleGroupItem value="none">
+            {translate('auto.components.requests.RequestBodyEditor.none', 'None')}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="json">{JSON_LABEL}</ToggleGroupItem>
+          <ToggleGroupItem value="form">
+            {translate('auto.components.requests.RequestBodyEditor.form', 'Form')}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="raw">
+            {translate('auto.components.requests.RequestBodyEditor.raw', 'Raw')}
+          </ToggleGroupItem>
+        </ToggleGroup>
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          {body.kind === 'json' && problem ? (
+            <span className="truncate text-xs text-status-danger">{problem}</span>
+          ) : null}
+          {body.kind === 'json' ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              disabled={!body.text.trim() || jsonProblem(body.text.replace(/\{\{/g, '')) !== null}
+              onClick={() =>
+                onChange({ kind: 'json', text: JSON.stringify(JSON.parse(body.text), null, 2) })
+              }
+            >
+              {translate('auto.components.requests.RequestBodyEditor.format', 'Format')}
+            </Button>
+          ) : null}
+          {body.kind === 'raw' ? (
+            <Select
+              value={body.contentType}
+              onValueChange={(contentType) => onChange({ ...body, contentType })}
+            >
+              <SelectTrigger
+                size="sm"
+                className="font-mono text-xs"
+                aria-label={translate(
+                  'auto.components.requests.RequestBodyEditor.contentType',
+                  'Content type'
+                )}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {rawTypes.map((type) => (
+                  <SelectItem key={type} value={type} className="font-mono text-xs">
+                    {type}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
+        </div>
+      </div>
       {!methodAllowsBody(method) && body.kind !== 'none' ? (
         <p className="text-xs text-muted-foreground">
           {translate(
             'auto.components.requests.RequestBodyEditor.noBodyForMethod',
             '{{value0}} requests are sent without a body.',
             { value0: method }
+          )}
+        </p>
+      ) : null}
+      {body.kind === 'none' ? (
+        <p className="py-6 text-center text-xs text-muted-foreground">
+          {translate(
+            'auto.components.requests.RequestBodyEditor.noBody',
+            'This request has no body.'
           )}
         </p>
       ) : null}
@@ -103,43 +176,13 @@ export function RequestBodyEditor({ method, body, onChange }: Props): React.JSX.
           )}
         />
       ) : null}
-      {body.kind === 'raw' ? (
-        <Input
-          value={body.contentType}
-          onChange={(event) => onChange({ ...body, contentType: event.target.value })}
-          placeholder={DEFAULT_RAW_TYPE}
-          aria-label={translate(
-            'auto.components.requests.RequestBodyEditor.contentType',
-            'Content type'
-          )}
-          className="h-7 w-64 font-mono text-xs md:text-xs"
-          spellCheck={false}
-        />
-      ) : null}
       {body.kind === 'json' || body.kind === 'raw' ? (
-        <Textarea
+        <RequestBodyCodeEditor
           value={body.text}
-          onChange={(event) => onChange({ ...body, text: event.target.value })}
-          aria-invalid={problem ? true : undefined}
-          aria-label={translate('auto.components.requests.RequestBodyEditor.bodyText', 'Body')}
-          className="min-h-32 flex-1 resize-none font-mono text-xs"
-          spellCheck={false}
+          language={body.kind === 'json' ? 'json' : responseLanguage(body.contentType, body.text)}
+          onChange={(text) => onChange({ ...body, text })}
+          ariaLabel={bodyLabel}
         />
-      ) : null}
-      {body.kind === 'json' ? (
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="xs"
-            disabled={!body.text.trim() || jsonProblem(body.text.replace(/\{\{/g, '')) !== null}
-            onClick={() =>
-              onChange({ kind: 'json', text: JSON.stringify(JSON.parse(body.text), null, 2) })
-            }
-          >
-            {translate('auto.components.requests.RequestBodyEditor.format', 'Format')}
-          </Button>
-          {problem ? <span className="truncate text-xs text-status-danger">{problem}</span> : null}
-        </div>
       ) : null}
     </div>
   )

@@ -15738,7 +15738,8 @@
           "fieldValue": "値",
           "contentType": "コンテンツタイプ",
           "bodyText": "本文",
-          "format": "整形"
+          "format": "整形",
+          "noBody": "このリクエストには本文がありません。"
         },
         "RequestEditorPanels": {
           "name": "名前",

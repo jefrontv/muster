@@ -15738,7 +15738,8 @@
           "fieldValue": "值",
           "contentType": "内容类型",
           "bodyText": "正文",
-          "format": "格式化"
+          "format": "格式化",
+          "noBody": "此请求没有正文。"
         },
         "RequestEditorPanels": {
           "name": "名称",

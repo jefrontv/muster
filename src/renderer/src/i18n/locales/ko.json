@@ -15738,7 +15738,8 @@
           "fieldValue": "값",
           "contentType": "콘텐츠 유형",
           "bodyText": "본문",
-          "format": "서식 지정"
+          "format": "서식 지정",
+          "noBody": "이 요청에는 본문이 없습니다."
         },
         "RequestEditorPanels": {
           "name": "이름",

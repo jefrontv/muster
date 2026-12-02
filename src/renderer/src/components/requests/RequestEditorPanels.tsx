@@ -18,11 +18,30 @@ type Props = {
   onBodyChange: (body: RequestBody) => void
 }
 
+function TabBadge({ children }: { children: React.ReactNode }): React.JSX.Element {
+  return (
+    <span className="rounded-sm bg-foreground/[0.07] px-1 py-px text-2xs leading-none font-medium tabular-nums text-muted-foreground">
+      {children}
+    </span>
+  )
+}
+
+function bodyKindLabel(body: RequestBody): string | null {
+  switch (body.kind) {
+    case 'none':
+      return null
+    case 'json':
+      return 'JSON'
+    case 'form':
+      return translate('auto.components.requests.RequestBodyEditor.form', 'Form')
+    case 'raw':
+      return translate('auto.components.requests.RequestBodyEditor.raw', 'Raw')
+  }
+}
+
 function Count({ rows }: { rows: readonly { enabled: boolean }[] }): React.JSX.Element | null {
   const count = rows.filter((row) => row.enabled).length
-  return count > 0 ? (
-    <span className="text-2xs tabular-nums text-muted-foreground">{count}</span>
-  ) : null
+  return count > 0 ? <TabBadge>{count}</TabBadge> : null
 }
 
 export function RequestEditorPanels({
@@ -46,9 +65,7 @@ export function RequestEditorPanels({
         </TabsTrigger>
         <TabsTrigger value="body">
           {translate('auto.components.requests.RequestEditorPanels.body', 'Body')}
-          {draft.body.kind !== 'none' ? (
-            <span className="size-1.5 rounded-full bg-foreground/50" />
-          ) : null}
+          {bodyKindLabel(draft.body) ? <TabBadge>{bodyKindLabel(draft.body)}</TabBadge> : null}
         </TabsTrigger>
       </TabsList>
       <TabsContent value="params" className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">

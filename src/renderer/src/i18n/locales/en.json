@@ -15761,7 +15761,8 @@
           "fieldValue": "Value",
           "contentType": "Content type",
           "bodyText": "Body",
-          "format": "Format"
+          "format": "Format",
+          "noBody": "This request has no body."
         },
         "RequestEditorPanels": {
           "name": "Name",

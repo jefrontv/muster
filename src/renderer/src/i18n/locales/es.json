@@ -15738,7 +15738,8 @@
           "fieldValue": "Valor",
           "contentType": "Tipo de contenido",
           "bodyText": "Cuerpo",
-          "format": "Formatear"
+          "format": "Formatear",
+          "noBody": "Esta solicitud no tiene cuerpo."
         },
         "RequestEditorPanels": {
           "name": "Nombre",
