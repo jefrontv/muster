@@ -7,6 +7,7 @@ import { createRichMarkdownExtensions } from '../editor/rich-markdown-extensions
 import { createRichMarkdownEditorCodec } from '../editor/rich-markdown-source-transport'
 import { editorShortcutMatches } from '../editor/editor-shortcuts'
 import { getRichMarkdownCommentAtPos } from '../editor/rich-markdown-review-annotations'
+import { setRichMarkdownImageResolverContext } from '../editor/rich-markdown-image-context'
 import type { DiffComment } from '../../../../shared/types'
 
 export type PlanReviewEditorCallbacks = {
@@ -17,6 +18,7 @@ export type PlanReviewEditorCallbacks = {
   onBlur: () => void
   openPassageDraft: (requireLiveSelection: boolean) => boolean
   scrollCardIntoView: (commentId: string) => void
+  openImage: (image: HTMLImageElement) => void
 }
 
 function openExternalLink(event: MouseEvent): boolean {
@@ -35,11 +37,14 @@ function openExternalLink(event: MouseEvent): boolean {
 
 export function usePlanReviewEditor({
   content,
+  planPath,
   callbacks,
   commentsRef
 }: {
   /** Read once: a later prop change must not blow away in-progress typing. */
   content: string
+  /** Where relative image paths resolve from; null for a plan passed inline. */
+  planPath: string | null
   callbacks: PlanReviewEditorCallbacks
   commentsRef: MutableRefObject<readonly DiffComment[]>
 }): { editor: Editor | null; editorRef: MutableRefObject<Editor | null> } {
@@ -72,6 +77,11 @@ export function usePlanReviewEditor({
           if (openExternalLink(event)) {
             return true
           }
+          const image = (event.target as HTMLElement | null)?.closest('img')
+          if (image?.getAttribute('src')) {
+            callbacksRef.current.openImage(image)
+            return true
+          }
           const live = editorRef.current
           const hit = live ? getRichMarkdownCommentAtPos(live, commentsRef.current, 0, pos) : null
           if (hit) {
@@ -82,6 +92,9 @@ export function usePlanReviewEditor({
       },
       onCreate: ({ editor: created }) => {
         editorRef.current = created
+        if (planPath) {
+          setRichMarkdownImageResolverContext(created, { filePath: planPath })
+        }
         callbacksRef.current.onReady(created.getMarkdown())
       },
       onUpdate: ({ editor: updated }) => callbacksRef.current.onChange(updated.getMarkdown()),

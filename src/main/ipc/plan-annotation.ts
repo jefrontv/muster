@@ -6,6 +6,7 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import { getCanonicalUserDataPath } from '../persistence'
 import { savePlanAttachment } from '../sites/plan-annotation-attachments'
+import { authorizePlanImages } from '../sites/plan-review-image-access'
 import { notifyWhenUnfocused } from './muster-window-attention'
 import {
   isPlanAnnotationOnScreen,
@@ -63,6 +64,7 @@ function announce(request: PlanAnnotationRequest, evenWhenFocused: boolean): voi
 }
 
 function broadcast(request: PlanAnnotationRequest): void {
+  authorizePlanImages(request)
   sendToWindows(PLAN_ANNOTATION_REQUEST_CHANNEL, request)
   // A review behind the terminal is one the agent rightly thinks nobody saw.
   announce(request, false)
@@ -118,9 +120,11 @@ export function registerPlanAnnotationHandlers(): void {
 
   // Why: a window that opens after a review is already queued would otherwise never see it, and
   // the agent would wait out the full timeout for a modal that was never shown.
-  ipcMain.handle('planAnnotation:listPending', (): PlanAnnotationRequest[] =>
-    listPendingPlanAnnotations()
-  )
+  ipcMain.handle('planAnnotation:listPending', (): PlanAnnotationRequest[] => {
+    const pending = listPendingPlanAnnotations()
+    pending.forEach(authorizePlanImages)
+    return pending
+  })
 
   // A window placed the review; off screen (another project, Bots view) earns a notification.
   ipcMain.handle(

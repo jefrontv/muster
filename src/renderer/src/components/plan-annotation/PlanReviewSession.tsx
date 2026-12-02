@@ -176,6 +176,7 @@ export function PlanReviewSession({
         ) : (
           <PlanReviewEditor
             initialContent={editedContent ?? current.content}
+            planPath={current.planPath}
             notes={draft.notes}
             readable={readable}
             showTableOfContents={showTableOfContents}

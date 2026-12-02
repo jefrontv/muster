@@ -21,11 +21,13 @@ import { PlanReviewNoteLayer } from './PlanReviewNoteLayer'
 import { PlanReviewNotePopover } from './PlanReviewNotePopover'
 import { usePlanReviewAnnotations } from './use-plan-review-annotations'
 import { usePlanReviewEditor } from './use-plan-review-editor'
+import { PlanReviewImageLightbox, type PlanReviewImage } from './PlanReviewImageLightbox'
 import { usePlanReviewHeadingJump } from './use-plan-review-heading-jump'
 import { usePlanReviewHoverBlock } from './use-plan-review-hover-block'
 
 export function PlanReviewEditor({
   initialContent,
+  planPath,
   notes,
   readable,
   showTableOfContents,
@@ -38,6 +40,7 @@ export function PlanReviewEditor({
   onCloseTableOfContents
 }: {
   initialContent: string
+  planPath: string | null
   notes: readonly DraftNote[]
   /** Caps the line length; off gives the full width the markdown viewer uses. */
   readable: boolean
@@ -58,9 +61,11 @@ export function PlanReviewEditor({
   // The editor and the annotation hook each need the other; refs break the cycle.
   const annotationsRef = useRef<ReturnType<typeof usePlanReviewAnnotations> | null>(null)
   const commentsRef = useRef<readonly DiffComment[]>([])
+  const [viewer, setViewer] = useState<{ images: PlanReviewImage[]; index: number } | null>(null)
 
   const { editor, editorRef } = usePlanReviewEditor({
     content: initialContent,
+    planPath,
     commentsRef,
     callbacks: {
       onReady: (baseline) => {
@@ -75,7 +80,16 @@ export function PlanReviewEditor({
       onBlur: () => annotationsRef.current?.clearTarget(),
       openPassageDraft: (live) => annotationsRef.current?.openPassageDraft(live) ?? false,
       scrollCardIntoView: (id) =>
-        annotationsRef.current?.scrollRichMarkdownReviewNoteCardIntoView(id)
+        annotationsRef.current?.scrollRichMarkdownReviewNoteCardIntoView(id),
+      openImage: (target) => {
+        const shown = [...(editorRef.current?.view.dom.querySelectorAll('img') ?? [])].filter(
+          (image) => image.getAttribute('src')
+        )
+        setViewer({
+          images: shown.map((image) => ({ src: image.currentSrc || image.src, alt: image.alt })),
+          index: Math.max(0, shown.indexOf(target))
+        })
+      }
     }
   })
 
@@ -240,6 +254,12 @@ export function PlanReviewEditor({
         ) : null}
         <PlanReviewRailToggle annotations={annotations} />
       </div>
+      <PlanReviewImageLightbox
+        images={viewer?.images ?? []}
+        openIndex={viewer?.index ?? null}
+        onNavigate={(index) => setViewer((open) => (open ? { ...open, index } : open))}
+        onClose={() => setViewer(null)}
+      />
     </div>
   )
 }

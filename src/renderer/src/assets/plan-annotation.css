@@ -37,6 +37,10 @@
 }
 
 /* Long paths and identifiers break anywhere rather than overflow or split the line oddly. */
+.plan-review-shell .rich-markdown-editor img[src] {
+  cursor: zoom-in;
+}
+
 .plan-review-shell .rich-markdown-editor :not(pre) > code {
   overflow-wrap: anywhere;
 }
