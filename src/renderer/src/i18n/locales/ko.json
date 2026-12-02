@@ -15755,12 +15755,13 @@
           "none": "환경 없음",
           "edit": "환경 편집",
           "namePlaceholder": "환경 이름(예: Local)",
-          "hint": "요청에서 변수를 쓰려면 이름을 이중 중괄호로 감싸세요.",
+          "hint": "요청에서 {{value0}}을(를) 쓰면 변수 값으로 채워집니다.",
           "variable": "변수",
           "value": "값",
           "delete": "삭제",
           "new": "새 환경",
-          "save": "저장"
+          "save": "저장",
+          "cancel": "취소"
         },
         "RequestKeyValueRows": {
           "enable": "포함",

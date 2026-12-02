@@ -15755,12 +15755,13 @@
           "none": "Sin entorno",
           "edit": "Editar entorno",
           "namePlaceholder": "Nombre del entorno, p. ej. Local",
-          "hint": "Para usar una variable en una solicitud, escribe su nombre entre llaves dobles.",
+          "hint": "Las solicitudes rellenan una variable donde usen {{value0}}.",
           "variable": "Variable",
           "value": "Valor",
           "delete": "Eliminar",
           "new": "Nuevo entorno",
-          "save": "Guardar"
+          "save": "Guardar",
+          "cancel": "Cancelar"
         },
         "RequestKeyValueRows": {
           "enable": "Incluir",

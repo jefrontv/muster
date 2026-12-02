@@ -5,7 +5,6 @@ import { Plus, SlidersHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
@@ -136,23 +135,37 @@ export function RequestEnvironmentPicker({
             {active ? <SlidersHorizontal /> : <Plus />}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-[28rem] space-y-3">
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={translate(
-              'auto.components.requests.RequestEnvironmentPicker.namePlaceholder',
-              'Environment name, e.g. Local'
-            )}
-            className="h-8 text-sm"
-          />
-          <p className="text-xs text-muted-foreground">
-            {translate(
-              'auto.components.requests.RequestEnvironmentPicker.hint',
-              'Use a variable in a request by writing its name in double braces.'
-            )}
-          </p>
-          <div className="max-h-64 overflow-y-auto scrollbar-sleek">
+        <PopoverContent align="end" className="flex w-[30rem] flex-col p-0">
+          <div className="flex flex-col gap-1 px-3 pt-3 pb-2">
+            <input
+              autoFocus
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  void save()
+                }
+              }}
+              placeholder={translate(
+                'auto.components.requests.RequestEnvironmentPicker.namePlaceholder',
+                'Environment name, e.g. Local'
+              )}
+              aria-label={translate(
+                'auto.components.requests.RequestEnvironmentPicker.label',
+                'Environment'
+              )}
+              className="h-7 w-full min-w-0 bg-transparent text-sm font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground"
+              spellCheck={false}
+            />
+            <p className="text-xs text-muted-foreground">
+              {translate(
+                'auto.components.requests.RequestEnvironmentPicker.hint',
+                'Requests fill in a variable wherever they use {{value0}}.',
+                { value0: '{{name}}' }
+              )}
+            </p>
+          </div>
+          <div className="max-h-64 overflow-y-auto px-3 pb-3 scrollbar-sleek">
             <RequestKeyValueRows
               rows={rows}
               onChange={setRows}
@@ -167,32 +180,30 @@ export function RequestEnvironmentPicker({
               )}
             />
           </div>
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center gap-1 border-t border-border px-3 py-2">
             {target ? (
               <>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-destructive"
-                  onClick={() => void remove()}
-                >
-                  {translate('auto.components.requests.RequestEnvironmentPicker.delete', 'Delete')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="mr-auto"
-                  onClick={() => setCreating(true)}
-                >
+                <Button size="xs" variant="ghost" onClick={() => setCreating(true)}>
                   <Plus />
                   {translate(
                     'auto.components.requests.RequestEnvironmentPicker.new',
                     'New environment'
                   )}
                 </Button>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className="text-destructive"
+                  onClick={() => void remove()}
+                >
+                  {translate('auto.components.requests.RequestEnvironmentPicker.delete', 'Delete')}
+                </Button>
               </>
             ) : null}
-            <Button size="sm" onClick={() => void save()}>
+            <Button size="xs" variant="ghost" className="ml-auto" onClick={() => setOpen(false)}>
+              {translate('auto.components.requests.RequestEnvironmentPicker.cancel', 'Cancel')}
+            </Button>
+            <Button size="xs" onClick={() => void save()}>
               {translate('auto.components.requests.RequestEnvironmentPicker.save', 'Save')}
             </Button>
           </div>

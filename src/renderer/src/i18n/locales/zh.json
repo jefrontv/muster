@@ -15755,12 +15755,13 @@
           "none": "无环境",
           "edit": "编辑环境",
           "namePlaceholder": "环境名称，例如 Local",
-          "hint": "在请求中使用变量时，用双大括号括住变量名。",
+          "hint": "请求中使用 {{value0}} 的地方会填入变量值。",
           "variable": "变量",
           "value": "值",
           "delete": "删除",
           "new": "新建环境",
-          "save": "保存"
+          "save": "保存",
+          "cancel": "取消"
         },
         "RequestKeyValueRows": {
           "enable": "包含",

@@ -15755,12 +15755,13 @@
           "none": "環境なし",
           "edit": "環境を編集",
           "namePlaceholder": "環境名（例: Local）",
-          "hint": "変数をリクエストで使うには、名前を二重の波かっこで囲みます。",
+          "hint": "リクエスト内の {{value0}} は変数の値に置き換えられます。",
           "variable": "変数",
           "value": "値",
           "delete": "削除",
           "new": "新しい環境",
-          "save": "保存"
+          "save": "保存",
+          "cancel": "キャンセル"
         },
         "RequestKeyValueRows": {
           "enable": "含める",

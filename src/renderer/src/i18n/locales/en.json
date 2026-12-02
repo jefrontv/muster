@@ -15778,12 +15778,13 @@
           "none": "No environment",
           "edit": "Edit environment",
           "namePlaceholder": "Environment name, e.g. Local",
-          "hint": "Use a variable in a request by writing its name in double braces.",
+          "hint": "Requests fill in a variable wherever they use {{value0}}.",
           "variable": "Variable",
           "value": "Value",
           "delete": "Delete",
           "new": "New environment",
-          "save": "Save"
+          "save": "Save",
+          "cancel": "Cancel"
         },
         "RequestKeyValueRows": {
           "enable": "Include",
