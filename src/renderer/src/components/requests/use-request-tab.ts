@@ -13,7 +13,11 @@ import {
   savedRequestInput,
   type RequestDraft
 } from './request-draft'
-import { readRequestTabSession, writeRequestTabSession } from './request-tab-session'
+import {
+  readRequestTabSession,
+  takePendingRequestResponse,
+  writeRequestTabSession
+} from './request-tab-session'
 
 type Args = {
   fileId: string
@@ -88,7 +92,11 @@ export function useRequestTab(args: Args) {
       setDraft(draftFromSaved(saved))
     }
     savedRef.current = saved
-  }, [saved, loadedRequestId])
+    const pending = takePendingRequestResponse(fileId)
+    if (pending) {
+      setResponse(pending)
+    }
+  }, [saved, loadedRequestId, fileId])
 
   useEffect(() => {
     writeRequestTabSession(fileId, { draft, loadedRequestId, response, cleanDraft })
@@ -193,13 +201,14 @@ export function useRequestTab(args: Args) {
     sending,
     dirty: isDraftDirty(draft, baseline),
     blank: !requestId && !isDraftDirty(draft, null),
-    /** Shows another request in place, dropping the old response. */
     /** Replacing the draft loses nothing the user typed. */
     reusable: !isDraftDirty(draft, baseline) || draft === cleanDraft,
+    /** Shows another request in place, dropping the old response and saved link. */
     replaceDraft: (next: RequestDraft): void => {
       setDraft(next)
       setCleanDraft(next)
       setResponse(null)
+      setLoadedRequestId(null)
     },
     send,
     cancel,

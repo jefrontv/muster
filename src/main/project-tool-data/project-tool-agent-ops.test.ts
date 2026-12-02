@@ -77,11 +77,11 @@ describe('open_request', () => {
       tab: 'opened'
     })
     expect(tabs).toEqual([
-      { worktreeId: WORKTREE, kind: 'requests', requestId: saved.id, autoSend: false }
+      { worktreeId: WORKTREE, kind: 'requests', requestId: saved.id }
     ])
   })
 
-  it('sends once from the app and lets the tab replay only safe methods', async () => {
+  it('sends once from the app and hands the tab that response', async () => {
     const sends: RequestSendInput[] = []
     registerProjectToolServices({
       sendRequest: (input) => {
@@ -116,8 +116,9 @@ describe('open_request', () => {
       requestId: posted.request_id,
       method: 'POST'
     })
-    await run('open_request', { method: 'GET', url: 'https://x.test/a', send: 'true' })
-    expect(tabs.map((tab) => tab.autoSend)).toEqual([false, true])
+    expect(sends).toHaveLength(1)
+    expect(tabs[0].autoSend).toBeUndefined()
+    expect(tabs[0].response).toMatchObject({ status: 201, body: { text: '{"id":1}' } })
   })
 
   it('keeps the saved request when sending fails, and says when no window shows the tab', async () => {

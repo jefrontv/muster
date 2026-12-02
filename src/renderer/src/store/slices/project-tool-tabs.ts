@@ -18,6 +18,8 @@ export type OpenRequestTabOptions = {
   /** An open Requests tab to focus instead of opening a new one. */
   fileId?: string
   targetGroupId?: string
+  /** Opens without taking focus and marks the tab with a pulsing dot (agents). */
+  background?: boolean
 }
 
 export type OpenLighthouseTabOptions = {
@@ -26,10 +28,12 @@ export type OpenLighthouseTabOptions = {
   /** URL to prefill when no run is given. */
   url?: string
   targetGroupId?: string
+  background?: boolean
 }
 
 export type ProjectToolTabPatch = {
-  requestId?: string
+  /** null detaches the tab from its saved request. */
+  requestId?: string | null
   autoSend?: boolean
   runId?: string
   url?: string
@@ -59,9 +63,11 @@ function findToolTabFile(
 
 function applyPatch(toolTab: ProjectToolTabState, patch: ProjectToolTabPatch): ProjectToolTabState {
   if (toolTab.kind === 'requests') {
+    const { requestId: current, ...rest } = toolTab
+    const requestId = patch.requestId === undefined ? current : (patch.requestId ?? undefined)
     return {
-      ...toolTab,
-      ...(patch.requestId !== undefined ? { requestId: patch.requestId } : {}),
+      ...rest,
+      ...(requestId ? { requestId } : {}),
       ...(patch.autoSend !== undefined ? { autoSend: patch.autoSend } : {})
     }
   }
@@ -80,9 +86,43 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
     worktreeId: string,
     toolTab: ProjectToolTabState,
     existingId: string | null,
-    targetGroupId: string | undefined
+    targetGroupId: string | undefined,
+    background = false
   ): string {
     const id = existingId ?? buildProjectToolTabId(worktreeId, toolTab.kind)
+    const label = () =>
+      get().openFiles.find((f) => f.id === id)?.relativePath ??
+      defaultProjectToolTabLabel(toolTab.kind)
+    if (background) {
+      if (!existingId) {
+        set((s) => ({
+          openFiles: [
+            ...s.openFiles,
+            buildProjectToolTabFile(
+              id,
+              worktreeId,
+              toolTab,
+              defaultProjectToolTabLabel(toolTab.kind)
+            )
+          ]
+        }))
+      }
+      const tabId = openWorkspaceEditorItem(
+        get(),
+        id,
+        worktreeId,
+        label(),
+        toolTab.kind,
+        false,
+        targetGroupId,
+        false
+      )
+      // Why: the tab being looked at updates live, so only a hidden one needs the dot.
+      if (get().activeFileId !== id) {
+        get().setTabAttention(tabId, 'ready')
+      }
+      return id
+    }
     set((s) => ({
       openFiles: existingId
         ? s.openFiles
@@ -100,10 +140,7 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
       activeFileIdByWorktree: { ...s.activeFileIdByWorktree, [worktreeId]: id },
       activeTabTypeByWorktree: { ...s.activeTabTypeByWorktree, [worktreeId]: 'editor' }
     }))
-    const label =
-      get().openFiles.find((f) => f.id === id)?.relativePath ??
-      defaultProjectToolTabLabel(toolTab.kind)
-    openWorkspaceEditorItem(get(), id, worktreeId, label, toolTab.kind, false, targetGroupId)
+    openWorkspaceEditorItem(get(), id, worktreeId, label(), toolTab.kind, false, targetGroupId)
     return id
   }
 
@@ -132,7 +169,8 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
           ...(options?.autoSend ? { autoSend: true } : {})
         },
         existingId,
-        options?.targetGroupId
+        options?.targetGroupId,
+        options?.background
       )
       if (existingId && options?.autoSend) {
         get().updateProjectToolTab(existingId, { autoSend: true })
@@ -153,7 +191,8 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
           ...(options?.url ? { url: options.url } : {})
         },
         existingId,
-        options?.targetGroupId
+        options?.targetGroupId,
+        options?.background
       )
     },
 

@@ -823,7 +823,8 @@ export const createTabsSlice: StateCreator<AppState, [], [], TabsSlice> = (set, 
     findTabByEntityInGroup(get().unifiedTabsByWorktree, worktreeId, groupId, entityId, contentType),
 
   activateTab: (tabId, opts) => {
-    if (findTabAndWorktree(get().unifiedTabsByWorktree, tabId)?.tab.attention === 'changed') {
+    const attention = findTabAndWorktree(get().unifiedTabsByWorktree, tabId)?.tab.attention
+    if (attention === 'changed' || attention === 'ready') {
       get().setTabAttention(tabId, null)
     }
     set((state) => {

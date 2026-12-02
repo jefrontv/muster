@@ -13,6 +13,18 @@ export type RequestTabSession = {
 
 const MAX_SESSIONS = 50
 const sessions = new Map<string, RequestTabSession>()
+// An agent's response waiting for its tab to load the request, so the tab shows it without resending.
+const pendingResponses = new Map<string, RequestSendResult>()
+
+export function setPendingRequestResponse(fileId: string, response: RequestSendResult): void {
+  pendingResponses.set(fileId, response)
+}
+
+export function takePendingRequestResponse(fileId: string): RequestSendResult | null {
+  const response = pendingResponses.get(fileId) ?? null
+  pendingResponses.delete(fileId)
+  return response
+}
 
 export function readRequestTabSession(fileId: string): RequestTabSession | null {
   return sessions.get(fileId) ?? null

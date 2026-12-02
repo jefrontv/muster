@@ -855,7 +855,8 @@ export type Tab = {
   attention?: TabAttention
 }
 
-export type TabAttention = 'review' | 'changed'
+/** ready: an agent opened or updated the tab in the background. */
+export type TabAttention = 'review' | 'changed' | 'ready'
 
 export type TabGroup = {
   id: string

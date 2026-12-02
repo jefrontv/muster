@@ -2,6 +2,7 @@ import { getEditorDisplayLabel } from '@/components/editor/editor-labels'
 import { translate } from '@/i18n/i18n'
 import { basename } from '@/lib/path'
 import type { OpenFile } from '@/store/slices/editor'
+import type { TabAttention } from '../../../../shared/types'
 
 // Why: must match projectPagesTabLabel and planReviewTabLabel; the round-trip test pins them.
 const PAGES_PREFIX = 'Pages: '
@@ -81,7 +82,7 @@ export function getTabAccessibleName(
   label: string,
   state: {
     isDirty?: boolean
-    attention?: 'review' | 'changed' | null
+    attention?: TabAttention | null
     isPinned?: boolean
     isPreview?: boolean
     hasUnreadActivity?: boolean
@@ -95,6 +96,8 @@ export function getTabAccessibleName(
     parts.push(translate('auto.components.tab.bar.tabStripLabels.a11yReview', 'needs review'))
   } else if (state.attention === 'changed') {
     parts.push(translate('auto.components.tab.bar.tabStripLabels.a11yChanged', 'changed'))
+  } else if (state.attention === 'ready') {
+    parts.push(translate('auto.components.tab.bar.tabStripLabels.a11yReady', 'new from an agent'))
   }
   if (state.hasUnreadActivity) {
     parts.push(translate('auto.components.tab.bar.tabStripLabels.a11yActivity', 'new activity'))

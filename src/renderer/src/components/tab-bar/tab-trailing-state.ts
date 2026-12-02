@@ -1,6 +1,6 @@
 import type { TabAttention } from '../../../../shared/types'
 
-export type TabTrailingIndicator = 'review' | 'dirty' | 'changed' | 'pinned'
+export type TabTrailingIndicator = 'review' | 'ready' | 'dirty' | 'changed' | 'pinned'
 export type TabCloseVisibility = 'always' | 'hover' | 'never'
 
 export type TabTrailingState = {
@@ -24,8 +24,8 @@ export function resolveTabTrailingState({
     return { indicator: 'pinned', close: 'never' }
   }
   const indicator: TabTrailingIndicator | null =
-    attention === 'review'
-      ? 'review'
+    attention === 'review' || attention === 'ready'
+      ? attention
       : isDirty
         ? 'dirty'
         : attention === 'changed'

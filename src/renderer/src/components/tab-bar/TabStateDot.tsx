@@ -15,6 +15,7 @@ export function useTabAttention(
 
 const DOT_CLASSES: Record<Exclude<TabTrailingIndicator, 'pinned'>, string> = {
   review: 'size-2 bg-status-attention motion-safe:animate-pulse',
+  ready: 'size-2 bg-status-info motion-safe:animate-pulse',
   dirty: 'size-1.5 bg-foreground/70',
   changed: 'size-1.5 bg-status-attention'
 }

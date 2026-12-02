@@ -8,15 +8,16 @@ import {
 } from '../../shared/request-secret-variables'
 import { applyRequestVariables, unresolvedRequestVariables } from '../../shared/request-variables'
 import type {
-  HttpMethod,
   RequestBody,
   RequestEnvironment,
   RequestHistoryEntry,
+  RequestSendResult,
   SavedRequest
 } from '../../shared/requests-types'
 import { tabStatus, type AgentArgs, type AgentContext } from './project-tool-agent-context'
 import {
   parseAgentRequestDraft,
+  type AgentRequestDraft,
   ProjectToolAgentInputError,
   readFlag,
   requireRecordId
@@ -25,8 +26,6 @@ import { compactSendResult } from './project-tool-agent-results'
 import { parseEnvironmentUpdate } from './project-tool-request-input'
 
 const AGENT_SEND_TIMEOUT_MS = 20_000
-// The tab re-sends on open only for methods that are safe to repeat.
-const REPLAYABLE_METHODS = new Set<HttpMethod>(['GET', 'HEAD', 'OPTIONS'])
 
 function findEnvironment(ctx: AgentContext, ref: string): RequestEnvironment | null {
   const key = ref.trim().toLowerCase()
@@ -101,6 +100,44 @@ function describeHistory(entry: RequestHistoryEntry): Record<string, unknown> {
   }
 }
 
+async function sendForAgent(
+  ctx: AgentContext,
+  requestId: string,
+  draft: AgentRequestDraft,
+  environment: RequestEnvironment | null
+): Promise<{ response: RequestSendResult } | { error: string }> {
+  const variables = environment?.variables ?? {}
+  const parts = {
+    url: draft.url,
+    headers: draft.headers,
+    queryParams: draft.queryParams,
+    body: draft.body
+  }
+  const publicVariables = hideSecretVariables(
+    variables,
+    secretVariableNames(environment?.secretNames),
+    null
+  )
+  try {
+    const response = await ctx.deps.service('sendRequest')({
+      sendId: (ctx.deps.newId ?? randomUUID)(),
+      worktreeId: ctx.caller.worktreeId,
+      projectId: ctx.projectId,
+      requestId,
+      method: draft.method,
+      ...applyRequestVariables(parts, variables),
+      historyUrl: buildRequestMessage({
+        method: draft.method,
+        ...applyRequestVariables(parts, publicVariables)
+      }).url,
+      timeoutMs: AGENT_SEND_TIMEOUT_MS
+    })
+    return { response }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
 export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<unknown> {
   const existing = savedRequest(ctx, args)
   const draft = parseAgentRequestDraft(args, existing ?? undefined)
@@ -120,6 +157,8 @@ export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<u
   })
   const variables = environment?.variables ?? {}
   const unresolved = unresolvedRequestVariables(draft, variables)
+  // Why: sending first lets the tab show this response instead of sending a second time.
+  const outcome = send ? await sendForAgent(ctx, saved.id, draft, environment) : null
   const result: Record<string, unknown> = {
     request_id: saved.id,
     name: saved.name,
@@ -131,42 +170,16 @@ export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<u
     tab: tabStatus(ctx, {
       kind: 'requests',
       requestId: saved.id,
-      autoSend: send && REPLAYABLE_METHODS.has(draft.method),
+      ...(outcome && 'response' in outcome ? { response: outcome.response } : {}),
       ...(environment ? { environment: { projectId: ctx.projectId, id: environment.id } } : {})
     })
   }
-  if (!send) {
+  if (!outcome) {
     return result
   }
-  const parts = {
-    url: draft.url,
-    headers: draft.headers,
-    queryParams: draft.queryParams,
-    body: draft.body
-  }
-  const publicVariables = hideSecretVariables(
-    variables,
-    secretVariableNames(environment?.secretNames),
-    null
-  )
-  try {
-    const response = await ctx.deps.service('sendRequest')({
-      sendId: (ctx.deps.newId ?? randomUUID)(),
-      worktreeId: ctx.caller.worktreeId,
-      projectId: ctx.projectId,
-      requestId: saved.id,
-      method: draft.method,
-      ...applyRequestVariables(parts, variables),
-      historyUrl: buildRequestMessage({
-        method: draft.method,
-        ...applyRequestVariables(parts, publicVariables)
-      }).url,
-      timeoutMs: AGENT_SEND_TIMEOUT_MS
-    })
-    return { ...result, response: compactSendResult(response) }
-  } catch (error) {
-    return { ...result, send_error: error instanceof Error ? error.message : String(error) }
-  }
+  return 'response' in outcome
+    ? { ...result, response: compactSendResult(outcome.response) }
+    : { ...result, send_error: outcome.error }
 }
 
 export function listRequests(ctx: AgentContext, args: AgentArgs): unknown {

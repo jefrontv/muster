@@ -775,7 +775,8 @@ export function openWorkspaceEditorItem(
   label: string,
   contentType: EditorFamilyContentType,
   isPreview?: boolean,
-  targetGroupId?: string
+  targetGroupId?: string,
+  activate = true
 ): string {
   const resolvedGroupId = resolveEditorOpenTargetGroupId(state, worktreeId, targetGroupId)
   if (resolvedGroupId) {
@@ -787,7 +788,9 @@ export function openWorkspaceEditorItem(
     )
     if (existing) {
       // Why: sidebar preview reopens focus the tab without promoting it; explicit activation still promotes previews by default.
-      state.activateTab?.(existing.id, { preservePreview: isPreview })
+      if (activate) {
+        state.activateTab?.(existing.id, { preservePreview: isPreview })
+      }
       return existing.id
     }
   }
@@ -795,6 +798,7 @@ export function openWorkspaceEditorItem(
     entityId: fileId,
     label,
     isPreview,
+    ...(activate ? {} : { activate: false }),
     ...(resolvedGroupId ? { targetGroupId: resolvedGroupId } : {})
   })
   return created?.id ?? fileId

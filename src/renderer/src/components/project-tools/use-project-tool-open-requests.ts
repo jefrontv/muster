@@ -1,7 +1,10 @@
-// Opens the Requests and Lighthouse tabs that agents ask for through the main process.
+// Opens the tabs agents ask for in the background, with a dot, so the user's current tab stays put.
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
-import { writeActiveEnvironmentId } from '../requests/request-tab-session'
+import {
+  setPendingRequestResponse,
+  writeActiveEnvironmentId
+} from '../requests/request-tab-session'
 
 export function useProjectToolOpenRequests(): void {
   useEffect(
@@ -12,13 +15,21 @@ export function useProjectToolOpenRequests(): void {
           if (request.environment) {
             writeActiveEnvironmentId(request.environment.projectId, request.environment.id)
           }
-          state.openRequestTab(request.worktreeId, {
+          const fileId = state.openRequestTab(request.worktreeId, {
             requestId: request.requestId,
-            autoSend: request.autoSend
+            autoSend: request.autoSend,
+            background: true
           })
+          if (request.response) {
+            setPendingRequestResponse(fileId, request.response)
+          }
           return
         }
-        state.openLighthouseTab(request.worktreeId, { runId: request.runId, url: request.url })
+        state.openLighthouseTab(request.worktreeId, {
+          runId: request.runId,
+          url: request.url,
+          background: true
+        })
       }),
     []
   )

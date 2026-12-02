@@ -50,6 +50,8 @@ export function getEditorTabTooltipDetails({
     details.push(translate('auto.components.tab.bar.editorTabTooltip.review', 'Needs review'))
   } else if (attention === 'changed') {
     details.push(translate('auto.components.tab.bar.editorTabTooltip.changed', 'Changed'))
+  } else if (attention === 'ready') {
+    details.push(translate('auto.components.tab.bar.editorTabTooltip.ready', 'New from an agent'))
   }
   return details
 }

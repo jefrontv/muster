@@ -33,6 +33,26 @@ function toolTabs(store: StoreApi<AppState>, contentType: 'requests' | 'lighthou
 }
 
 describe('project tool tabs', () => {
+  it('opens an agent tab in the background with a ready dot that clears on activation', () => {
+    const store = createTestStore()
+    const mine = store.getState().openRequestTab('wt-1')
+    const agent = store.getState().openRequestTab('wt-1', { background: true })
+    expect(store.getState().activeFileId).toBe(mine)
+    const [, agentTab] = toolTabs(store, 'requests')
+    expect(agentTab.entityId).toBe(agent)
+    expect(agentTab.attention).toBe('ready')
+    store.getState().activateTab(agentTab.id)
+    expect(toolTabs(store, 'requests')[1].attention).toBeUndefined()
+  })
+
+  it('detaches a Requests tab from its saved request', () => {
+    const store = createTestStore()
+    const id = store.getState().openRequestTab('wt-1', { requestId: 'req-1' })
+    store.getState().updateProjectToolTab(id, { requestId: null })
+    const file = store.getState().openFiles.find((f) => f.id === id)
+    expect(file?.toolTab).toEqual({ kind: 'requests' })
+  })
+
   it('opens a new Requests tab on every call without a request id', () => {
     const store = createTestStore()
     const first = store.getState().openRequestTab('wt-1')
