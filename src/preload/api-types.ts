@@ -178,6 +178,8 @@ import type {
 import type { MobileRelayStatus } from '../shared/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../shared/mobile-pairing-connection-mode'
 import type { SshMutationExpectation } from '../shared/ssh-types'
+import type { RequestsApi } from '../shared/requests-api-types'
+import type { LighthouseApi } from '../shared/lighthouse-api-types'
 import type {
   CreateLocalOrcaProfileArgs,
   CreateLocalOrcaProfileResult,
@@ -2211,6 +2213,8 @@ export type PreloadApi = {
   taskDrafts: TaskDraftsApi
   projectPages: ProjectPagesApi
   projectToolData: ProjectToolDataApi
+  requests: RequestsApi
+  lighthouse: LighthouseApi
   planAnnotation: PlanAnnotationApi
   siteSetupApproval: SiteSetupApprovalApi
   siteSetupAgent: SiteSetupAgentApi

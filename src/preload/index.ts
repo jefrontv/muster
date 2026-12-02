@@ -40,6 +40,8 @@ import type {
 import type { MobileRelayStatus } from '../shared/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../shared/mobile-pairing-connection-mode'
 import type { SshMutationExpectation } from '../shared/ssh-types'
+import { REQUESTS_IPC } from '../shared/requests-api-types'
+import { LIGHTHOUSE_IPC } from '../shared/lighthouse-api-types'
 import type {
   BaseRefSearchResult,
   BaseRefDefaultResult,
@@ -1085,6 +1087,31 @@ const api = {
       return () => ipcRenderer.removeListener('projectToolData:changed', listener)
     }
   } satisfies PreloadApi['projectToolData'],
+
+  requests: {
+    send: (input) => ipcRenderer.invoke(REQUESTS_IPC.send, input),
+    cancel: (sendId) => ipcRenderer.invoke(REQUESTS_IPC.cancel, sendId)
+  } satisfies PreloadApi['requests'],
+
+  lighthouse: {
+    start: (input) => ipcRenderer.invoke(LIGHTHOUSE_IPC.start, input),
+    cancel: (projectId, runId) => ipcRenderer.invoke(LIGHTHOUSE_IPC.cancel, projectId, runId),
+    overview: (projectId, runId) => ipcRenderer.invoke(LIGHTHOUSE_IPC.overview, projectId, runId),
+    audit: (projectId, runId, auditId) =>
+      ipcRenderer.invoke(LIGHTHOUSE_IPC.audit, projectId, runId, auditId),
+    reportPath: (projectId, runId, format) =>
+      ipcRenderer.invoke(LIGHTHOUSE_IPC.reportPath, projectId, runId, format),
+    saveReportToProject: (projectId, runId, worktreeId) =>
+      ipcRenderer.invoke(LIGHTHOUSE_IPC.saveReportToProject, projectId, runId, worktreeId),
+    onProgress: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        progress: Parameters<typeof callback>[0]
+      ): void => callback(progress)
+      ipcRenderer.on(LIGHTHOUSE_IPC.progress, listener)
+      return () => ipcRenderer.removeListener(LIGHTHOUSE_IPC.progress, listener)
+    }
+  } satisfies PreloadApi['lighthouse'],
 
   taskDrafts: {
     list: (status) => ipcRenderer.invoke('taskDrafts:list', status),

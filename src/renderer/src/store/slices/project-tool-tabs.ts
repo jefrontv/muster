@@ -13,6 +13,8 @@ import {
 export type OpenRequestTabOptions = {
   /** A saved request; an open tab already showing it is focused instead. */
   requestId?: string
+  /** The tab sends once when it opens, for agent demos. */
+  autoSend?: boolean
   targetGroupId?: string
 }
 
@@ -26,6 +28,7 @@ export type OpenLighthouseTabOptions = {
 
 export type ProjectToolTabPatch = {
   requestId?: string
+  autoSend?: boolean
   runId?: string
   url?: string
   label?: string
@@ -54,7 +57,11 @@ function findToolTabFile(
 
 function applyPatch(toolTab: ProjectToolTabState, patch: ProjectToolTabPatch): ProjectToolTabState {
   if (toolTab.kind === 'requests') {
-    return patch.requestId === undefined ? toolTab : { ...toolTab, requestId: patch.requestId }
+    return {
+      ...toolTab,
+      ...(patch.requestId !== undefined ? { requestId: patch.requestId } : {}),
+      ...(patch.autoSend !== undefined ? { autoSend: patch.autoSend } : {})
+    }
   }
   return {
     ...toolTab,
@@ -108,12 +115,20 @@ export const createProjectToolTabsSlice: StateCreator<AppState, [], [], ProjectT
             (t) => t.kind === 'requests' && t.requestId === requestId
           )
         : null
-      return openToolTab(
+      const id = openToolTab(
         worktreeId,
-        { kind: 'requests', ...(requestId ? { requestId } : {}) },
+        {
+          kind: 'requests',
+          ...(requestId ? { requestId } : {}),
+          ...(options?.autoSend ? { autoSend: true } : {})
+        },
         existingId,
         options?.targetGroupId
       )
+      if (existingId && options?.autoSend) {
+        get().updateProjectToolTab(existingId, { autoSend: true })
+      }
+      return id
     },
 
     openLighthouseTab: (worktreeId, options) => {
