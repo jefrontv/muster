@@ -19,6 +19,8 @@ Plan Review:
 Requests and Lighthouse:
   request open              Open a filled-in HTTP request in a Muster Requests tab
   request send              Open a request in a Requests tab, send it, and print the response
+  request list              List the project's saved requests, environments and recent sends
+  request env               Create or update a Requests environment
   lighthouse run            Run Lighthouse on a URL in a Muster Lighthouse tab and print the scores
   lighthouse status         Wait for a Lighthouse run and print its scores
   lighthouse note           Add a Markdown note to a Lighthouse run, audit or metric

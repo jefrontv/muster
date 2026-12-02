@@ -23,6 +23,7 @@ import {
 import { exportRequestToWorkspace, requestHttpFileContent } from './request-http-export'
 import {
   findReusableRequestTab,
+  ACTIVE_ENVIRONMENT_EVENT,
   readActiveEnvironmentId,
   writeActiveEnvironmentId,
   writeRequestTabSession
@@ -59,7 +60,17 @@ export default function RequestsTab({
   const history = useProjectToolRecords(projectId, 'request-history')
   const environments = useProjectToolRecords(projectId, 'request-environments')
   const [environmentId, setEnvironmentId] = useState(() => readActiveEnvironmentId(projectId))
-  useEffect(() => setEnvironmentId(readActiveEnvironmentId(projectId)), [projectId])
+  useEffect(() => {
+    setEnvironmentId(readActiveEnvironmentId(projectId))
+    const follow = (event: Event): void => {
+      const detail = (event as CustomEvent<{ projectId: string; id: string | null }>).detail
+      if (detail.projectId === projectId) {
+        setEnvironmentId(detail.id)
+      }
+    }
+    window.addEventListener(ACTIVE_ENVIRONMENT_EVENT, follow)
+    return () => window.removeEventListener(ACTIVE_ENVIRONMENT_EVENT, follow)
+  }, [projectId])
   const environment = environments.records.find((e) => e.id === environmentId) ?? null
   const variables = useMemo(() => environment?.variables ?? {}, [environment])
   const secretNames = useMemo(() => secretVariableNames(environment?.secretNames), [environment])

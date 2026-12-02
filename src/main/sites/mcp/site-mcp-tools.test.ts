@@ -178,6 +178,8 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   open_request: { method: 'GET', url: 'https://acme.example.com/wp-json/' },
   run_lighthouse: { url: 'https://acme.example.com', wait_seconds: 0 },
   list_lighthouse_runs: {},
+  list_requests: {},
+  set_request_environment: { name: 'Local' },
   get_lighthouse_audit: { run_id: 'run-1', audit_id: 'render-blocking-resources' },
   add_lighthouse_note: { run_id: 'run-1', target: 'run', markdown: 'x' },
   set_lighthouse_summary: { run_id: 'run-1', markdown: 'x' }
@@ -210,8 +212,8 @@ describe('site MCP tool table', () => {
     const all = listSiteMcpToolDescriptors()
     const bytes = (tools: typeof all): number => Buffer.byteLength(JSON.stringify(tools), 'utf8')
     // Pages tools only appear once the user turns Pages on, so they get their own budget.
-    // The three task draft tools take about 2 KB of this, the six Requests and Lighthouse tools about 2 KB.
-    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(52_000)
+    // The three task draft tools take about 2 KB of this, the eight Requests and Lighthouse tools about 3 KB.
+    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(53_000)
     // Twenty-six pages tools (four for diagrams, three for comments, one each for Trash and grep), each with the project selector and argument aliases.
     expect(bytes(all.filter((tool) => pages.has(tool.name)))).toBeLessThan(15_500)
   })

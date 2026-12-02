@@ -44,7 +44,7 @@ function fail(message: string): never {
   throw new ProjectToolAgentInputError(message)
 }
 
-function optionalText(args: Args, key: string, max = 200): string {
+export function optionalText(args: Args, key: string, max = 200): string {
   const value = args[key]
   if (value === undefined || value === null) {
     return ''
@@ -103,7 +103,7 @@ function cell(value: unknown, label: string): string {
 }
 
 /** A {name: value} map or a [{name, value, enabled?}] list. */
-function parseRows(value: unknown, key: string): RequestHeader[] {
+export function parseRows(value: unknown, key: string): RequestHeader[] {
   if (value === undefined || value === null) {
     return []
   }
@@ -196,27 +196,29 @@ function defaultRequestName(method: HttpMethod, url: string): string {
   return `${method} ${path}`.slice(0, 120)
 }
 
-export function parseAgentRequestDraft(args: Args): AgentRequestDraft {
-  const method = (optionalText(args, 'method') || 'GET').toUpperCase() as HttpMethod
+/** With `base` (an update), fields the agent leaves out keep their saved values. */
+export function parseAgentRequestDraft(args: Args, base?: AgentRequestDraft): AgentRequestDraft {
+  const keep = (key: string): boolean => base !== undefined && args[key] === undefined
+  const method = (optionalText(args, 'method') || base?.method || 'GET').toUpperCase() as HttpMethod
   if (!HTTP_METHODS.includes(method)) {
     fail(`'method' must be one of ${HTTP_METHODS.join(', ')}.`)
   }
-  const url = requestUrl(args.url)
-  const body = parseBody(args.body)
+  const url = base && keep('url') ? base.url : requestUrl(args.url)
+  const body = base && keep('body') ? base.body : parseBody(args.body)
   if ((method === 'GET' || method === 'HEAD') && body.kind !== 'none') {
     fail(`A ${method} request cannot carry a body.`)
   }
   return {
-    name: optionalText(args, 'name', 120) || defaultRequestName(method, url),
+    name: optionalText(args, 'name', 120) || base?.name || defaultRequestName(method, url),
     method,
     url,
-    headers: parseRows(args.headers, 'headers'),
-    queryParams: parseRows(args.query, 'query'),
+    headers: base && keep('headers') ? base.headers : parseRows(args.headers, 'headers'),
+    queryParams: base && keep('query') ? base.queryParams : parseRows(args.query, 'query'),
     body
   }
 }
 
-function listOrCsv(value: unknown, key: string): string[] {
+export function listOrCsv(value: unknown, key: string): string[] {
   if (value === undefined || value === null || value === '') {
     return []
   }

@@ -1,61 +1,36 @@
 // The Requests and Lighthouse operations agents run, answered in the app for the MCP bridge and the CLI.
-import { randomUUID } from 'node:crypto'
-import type { ProjectToolOpenTabRequest } from '../../shared/project-tool-open-tab-types'
 import type { ProjectToolDataResult } from '../../shared/project-tool-data-types'
 import type { LighthouseAuthor, LighthouseRunRecord } from '../../shared/lighthouse-types'
-import type { HttpMethod } from '../../shared/requests-types'
 import {
   describeNoteTarget,
-  parseAgentRequestDraft,
   parseLighthouseNoteTarget,
   parseLighthouseStart,
   ProjectToolAgentInputError,
-  readFlag,
   requireMarkdown,
   requireRecordId
 } from './project-tool-agent-input'
 import {
   compactAuditDetail,
   compactLighthouseRun,
-  compactRunRow,
-  compactSendResult
+  compactRunRow
 } from './project-tool-agent-results'
-import {
-  resolveProjectToolCaller,
-  type ProjectToolAgentSource,
-  type ProjectToolCaller,
-  type ProjectToolWorkspaces
-} from './project-tool-agent-caller'
-import type { ProjectToolDataStore } from './project-tool-data-store'
-import type { ProjectToolServices } from './project-tool-services'
+import { resolveProjectToolCaller, type ProjectToolAgentSource } from './project-tool-agent-caller'
 import type { ProjectToolAgentOp } from './project-tool-agent-op-names'
+import {
+  tabStatus,
+  type AgentArgs,
+  type AgentContext,
+  type ProjectToolAgentDeps
+} from './project-tool-agent-context'
+import { listRequests, openRequest, setRequestEnvironment } from './project-tool-request-ops'
+
+export type { ProjectToolAgentDeps } from './project-tool-agent-context'
+
+type Args = AgentArgs
+type Context = AgentContext
 
 /** One bridge or RPC call holds at most this long; callers loop for longer waits. */
 export const LIGHTHOUSE_WAIT_SLICE_MAX_MS = 15_000
-
-const AGENT_SEND_TIMEOUT_MS = 20_000
-// The tab re-sends on open only for methods that are safe to repeat.
-const REPLAYABLE_METHODS = new Set<HttpMethod>(['GET', 'HEAD', 'OPTIONS'])
-
-export type ProjectToolAgentDeps = {
-  data: Pick<ProjectToolDataStore, 'get' | 'list' | 'save'>
-  service: <K extends keyof ProjectToolServices>(name: K) => ProjectToolServices[K]
-  workspaces: () => Promise<ProjectToolWorkspaces>
-  /** False when no Muster window can show the tab. */
-  openTab: (request: ProjectToolOpenTabRequest) => boolean
-  now?: () => number
-  newId?: () => string
-}
-
-type Args = Record<string, unknown>
-
-type Context = {
-  deps: ProjectToolAgentDeps
-  caller: ProjectToolCaller
-  projectId: string
-  source: ProjectToolAgentSource
-  now: number
-}
 
 function unwrap<T>(result: ProjectToolDataResult<T>): T {
   if (!result.ok) {
@@ -65,15 +40,6 @@ function unwrap<T>(result: ProjectToolDataResult<T>): T {
     throw new ProjectToolAgentInputError(result.message)
   }
   return result.value
-}
-
-function tabStatus(ctx: Context, request: Omit<ProjectToolOpenTabRequest, 'worktreeId'>): string {
-  if (!ctx.caller.worktreeId) {
-    return 'not opened: no Muster workspace contains your working directory'
-  }
-  return ctx.deps.openTab({ ...request, worktreeId: ctx.caller.worktreeId })
-    ? 'opened'
-    : 'not opened: no Muster window is open'
 }
 
 function requireRun(ctx: Context, args: Args): LighthouseRunRecord {
@@ -89,53 +55,6 @@ function requireRun(ctx: Context, args: Args): LighthouseRunRecord {
 
 function agentAuthor(ctx: Context): LighthouseAuthor {
   return { kind: 'agent', name: ctx.source.agent.slice(0, 80) || 'agent' }
-}
-
-async function openRequest(ctx: Context, args: Args): Promise<unknown> {
-  const draft = parseAgentRequestDraft(args)
-  const send = readFlag(args, 'send')
-  const saved = ctx.deps.data.save(ctx.projectId, 'requests', {
-    projectId: ctx.projectId,
-    name: draft.name,
-    method: draft.method,
-    url: draft.url,
-    headers: draft.headers,
-    queryParams: draft.queryParams,
-    body: draft.body,
-    createdAt: ctx.now,
-    updatedAt: ctx.now
-  })
-  const result: Record<string, unknown> = {
-    request_id: saved.id,
-    name: saved.name,
-    method: saved.method,
-    url: saved.url,
-    tab: tabStatus(ctx, {
-      kind: 'requests',
-      requestId: saved.id,
-      autoSend: send && REPLAYABLE_METHODS.has(draft.method)
-    })
-  }
-  if (!send) {
-    return result
-  }
-  try {
-    const response = await ctx.deps.service('sendRequest')({
-      sendId: (ctx.deps.newId ?? randomUUID)(),
-      worktreeId: ctx.caller.worktreeId,
-      projectId: ctx.projectId,
-      requestId: saved.id,
-      method: draft.method,
-      url: draft.url,
-      headers: draft.headers,
-      queryParams: draft.queryParams,
-      body: draft.body,
-      timeoutMs: AGENT_SEND_TIMEOUT_MS
-    })
-    return { ...result, response: compactSendResult(response) }
-  } catch (error) {
-    return { ...result, send_error: error instanceof Error ? error.message : String(error) }
-  }
 }
 
 async function startLighthouse(ctx: Context, args: Args): Promise<unknown> {
@@ -255,6 +174,10 @@ export async function runProjectToolAgentOp(
   switch (op) {
     case 'open_request':
       return openRequest(ctx, args)
+    case 'list_requests':
+      return listRequests(ctx, args)
+    case 'set_request_environment':
+      return setRequestEnvironment(ctx, args)
     case 'start_lighthouse':
       return startLighthouse(ctx, args)
     case 'wait_lighthouse':

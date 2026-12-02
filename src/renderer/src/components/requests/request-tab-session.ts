@@ -58,6 +58,8 @@ export function findReusableRequestTab(
 }
 
 const ENVIRONMENT_KEY = 'muster.requests.environment.'
+/** Fired on window when a project's active environment changes, so open tabs follow it. */
+export const ACTIVE_ENVIRONMENT_EVENT = 'muster:requests-environment'
 
 /** The environment last picked for a project, remembered on this computer. */
 export function readActiveEnvironmentId(projectId: string | null): string | null {
@@ -84,4 +86,5 @@ export function writeActiveEnvironmentId(projectId: string | null, id: string | 
   } catch {
     // Storage can be unavailable; the picker then just starts empty.
   }
+  window.dispatchEvent(new CustomEvent(ACTIVE_ENVIRONMENT_EVENT, { detail: { projectId, id } }))
 }

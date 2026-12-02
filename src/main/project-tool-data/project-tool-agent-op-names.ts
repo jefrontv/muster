@@ -1,6 +1,8 @@
 // The Requests and Lighthouse ops agents can run, named once for the MCP bridge, the RPC method and the CLI.
 export const PROJECT_TOOL_AGENT_OPS = [
   'open_request',
+  'list_requests',
+  'set_request_environment',
   'start_lighthouse',
   'wait_lighthouse',
   'get_lighthouse_audit',

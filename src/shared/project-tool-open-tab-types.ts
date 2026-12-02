@@ -6,6 +6,8 @@ export type ProjectToolOpenTabRequest = {
   kind: 'requests' | 'lighthouse'
   requestId?: string
   autoSend?: boolean
+  /** Makes this the project's active environment before the tab opens (and sends). */
+  environment?: { projectId: string; id: string }
   runId?: string
   url?: string
 }
