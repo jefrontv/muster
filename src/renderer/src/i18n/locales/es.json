@@ -15765,7 +15765,8 @@
         },
         "RequestKeyValueRows": {
           "enable": "Incluir",
-          "remove": "Quitar"
+          "remove": "Quitar",
+          "secret": "Valor secreto"
         },
         "RequestResponsePanel": {
           "sending": "Enviando…",

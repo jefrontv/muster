@@ -15765,7 +15765,8 @@
         },
         "RequestKeyValueRows": {
           "enable": "含める",
-          "remove": "削除"
+          "remove": "削除",
+          "secret": "シークレット値"
         },
         "RequestResponsePanel": {
           "sending": "送信中…",

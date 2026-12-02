@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -137,5 +137,36 @@ describe('project tool data store', () => {
     const [projectDir] = readdirSync(rootDir)
     writeFileSync(join(rootDir, projectDir, 'lighthouse-notes.json'), '{not json')
     expect(data.list(PROJECT, 'lighthouse-notes')).toEqual([])
+  })
+})
+
+describe('project tool data store codecs', () => {
+  it('stores the encoded record and returns the decoded one', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ptd-codec-'))
+    try {
+      const store = createProjectToolDataStore({
+        rootDir: dir,
+        newId: () => 'env-1',
+        codecs: {
+          'request-environments': {
+            encode: (env) => ({ ...env, variables: { TOKEN: 'stored' } }),
+            decode: (env) => ({ ...env, variables: { TOKEN: 'plain' } })
+          }
+        }
+      })
+      store.save(PROJECT, 'request-environments', {
+        projectId: PROJECT,
+        name: 'Local',
+        variables: { TOKEN: 'plain' },
+        secretNames: ['TOKEN']
+      })
+      const projectDir = readdirSync(dir)[0]
+      const onDisk = readFileSync(join(dir, projectDir, 'request-environments.json'), 'utf-8')
+      expect(onDisk).toContain('stored')
+      expect(onDisk).not.toContain('plain')
+      expect(store.get(PROJECT, 'request-environments', 'env-1')?.variables.TOKEN).toBe('plain')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

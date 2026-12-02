@@ -33,6 +33,11 @@ import { RequestResponsePanel } from './RequestResponsePanel'
 import { RequestSidebar } from './RequestSidebar'
 import { RequestUrlBar } from './RequestUrlBar'
 import { RequestVariablesContext } from './request-variables-context'
+import {
+  hideSecretVariables,
+  SECRET_VARIABLE_MASK,
+  secretVariableNames
+} from '../../../../shared/request-secret-variables'
 import { useProjectToolRecords, useRequestsProjectId } from './use-request-project'
 import { useRequestTab } from './use-request-tab'
 
@@ -57,6 +62,15 @@ export default function RequestsTab({
   useEffect(() => setEnvironmentId(readActiveEnvironmentId(projectId)), [projectId])
   const environment = environments.records.find((e) => e.id === environmentId) ?? null
   const variables = useMemo(() => environment?.variables ?? {}, [environment])
+  const secretNames = useMemo(() => secretVariableNames(environment?.secretNames), [environment])
+  const shownVariables = useMemo(
+    () => hideSecretVariables(variables, secretNames, SECRET_VARIABLE_MASK),
+    [variables, secretNames]
+  )
+  const historyVariables = useMemo(
+    () => hideSecretVariables(variables, secretNames, null),
+    [variables, secretNames]
+  )
   const openRequestTab = useAppStore((s) => s.openRequestTab)
   const updateProjectToolTab = useAppStore((s) => s.updateProjectToolTab)
   const tab = useRequestTab({
@@ -66,7 +80,8 @@ export default function RequestsTab({
     projectId,
     savedRequests: savedRequests.records,
     savedLoaded: savedRequests.loaded,
-    variables
+    variables,
+    historyVariables
   })
   const { draft, setDraft } = tab
   const unresolved = useMemo(
@@ -183,7 +198,11 @@ export default function RequestsTab({
       const path = await exportRequestToWorkspace(
         worktreeId,
         name,
-        requestHttpFileContent(name, draftParts(draft), variables)
+        requestHttpFileContent(
+          name,
+          draftParts(draft),
+          hideSecretVariables(variables, secretNames, '')
+        )
       )
       toast.success(
         translate('auto.components.requests.RequestsTab.exported', 'Saved {{value0}}', {
@@ -210,7 +229,7 @@ export default function RequestsTab({
   }
 
   return (
-    <RequestVariablesContext.Provider value={variables}>
+    <RequestVariablesContext.Provider value={shownVariables}>
       <div
         className="flex h-full min-h-0 bg-editor-surface"
         data-testid="requests-tab"

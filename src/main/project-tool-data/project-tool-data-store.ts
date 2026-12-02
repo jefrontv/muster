@@ -27,7 +27,15 @@ type CollectionFile<C extends ProjectToolDataCollection> = {
   records: ProjectToolDataRecordMap[C][]
 }
 
-type Options = { rootDir: string; newId?: () => string }
+type Codec<C extends ProjectToolDataCollection> = {
+  encode: (record: ProjectToolDataRecordMap[C]) => ProjectToolDataRecordMap[C]
+  decode: (record: ProjectToolDataRecordMap[C]) => ProjectToolDataRecordMap[C]
+}
+
+/** Per-collection transforms between what callers see and what is written to disk. */
+export type ProjectToolDataCodecs = { [C in ProjectToolDataCollection]?: Codec<C> }
+
+type Options = { rootDir: string; newId?: () => string; codecs?: ProjectToolDataCodecs }
 
 const RECORD_ID = /^[A-Za-z0-9_-]{1,128}$/
 const FILE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/
@@ -54,7 +62,7 @@ function writeAtomic(file: string, data: string | Uint8Array): void {
 
 export type ProjectToolDataStore = ReturnType<typeof createProjectToolDataStore>
 
-export function createProjectToolDataStore({ rootDir, newId = randomUUID }: Options) {
+export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs = {} }: Options) {
   const listeners = new Set<(change: ProjectToolDataChange) => void>()
 
   function emit(change: ProjectToolDataChange): void {
@@ -87,8 +95,11 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID }: Opti
       const parsed = JSON.parse(
         readFileSync(collectionFile(projectId, collection), 'utf-8')
       ) as CollectionFile<C>
+      const codec = codecs[collection] as Codec<C> | undefined
       return Array.isArray(parsed?.records)
-        ? parsed.records.filter((record) => isProjectToolDataRecordId(record?.id))
+        ? parsed.records
+            .filter((record) => isProjectToolDataRecordId(record?.id))
+            .map((record) => (codec ? codec.decode(record) : record))
         : []
     } catch (error) {
       if (error instanceof ProjectToolDataError) {
@@ -104,11 +115,19 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID }: Opti
     records: ProjectToolDataRecordMap[C][]
   ): void {
     const dir = projectDir(projectId)
+    const codec = codecs[collection] as Codec<C> | undefined
     // The key file lets a person map a hashed folder back to its project.
     writeAtomic(join(dir, 'project.json'), JSON.stringify({ projectId }, null, 2))
     writeAtomic(
       collectionFile(projectId, collection),
-      JSON.stringify({ version: 1, records } satisfies CollectionFile<C>, null, 2)
+      JSON.stringify(
+        {
+          version: 1,
+          records: codec ? records.map((record) => codec.encode(record)) : records
+        } satisfies CollectionFile<C>,
+        null,
+        2
+      )
     )
   }
 

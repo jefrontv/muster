@@ -79,7 +79,7 @@ export function createRequestsService(deps: RequestsServiceDeps) {
           projectId: input.projectId,
           requestId: input.requestId,
           method: input.method,
-          url: buildRequestMessage(input).url,
+          url: input.historyUrl ?? buildRequestMessage(input).url,
           status: result.error ? null : result.status,
           durationMs: result.durationMs,
           ...(result.error ? { error: result.error } : {}),

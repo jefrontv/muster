@@ -26,8 +26,20 @@ type Props = {
   onActiveChange: (id: string | null) => void
 }
 
-function toRows(variables: Record<string, string>): KeyValueRow[] {
-  return Object.entries(variables).map(([name, value]) => ({ name, value, enabled: true }))
+function toRows(environment: RequestEnvironment): KeyValueRow[] {
+  const secrets = new Set(environment.secretNames ?? [])
+  return Object.entries(environment.variables).map(([name, value]) => ({
+    name,
+    value,
+    enabled: true,
+    secret: secrets.has(name)
+  }))
+}
+
+function toSecretNames(rows: readonly KeyValueRow[]): string[] {
+  return [
+    ...new Set(rows.filter((row) => row.secret && row.name.trim()).map((row) => row.name.trim()))
+  ]
 }
 
 function toVariables(rows: readonly KeyValueRow[]): Record<string, string> {
@@ -51,7 +63,7 @@ export function RequestEnvironmentPicker({
   useEffect(() => {
     if (open) {
       setName(target?.name ?? '')
-      setRows(target ? toRows(target.variables) : [])
+      setRows(target ? toRows(target) : [])
     } else {
       setCreating(false)
     }
@@ -67,7 +79,8 @@ export function RequestEnvironmentPicker({
       name:
         name.trim() ||
         translate('auto.components.requests.RequestEnvironmentPicker.untitled', 'Environment'),
-      variables: toVariables(rows)
+      variables: toVariables(rows),
+      secretNames: toSecretNames(rows)
     })
     if (!result.ok) {
       toast.error(result.message)
@@ -172,6 +185,7 @@ export function RequestEnvironmentPicker({
                 rows={rows}
                 onChange={setRows}
                 toggleable={false}
+                secretToggle
                 namePlaceholder={translate(
                   'auto.components.requests.RequestEnvironmentPicker.variable',
                   'Variable'

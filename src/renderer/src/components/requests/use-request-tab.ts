@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { buildRequestMessage } from '../../../../shared/request-message'
 import { applyRequestVariables } from '../../../../shared/request-variables'
 import type { RequestSendResult, SavedRequest } from '../../../../shared/requests-types'
 import {
@@ -22,6 +23,8 @@ type Args = {
   savedRequests: readonly SavedRequest[]
   savedLoaded: boolean
   variables: Readonly<Record<string, string>>
+  /** The variables without secrets, so history keeps their placeholders. */
+  historyVariables: Readonly<Record<string, string>>
 }
 
 function failedResult(error: unknown): RequestSendResult {
@@ -55,6 +58,8 @@ export function useRequestTab(args: Args) {
   draftRef.current = draft
   const variablesRef = useRef(args.variables)
   variablesRef.current = args.variables
+  const historyVariablesRef = useRef(args.historyVariables)
+  historyVariablesRef.current = args.historyVariables
   const savedRef = useRef<SavedRequest | null>(null)
   const sendIdRef = useRef<string | null>(null)
   const mountedRef = useRef(true)
@@ -111,7 +116,10 @@ export function useRequestTab(args: Args) {
         worktreeId,
         projectId,
         requestId: savedRef.current?.id ?? null,
-        ...applyRequestVariables(draftParts(current), variablesRef.current)
+        ...applyRequestVariables(draftParts(current), variablesRef.current),
+        historyUrl: buildRequestMessage(
+          applyRequestVariables(draftParts(current), historyVariablesRef.current)
+        ).url
       })
     } catch (error) {
       result = failedResult(error)

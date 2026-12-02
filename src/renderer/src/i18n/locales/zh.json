@@ -15765,7 +15765,8 @@
         },
         "RequestKeyValueRows": {
           "enable": "包含",
-          "remove": "移除"
+          "remove": "移除",
+          "secret": "机密值"
         },
         "RequestResponsePanel": {
           "sending": "正在发送…",

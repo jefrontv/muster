@@ -52,6 +52,8 @@ export type RequestEnvironment = {
   name: string
   /** Values substituted for `{{name}}` in the URL, headers and body. */
   variables: Record<string, string>
+  /** Variables whose values are masked in the UI, kept out of history and encrypted on disk. */
+  secretNames?: string[]
 }
 
 export type RequestSendResult = {

@@ -15765,7 +15765,8 @@
         },
         "RequestKeyValueRows": {
           "enable": "포함",
-          "remove": "제거"
+          "remove": "제거",
+          "secret": "비밀 값"
         },
         "RequestResponsePanel": {
           "sending": "보내는 중…",

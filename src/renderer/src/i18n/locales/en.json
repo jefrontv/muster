@@ -15788,7 +15788,8 @@
         },
         "RequestKeyValueRows": {
           "enable": "Include",
-          "remove": "Remove"
+          "remove": "Remove",
+          "secret": "Secret value"
         },
         "RequestResponsePanel": {
           "sending": "Sending…",

@@ -28,6 +28,8 @@ export type RequestSendInput = {
   queryParams: RequestQueryParam[]
   body: RequestBody
   timeoutMs?: number
+  /** URL to record in history when it differs from the sent one (secret values left as placeholders). */
+  historyUrl?: string
 }
 
 export type RequestsApi = {

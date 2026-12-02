@@ -1,13 +1,14 @@
 // Toggleable name/value rows for params, headers, form fields and environment variables.
 import type React from 'react'
-import { X } from 'lucide-react'
+import { useState } from 'react'
+import { Lock, LockOpen, X } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { RequestVariableInput } from './RequestVariableInput'
 
-export type KeyValueRow = { name: string; value: string; enabled: boolean }
+export type KeyValueRow = { name: string; value: string; enabled: boolean; secret?: boolean }
 
 type Props = {
   rows: readonly KeyValueRow[]
@@ -16,12 +17,15 @@ type Props = {
   valuePlaceholder: string
   /** Environment variables are always on, so they skip the checkbox. */
   toggleable?: boolean
+  /** Environment variables can be marked secret, which masks their value. */
+  secretToggle?: boolean
 }
 
 const BLANK: KeyValueRow = { name: '', value: '', enabled: true }
 
 const COLUMNS_TOGGLEABLE = 'grid-cols-[2rem_minmax(0,1fr)_minmax(0,2fr)_2rem]'
 const COLUMNS_PLAIN = 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)_2rem]'
+const COLUMNS_SECRET = 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)_3.5rem]'
 
 const CELL_BOX = 'h-8 w-full transition-colors focus-within:bg-foreground/[0.05]'
 const CELL_TEXT = 'px-2.5 font-mono text-xs placeholder:font-sans'
@@ -31,7 +35,8 @@ export function RequestKeyValueRows({
   onChange,
   namePlaceholder,
   valuePlaceholder,
-  toggleable = true
+  toggleable = true,
+  secretToggle = false
 }: Props): React.JSX.Element {
   // A trailing blank row turns into a real one as soon as something is typed in it.
   const shown = [...rows, BLANK]
@@ -41,7 +46,7 @@ export function RequestKeyValueRows({
     onChange(last && !last.name && !last.value ? next.slice(0, -1) : next)
   }
   const remove = (index: number): void => onChange(rows.filter((_, i) => i !== index))
-  const columns = toggleable ? COLUMNS_TOGGLEABLE : COLUMNS_PLAIN
+  const columns = toggleable ? COLUMNS_TOGGLEABLE : secretToggle ? COLUMNS_SECRET : COLUMNS_PLAIN
 
   return (
     <div role="table" className="overflow-hidden rounded-md border border-border">
@@ -104,17 +109,48 @@ export function RequestKeyValueRows({
               />
             </div>
             <div role="cell" className="min-w-0 border-l border-border">
-              <RequestVariableInput
-                value={row.value}
-                placeholder={isBlank ? valuePlaceholder : ''}
-                ariaLabel={valuePlaceholder}
-                onChange={(value) => update(index, { value })}
-                className={CELL_BOX}
-                textClassName={CELL_TEXT}
-                displayClassName={off ? 'text-muted-foreground' : undefined}
-              />
+              {row.secret && !isBlank ? (
+                <SecretValueInput
+                  value={row.value}
+                  ariaLabel={valuePlaceholder}
+                  onChange={(value) => update(index, { value })}
+                />
+              ) : (
+                <RequestVariableInput
+                  value={row.value}
+                  placeholder={isBlank ? valuePlaceholder : ''}
+                  ariaLabel={valuePlaceholder}
+                  onChange={(value) => update(index, { value })}
+                  className={CELL_BOX}
+                  textClassName={CELL_TEXT}
+                  displayClassName={off ? 'text-muted-foreground' : undefined}
+                />
+              )}
             </div>
-            <div role="cell" className="flex items-center justify-center">
+            <div role="cell" className="flex items-center justify-center gap-0.5">
+              {secretToggle && !isBlank ? (
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => update(index, { secret: !row.secret })}
+                  aria-pressed={row.secret === true}
+                  aria-label={translate(
+                    'auto.components.requests.RequestKeyValueRows.secret',
+                    'Secret value'
+                  )}
+                  title={translate(
+                    'auto.components.requests.RequestKeyValueRows.secret',
+                    'Secret value'
+                  )}
+                  className={cn(
+                    'text-muted-foreground',
+                    !row.secret &&
+                      'opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100'
+                  )}
+                >
+                  {row.secret ? <Lock /> : <LockOpen />}
+                </Button>
+              ) : null}
               {isBlank ? null : (
                 <Button
                   variant="ghost"
@@ -134,5 +170,31 @@ export function RequestKeyValueRows({
         )
       })}
     </div>
+  )
+}
+
+// Masked until focused, so a value can still be checked or edited in place.
+function SecretValueInput({
+  value,
+  ariaLabel,
+  onChange
+}: {
+  value: string
+  ariaLabel: string
+  onChange: (value: string) => void
+}): React.JSX.Element {
+  const [revealed, setRevealed] = useState(false)
+  return (
+    <input
+      type={revealed ? 'text' : 'password'}
+      value={value}
+      aria-label={ariaLabel}
+      onChange={(event) => onChange(event.target.value)}
+      onFocus={() => setRevealed(true)}
+      onBlur={() => setRevealed(false)}
+      autoComplete="off"
+      spellCheck={false}
+      className={cn(CELL_BOX, CELL_TEXT, 'bg-transparent text-foreground outline-none')}
+    />
   )
 }
