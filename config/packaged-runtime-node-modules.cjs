@@ -7,7 +7,7 @@ const {
   realpathSync,
   rmSync
 } = require('node:fs')
-const { dirname, join, resolve } = require('node:path')
+const { basename, dirname, join, resolve } = require('node:path')
 const { builtinModules, createRequire } = require('node:module')
 
 const projectDir = resolve(__dirname, '..')
@@ -31,9 +31,19 @@ const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   'tweetnacl',
   'ws',
   'yaml',
-  'zod'
+  'zod',
+  // Last, so packages shared by name keep the versions the roots above already ship.
+  // The Lighthouse utility process (lighthouse-worker.ts); pure JS, ESM.
+  'chrome-launcher',
+  'lighthouse',
+  'lighthouse-logger'
 ]
 const WINDOWS_PACKAGED_RUNTIME_PACKAGE_ROOTS = ['windows-native-registry']
+// Why: lighthouse's CLI deps and its opt-in Sentry reporting (a dynamic import, never enabled
+// here) add ~70 MB; the core runner Muster imports never loads them.
+const UNUSED_RUNTIME_DEPENDENCIES = {
+  lighthouse: ['@sentry/node', 'configstore', 'enquirer', 'open', 'yargs', 'yargs-parser']
+}
 
 const NODE_PTY_PREBUILD_PREFIX_BY_PLATFORM = {
   darwin: 'darwin-',
@@ -79,10 +89,27 @@ function isPackagedExternalSpecifier(specifier) {
   )
 }
 
+function pnpmSiblingPackageJson(packageName, fromDir) {
+  let dir = dirname(fromDir)
+  while (dir !== dirname(dir)) {
+    if (basename(dir) === 'node_modules') {
+      const candidate = join(dir, packageName, 'package.json')
+      return existsSync(candidate) ? candidate : null
+    }
+    dir = dirname(dir)
+  }
+  return null
+}
+
 function resolvePackageJsonPath(packageName, fromDir = projectDir) {
   const nested = join(fromDir, 'node_modules', packageName, 'package.json')
   if (existsSync(nested)) {
     return nested
+  }
+  // pnpm puts a package's deps beside it; type-only deps (type-fest) have no entry or exported package.json to resolve.
+  const sibling = pnpmSiblingPackageJson(packageName, fromDir)
+  if (sibling) {
+    return sibling
   }
   try {
     return requireFromProject.resolve(`${packageName}/package.json`, { paths: [fromDir] })
@@ -143,8 +170,11 @@ function collectPackagedRuntimePackages(electronPlatformName = process.platform)
     }
     packages.set(packageInfo.name, packageInfo.packageDir)
 
+    const skipped = UNUSED_RUNTIME_DEPENDENCIES[packageInfo.name] ?? []
     for (const dependencyName of packageInfo.dependencies) {
-      visit(dependencyName, packageInfo.packageDir)
+      if (!skipped.includes(dependencyName)) {
+        visit(dependencyName, packageInfo.packageDir)
+      }
     }
     // Optional peers may legitimately be absent (e.g. ws's bufferutil): skip
     // quietly; a peer that IS installed must ship or the require crashes at runtime.

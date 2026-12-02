@@ -46,6 +46,8 @@ export type LighthouseAuditItem = {
   selector?: string
   snippet?: string
   nodeLabel?: string
+  /** A detail row under the item before it, e.g. the reason an image is flagged. */
+  subItem?: boolean
 }
 
 export type LighthouseAuditDetail = LighthouseAuditSummary & {

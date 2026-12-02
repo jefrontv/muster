@@ -211,6 +211,8 @@ export default defineConfig({
           // AppKit/LaunchServices/Chromium footprint and no access to the harness's tty.
           'site-mcp-shim': resolve('src/main/sites/mcp/site-mcp-shim.ts'),
           'stt-worker': resolve('src/main/speech/stt-worker.ts'),
+          // Why: Lighthouse's trace and audit work takes seconds of CPU; a utility process keeps the main process responsive.
+          'lighthouse-worker': resolve('src/main/lighthouse/lighthouse-worker.ts'),
           'warp-theme-parser-worker': resolve('src/main/warp-themes/warp-theme-parser-worker.ts'),
           'session-scanner-opencode-sqlite-worker-entry': resolve(
             'src/main/ai-vault/session-scanner-opencode-sqlite-worker-entry.ts'

@@ -189,6 +189,7 @@ module.exports = {
     'out/main/site-mcp-shim.js',
     'out/main/node_modules/**',
     'out/main/parcel-watcher-process-entry.js',
+    'out/main/lighthouse-worker.js',
     'out/main/chunks/**',
     'resources/**',
     'node_modules/ws/**',
