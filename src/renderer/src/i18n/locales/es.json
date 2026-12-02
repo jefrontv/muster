@@ -2971,7 +2971,8 @@
             "renamedOnDisk": "Renamed on disk",
             "unsaved": "Unsaved changes",
             "review": "Needs review",
-            "changed": "Changed"
+            "changed": "Changed",
+            "ready": "Nuevo de un agente"
           },
           "TabStripAllTabsMenu": {
             "allTabs": "All tabs"
@@ -2988,7 +2989,8 @@
             "a11yPreview": "preview",
             "closeNamedTab": "Close tab {{value0}}",
             "request": "Solicitud",
-            "lighthouse": "Prueba de Lighthouse"
+            "lighthouse": "Prueba de Lighthouse",
+            "a11yReady": "nuevo de un agente"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15802,6 +15804,11 @@
           "alt": "Imagen de la respuesta",
           "viewSource": "Ver código",
           "viewImage": "Ver imagen"
+        },
+        "RequestHistoryRow": {
+          "sent": "Enviada {{value0}}",
+          "noResponse": "Sin respuesta",
+          "result": "{{value0}} en {{value1}}"
         }
       },
       "lighthouse": {

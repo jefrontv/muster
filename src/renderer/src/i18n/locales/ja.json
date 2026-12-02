@@ -2971,7 +2971,8 @@
             "renamedOnDisk": "Renamed on disk",
             "unsaved": "Unsaved changes",
             "review": "Needs review",
-            "changed": "Changed"
+            "changed": "Changed",
+            "ready": "エージェントからの新着"
           },
           "TabStripAllTabsMenu": {
             "allTabs": "All tabs"
@@ -2988,7 +2989,8 @@
             "a11yPreview": "preview",
             "closeNamedTab": "Close tab {{value0}}",
             "request": "リクエスト",
-            "lighthouse": "Lighthouse テスト"
+            "lighthouse": "Lighthouse テスト",
+            "a11yReady": "エージェントからの新着"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15802,6 +15804,11 @@
           "alt": "レスポンス画像",
           "viewSource": "ソースを表示",
           "viewImage": "画像を表示"
+        },
+        "RequestHistoryRow": {
+          "sent": "送信 {{value0}}",
+          "noResponse": "応答なし",
+          "result": "{{value0}}（{{value1}}）"
         }
       },
       "lighthouse": {

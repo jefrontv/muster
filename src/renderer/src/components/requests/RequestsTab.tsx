@@ -34,6 +34,7 @@ import { RequestResponsePanel } from './RequestResponsePanel'
 import { RequestSidebar } from './RequestSidebar'
 import { RequestUrlBar } from './RequestUrlBar'
 import { RequestVariablesContext } from './request-variables-context'
+import { defaultProjectToolTabLabel } from '@/store/slices/project-tool-tab-files'
 import {
   hideSecretVariables,
   SECRET_VARIABLE_MASK,
@@ -134,12 +135,24 @@ export default function RequestsTab({
     const savedEntry = entry.requestId
       ? savedRequests.records.find((request) => request.id === entry.requestId)
       : null
-    if (savedEntry) {
+    if (savedEntry && savedEntry.id !== requestId) {
       openSaved(savedEntry)
       return
     }
+    if (savedEntry) {
+      // A run of this tab's own request: show that URL, keeping its headers and body.
+      setDraft((current) => withUrlText({ ...current, method: entry.method }, entry.url))
+      return
+    }
     const next = withUrlText({ ...newRequestDraft(), method: entry.method }, entry.url)
-    if (!requestId && canReuseTab) {
+    // Why: a run loads into this tab unless that would throw away unsaved edits.
+    if (canReuseTab || !tab.dirty) {
+      if (requestId) {
+        updateProjectToolTab(fileId, {
+          requestId: null,
+          label: defaultProjectToolTabLabel('requests')
+        })
+      }
       tab.replaceDraft(next)
       return
     }

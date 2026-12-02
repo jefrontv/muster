@@ -2994,7 +2994,8 @@
             "renamedOnDisk": "Renamed on disk",
             "unsaved": "Unsaved changes",
             "review": "Needs review",
-            "changed": "Changed"
+            "changed": "Changed",
+            "ready": "New from an agent"
           },
           "TabStripAllTabsMenu": {
             "allTabs": "All tabs"
@@ -3011,7 +3012,8 @@
             "a11yPreview": "preview",
             "closeNamedTab": "Close tab {{value0}}",
             "request": "Request",
-            "lighthouse": "Lighthouse test"
+            "lighthouse": "Lighthouse test",
+            "a11yReady": "new from an agent"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15825,6 +15827,11 @@
           "alt": "Response image",
           "viewSource": "View source",
           "viewImage": "View image"
+        },
+        "RequestHistoryRow": {
+          "sent": "Sent {{value0}}",
+          "noResponse": "No response",
+          "result": "{{value0}} in {{value1}}"
         }
       },
       "lighthouse": {

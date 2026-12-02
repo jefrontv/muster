@@ -13,16 +13,9 @@ import {
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { RequestHistoryEntry, SavedRequest } from '../../../../shared/requests-types'
-import { statusTone, type StatusTone } from './request-response-view'
+import { RequestHistoryRow } from './RequestHistoryRow'
 
 const HISTORY_SHOWN = 50
-
-const TONE_TEXT: Record<StatusTone, string> = {
-  success: 'text-status-success',
-  attention: 'text-status-attention',
-  danger: 'text-status-danger',
-  info: 'text-status-info'
-}
 
 type Props = {
   saved: readonly SavedRequest[]
@@ -127,10 +120,6 @@ function SavedRow(props: {
   )
 }
 
-function historyLabel(url: string): string {
-  return url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
-}
-
 export function RequestSidebar(props: Props): React.JSX.Element {
   const recent = [...props.history].sort((a, b) => b.sentAt - a.sentAt).slice(0, HISTORY_SHOWN)
   const saved = [...props.saved].sort((a, b) => a.name.localeCompare(b.name))
@@ -167,25 +156,13 @@ export function RequestSidebar(props: Props): React.JSX.Element {
         </p>
       ) : (
         recent.map((entry) => (
-          <button
+          <RequestHistoryRow
             key={entry.id}
-            type="button"
-            className={ROW}
-            onClick={() => props.onOpenHistory(entry)}
-          >
-            <MethodTag method={entry.method} />
-            <span className="min-w-0 flex-1 truncate font-mono text-[11px]">
-              {historyLabel(entry.url)}
-            </span>
-            <span
-              className={cn(
-                'shrink-0 text-2xs tabular-nums',
-                entry.status === null ? TONE_TEXT.danger : TONE_TEXT[statusTone(entry.status)]
-              )}
-            >
-              {entry.status ?? '—'}
-            </span>
-          </button>
+            entry={entry}
+            rowClassName={ROW}
+            method={<MethodTag method={entry.method} />}
+            onOpen={() => props.onOpenHistory(entry)}
+          />
         ))
       )}
     </div>

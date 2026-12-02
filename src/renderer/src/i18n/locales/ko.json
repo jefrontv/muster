@@ -2971,7 +2971,8 @@
             "renamedOnDisk": "Renamed on disk",
             "unsaved": "Unsaved changes",
             "review": "Needs review",
-            "changed": "Changed"
+            "changed": "Changed",
+            "ready": "에이전트의 새 결과"
           },
           "TabStripAllTabsMenu": {
             "allTabs": "All tabs"
@@ -2988,7 +2989,8 @@
             "a11yPreview": "preview",
             "closeNamedTab": "Close tab {{value0}}",
             "request": "요청",
-            "lighthouse": "Lighthouse 테스트"
+            "lighthouse": "Lighthouse 테스트",
+            "a11yReady": "에이전트의 새 결과"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15802,6 +15804,11 @@
           "alt": "응답 이미지",
           "viewSource": "소스 보기",
           "viewImage": "이미지 보기"
+        },
+        "RequestHistoryRow": {
+          "sent": "보낸 시각 {{value0}}",
+          "noResponse": "응답 없음",
+          "result": "{{value0}}, {{value1}}"
         }
       },
       "lighthouse": {

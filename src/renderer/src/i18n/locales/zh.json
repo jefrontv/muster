@@ -2971,7 +2971,8 @@
             "renamedOnDisk": "Renamed on disk",
             "unsaved": "Unsaved changes",
             "review": "Needs review",
-            "changed": "Changed"
+            "changed": "Changed",
+            "ready": "来自代理的新结果"
           },
           "TabStripAllTabsMenu": {
             "allTabs": "All tabs"
@@ -2988,7 +2989,8 @@
             "a11yPreview": "preview",
             "closeNamedTab": "Close tab {{value0}}",
             "request": "请求",
-            "lighthouse": "Lighthouse 测试"
+            "lighthouse": "Lighthouse 测试",
+            "a11yReady": "来自代理的新结果"
           },
           "TabStrip": {
             "openTabs": "Open tabs"
@@ -15802,6 +15804,11 @@
           "alt": "响应图片",
           "viewSource": "查看源代码",
           "viewImage": "查看图片"
+        },
+        "RequestHistoryRow": {
+          "sent": "发送于 {{value0}}",
+          "noResponse": "无响应",
+          "result": "{{value0}}，用时 {{value1}}"
         }
       },
       "lighthouse": {
