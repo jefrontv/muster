@@ -126,6 +126,7 @@
     "@xterm/headless": "6.1.0-beta.287",
     "agent-browser": "~0.27.0",
     "electron-updater": "^6.8.9",
+    "emmet-monaco-es": "5.7.0",
     "i18next": "^26.3.1",
     "jsonc-parser": "^3.3.1",
     "mysql2": "^3.23.1",
@@ -134,6 +135,7 @@
     "qrcode": "^1.5.4",
     "react-i18next": "^17.0.8",
     "sherpa-onnx": "1.12.37",
+    "shiki": "4.6.0",
     "ssh2": "^1.17.0",
     "tweetnacl": "^1.0.3",
     "ws": "^8.21.0",
@@ -235,8 +237,6 @@
     "unified": "^11.0.5",
     "vite": "^7.3.6",
     "vitest": "^4.1.5",
-    "vscode-oniguruma": "^2.0.1",
-    "vscode-textmate": "^9.3.2",
     "zustand": "^5.0.13"
   },
   "optionalDependencies": {

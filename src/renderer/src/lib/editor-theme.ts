@@ -11,6 +11,7 @@
 import * as monaco from 'monaco-editor'
 
 import { editorThemeToMonaco, monacoThemeName } from '../../../shared/vscode-theme-to-monaco'
+import { registerTextMateTheme } from './monaco-textmate/textmate-monaco-highlighting'
 import { normalizeEditorCustomThemes, type EditorCustomTheme } from '../../../shared/vscode-themes'
 import type { GlobalSettings } from '../../../shared/types'
 
@@ -53,7 +54,9 @@ export function registerEditorThemes(themes: readonly EditorCustomTheme[]): Set<
       continue
     }
     try {
-      monaco.editor.defineTheme(name, editorThemeToMonaco(theme))
+      const definition = editorThemeToMonaco(theme)
+      monaco.editor.defineTheme(name, definition)
+      registerTextMateTheme(name, theme, definition)
       registered.set(name, theme.importedAt)
     } catch {
       // Left out of `available` so resolution falls back rather than naming a theme Monaco rejected.
@@ -124,6 +127,8 @@ export function editorThemeOptions(
       ...(theme.sourceLabel === undefined ? {} : { sourceLabel: theme.sourceLabel }),
       mode: theme.mode
     }))
-    .sort((left, right) => left.label.localeCompare(right.label, undefined, { sensitivity: 'base' }))
+    .sort((left, right) =>
+      left.label.localeCompare(right.label, undefined, { sensitivity: 'base' })
+    )
   return [builtin, ...imported]
 }

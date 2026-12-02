@@ -9,8 +9,9 @@
 // grammar; Monaco colours it by matching the coarse token names its own Monarch tokenizers emit
 // (`comment`, `keyword`, `string`, `type`, …). There is no `meta.function-call.generic` in Monaco
 // to paint, so each Monaco token is given the colour of the nearest scope the theme does define,
-// through the table below. Recognisably the theme, not pixel-identical to it. The raw scopes stay
-// on the stored record so real TextMate tokenization can replace this later.
+// through the table below. Recognisably the theme, not pixel-identical to it. Languages with a
+// TextMate grammar skip the table: monaco-textmate colours them from the theme's own scope rules,
+// and this table only covers the Monarch fallback while a grammar loads or if one fails.
 //
 // Rule colours are SIX digits with no hash. Monaco's own theme validator rejects anything else,
 // which is why `ruleColor` exists beside the `colors` half that takes `#rrggbbaa` happily.

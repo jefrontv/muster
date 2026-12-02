@@ -106,6 +106,25 @@ export const getGeneralEditorSearchEntries = createLocalizedCatalog(() => [
     ]
   },
   {
+    title: translate('auto.components.settings.GeneralEditorSettingsSection.emmetTitle', 'Emmet'),
+    description: translate(
+      'auto.components.settings.GeneralEditorSettingsSection.emmetDescription',
+      'Expand abbreviations like ul>li*3 in HTML, PHP, CSS and JSX files.'
+    ),
+    keywords: ['emmet', 'abbreviation', 'html', 'css', 'jsx', 'expand', 'snippet']
+  },
+  {
+    title: translate(
+      'auto.components.settings.EditorFontFamilySetting.ligaturesTitle',
+      'Font ligatures'
+    ),
+    description: translate(
+      'auto.components.settings.EditorFontFamilySetting.ligaturesDescription',
+      'Join character pairs like => and !== in fonts that support it, such as Fira Code.'
+    ),
+    keywords: ['editor', 'font', 'ligatures', 'fira code', 'arrows']
+  },
+  {
     title: translate(
       'auto.components.settings.general.search.d2d2d929c0',
       'Rich Markdown spellcheck'

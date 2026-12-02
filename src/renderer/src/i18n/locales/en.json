@@ -5593,6 +5593,8 @@
           "5f02e6fb21": "Show local markdown review note controls in rich editor mode.",
           "51161d1647": "Show the minimap overview when editing a file.",
           "6690b1ffb9": "Minimap",
+          "emmetTitle": "Emmet",
+          "emmetDescription": "Expand abbreviations like ul>li*3 in HTML, PHP, CSS and JSX files.",
           "5a1ea6eaa2": "Hidden",
           "73a09aad63": "Shown",
           "1de48ad940": "Default diff file tree",
@@ -9224,6 +9226,8 @@
           "notice": "Muster Relay is in beta."
         },
         "EditorFontFamilySetting": {
+          "ligaturesTitle": "Font ligatures",
+          "ligaturesDescription": "Join character pairs like => and !== in fonts that support it, such as Fira Code.",
           "title": "Editor font family",
           "description": "Font used by file editors and diff views. Leave empty to follow the terminal font.",
           "placeholder": "Same as terminal font"

@@ -31,6 +31,7 @@ const EXT_TO_LANGUAGE: Record<string, string> = {
   '.mermaid': 'mermaid',
   '.css': 'css',
   '.scss': 'scss',
+  '.sass': 'sass',
   '.less': 'less',
   '.html': 'html',
   '.htm': 'html',

@@ -1,25 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  NIM_LANGUAGE_ID,
-  NIM_TEXTMATE_SCOPE,
-  loadNimTextMateGrammar,
-  nimLanguageConfiguration,
-  registerNimLanguage
-} from './register-nim'
+import { NIM_LANGUAGE_ID, nimLanguageConfiguration, registerNimLanguage } from './register-nim'
 
-function createMonacoMock() {
+function createMonacoMock(languages: { id: string }[] = []) {
   return {
     languages: {
-      getLanguages: vi.fn(() => []),
+      getLanguages: vi.fn(() => languages),
       register: vi.fn(),
-      setLanguageConfiguration: vi.fn(),
-      registerTokensProviderFactory: vi.fn()
+      setLanguageConfiguration: vi.fn()
     }
   }
 }
 
 describe('registerNimLanguage', () => {
-  it('maps Nim extensions to the reusable TextMate-backed language registration', () => {
+  it('registers Nim extensions and its language configuration', () => {
     const monaco = createMonacoMock()
 
     registerNimLanguage(monaco as never)
@@ -33,25 +26,13 @@ describe('registerNimLanguage', () => {
       NIM_LANGUAGE_ID,
       nimLanguageConfiguration
     )
-    expect(monaco.languages.registerTokensProviderFactory).toHaveBeenCalledWith(
-      NIM_LANGUAGE_ID,
-      expect.objectContaining({ create: expect.any(Function) })
-    )
-  })
-})
-
-describe('loadNimTextMateGrammar', () => {
-  it('loads the vendored Nim TextMate grammar for the Nim scope', async () => {
-    const grammar = await loadNimTextMateGrammar(NIM_TEXTMATE_SCOPE)
-
-    expect(grammar).toMatchObject({
-      name: 'Nim',
-      scopeName: NIM_TEXTMATE_SCOPE,
-      fileTypes: ['nim', 'nims', 'nimble']
-    })
   })
 
-  it('ignores unrelated TextMate scopes', async () => {
-    await expect(loadNimTextMateGrammar('source.python')).resolves.toBeNull()
+  it('skips a second registration', () => {
+    const monaco = createMonacoMock([{ id: NIM_LANGUAGE_ID }])
+
+    registerNimLanguage(monaco as never)
+
+    expect(monaco.languages.register).not.toHaveBeenCalled()
   })
 })

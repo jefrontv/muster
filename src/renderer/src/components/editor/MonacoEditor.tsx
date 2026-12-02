@@ -8,7 +8,8 @@ import { toast } from 'sonner'
 import type { MarkdownDocument } from '../../../../shared/types'
 import { useAppStore } from '@/store'
 import { scrollTopCache, cursorPositionCache, setWithLRU } from '@/lib/scroll-cache'
-import '@/lib/monaco-setup'
+import { monaco as monacoInstance } from '@/lib/monaco-setup'
+import { syncMonacoEmmet } from '@/lib/monaco-emmet'
 import { computeEditorFontSize, resolveEditorFontFamily } from '@/lib/editor-font-zoom'
 import { registerFileSearchSelectedTextProvider } from '@/lib/file-search-selection'
 
@@ -139,6 +140,10 @@ export default function MonacoEditor({
   contentSyncModeRef.current = readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
 
   const settings = useAppStore((s) => s.settings)
+  const emmetEnabled = settings?.editorEmmetEnabled ?? true
+  useEffect(() => {
+    syncMonacoEmmet(monacoInstance, emmetEnabled)
+  }, [emmetEnabled])
   const editorFontZoomLevel = useAppStore((s) => s.editorFontZoomLevel)
   const setPendingEditorReveal = useAppStore((s) => s.setPendingEditorReveal)
   const setEditorCursorLine = useAppStore((s) => s.setEditorCursorLine)
@@ -837,6 +842,9 @@ export default function MonacoEditor({
           ...buildFileEditorWordWrapOptions(editorWordWrap),
           fontSize: editorFontSize,
           fontFamily: editorFontFamily,
+          fontLigatures: settings?.editorFontLigatures ?? false,
+          // Renaming an HTML/JSX tag renames its closing tag too.
+          linkedEditing: true,
           lineNumbers: 'on',
           renderLineHighlight: 'line',
           automaticLayout: true,

@@ -2,7 +2,7 @@ import type React from 'react'
 import type { GlobalSettings } from '../../../../shared/types'
 import { translate } from '@/i18n/i18n'
 import { SearchableSetting } from './SearchableSetting'
-import { FontAutocomplete, SettingsRow } from './SettingsFormControls'
+import { FontAutocomplete, SettingsRow, SettingsSwitchRow } from './SettingsFormControls'
 
 type EditorFontFamilySettingProps = {
   settings: GlobalSettings
@@ -17,20 +17,19 @@ export function EditorFontFamilySetting({
   fontSuggestions,
   onRequestFontSuggestions
 }: EditorFontFamilySettingProps): React.JSX.Element {
+  const ligatures = settings.editorFontLigatures ?? false
+  const ligaturesTitle = translate(
+    'auto.components.settings.EditorFontFamilySetting.ligaturesTitle',
+    'Font ligatures'
+  )
+  const ligaturesDescription = translate(
+    'auto.components.settings.EditorFontFamilySetting.ligaturesDescription',
+    'Join character pairs like => and !== in fonts that support it, such as Fira Code.'
+  )
   return (
-    <SearchableSetting
-      title={translate(
-        'auto.components.settings.EditorFontFamilySetting.title',
-        'Editor font family'
-      )}
-      description={translate(
-        'auto.components.settings.EditorFontFamilySetting.description',
-        'Font used by file editors and diff views. Leave empty to follow the terminal font.'
-      )}
-      keywords={['editor', 'font', 'typography', 'family', 'code', 'cjk']}
-    >
-      <SettingsRow
-        label={translate(
+    <>
+      <SearchableSetting
+        title={translate(
           'auto.components.settings.EditorFontFamilySetting.title',
           'Editor font family'
         )}
@@ -38,19 +37,43 @@ export function EditorFontFamilySetting({
           'auto.components.settings.EditorFontFamilySetting.description',
           'Font used by file editors and diff views. Leave empty to follow the terminal font.'
         )}
-        control={
-          <FontAutocomplete
-            value={settings.editorFontFamily ?? ''}
-            suggestions={fontSuggestions}
-            onRequestSuggestions={onRequestFontSuggestions}
-            placeholder={translate(
-              'auto.components.settings.EditorFontFamilySetting.placeholder',
-              'Same as terminal font'
-            )}
-            onChange={(value) => updateSettings({ editorFontFamily: value })}
-          />
-        }
-      />
-    </SearchableSetting>
+        keywords={['editor', 'font', 'typography', 'family', 'code', 'cjk']}
+      >
+        <SettingsRow
+          label={translate(
+            'auto.components.settings.EditorFontFamilySetting.title',
+            'Editor font family'
+          )}
+          description={translate(
+            'auto.components.settings.EditorFontFamilySetting.description',
+            'Font used by file editors and diff views. Leave empty to follow the terminal font.'
+          )}
+          control={
+            <FontAutocomplete
+              value={settings.editorFontFamily ?? ''}
+              suggestions={fontSuggestions}
+              onRequestSuggestions={onRequestFontSuggestions}
+              placeholder={translate(
+                'auto.components.settings.EditorFontFamilySetting.placeholder',
+                'Same as terminal font'
+              )}
+              onChange={(value) => updateSettings({ editorFontFamily: value })}
+            />
+          }
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        title={ligaturesTitle}
+        description={ligaturesDescription}
+        keywords={['editor', 'font', 'ligatures', 'fira code', 'arrows']}
+      >
+        <SettingsSwitchRow
+          label={ligaturesTitle}
+          description={ligaturesDescription}
+          checked={ligatures}
+          onChange={() => updateSettings({ editorFontLigatures: !ligatures })}
+        />
+      </SearchableSetting>
+    </>
   )
 }

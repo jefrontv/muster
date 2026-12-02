@@ -16,6 +16,8 @@ import { installMonacoDelayerCancellationGuard } from './monaco-delayer-cancella
 import { installMonacoDiffEditorDisposalGuard } from './monaco-diff-editor-disposal'
 import { installMonacoPeekReferencesPreviewOptions } from './monaco-peek-preview-options'
 import { installMonacoContextMenuPaste } from '@/components/editor/install-monaco-context-menu-paste'
+import { syncMonacoEmmet } from './monaco-emmet'
+import { installTextMateHighlighting } from './monaco-textmate/textmate-monaco-highlighting'
 
 globalThis.MonacoEnvironment = {
   getWorker(_workerId, label) {
@@ -79,6 +81,8 @@ registerSvelteLanguage(monaco)
 registerAstroLanguage(monaco)
 registerNimLanguage(monaco)
 registerJsonlLanguage(monaco)
+// After the custom languages, so their ids get grammars too.
+installTextMateHighlighting(monaco)
 installMonacoDelayerCancellationGuard()
 installMonacoDiffEditorDisposalGuard(monaco)
 installMonacoPeekReferencesPreviewOptions()
@@ -86,6 +90,8 @@ installMonacoPeekReferencesPreviewOptions()
 // blocked in Orca's sandboxed renderer. Route it through the trusted IPC bridge
 // so right-click Paste works like Cmd+V (which already works via native events).
 installMonacoContextMenuPaste(monaco)
+// On by default; MonacoEditor turns it off when the setting says so.
+syncMonacoEmmet(monaco, true)
 
 // Configure Monaco to use the locally bundled editor instead of CDN
 loader.config({ monaco })

@@ -5570,6 +5570,8 @@
           "5f02e6fb21": "Muestra controles de notas Markdown locales en modo de editor enriquecido.",
           "51161d1647": "Muestra la vista general del minimapa al editar un archivo.",
           "6690b1ffb9": "Minimapa",
+          "emmetTitle": "Emmet",
+          "emmetDescription": "Expand abbreviations like ul>li*3 in HTML, PHP, CSS and JSX files.",
           "5a1ea6eaa2": "Oculto",
           "73a09aad63": "Visible",
           "1de48ad940": "Árbol de archivos de diff predeterminado",
@@ -9201,6 +9203,8 @@
           "notice": "Muster Relay is in beta."
         },
         "EditorFontFamilySetting": {
+          "ligaturesTitle": "Font ligatures",
+          "ligaturesDescription": "Join character pairs like => and !== in fonts that support it, such as Fira Code.",
           "title": "Editor Font Family",
           "description": "Font used by file editors and diff views. Leave empty to follow the terminal font.",
           "placeholder": "Same as terminal font"
