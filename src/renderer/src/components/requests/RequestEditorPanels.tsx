@@ -4,18 +4,23 @@ import { translate } from '@/i18n/i18n'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type {
   RequestBody,
+  RequestCapture,
   RequestHeader,
   RequestQueryParam
 } from '../../../../shared/requests-types'
 import type { RequestDraft } from './request-draft'
 import { RequestBodyEditor } from './RequestBodyEditor'
+import { RequestCaptureRows } from './RequestCaptureRows'
+import { RequestContentTypeHint } from './RequestContentTypeHint'
 import { RequestKeyValueRows } from './RequestKeyValueRows'
 
 type Props = {
   draft: RequestDraft
   onQueryParamsChange: (rows: RequestQueryParam[]) => void
   onHeadersChange: (rows: RequestHeader[]) => void
+  onCapturesChange: (captures: RequestCapture[]) => void
   onBodyChange: (body: RequestBody) => void
+  onSoapStarter: () => void
 }
 
 function TabBadge({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -48,7 +53,9 @@ export function RequestEditorPanels({
   draft,
   onQueryParamsChange,
   onHeadersChange,
-  onBodyChange
+  onBodyChange,
+  onSoapStarter,
+  onCapturesChange
 }: Props): React.JSX.Element {
   const name = translate('auto.components.requests.RequestEditorPanels.name', 'Name')
   const value = translate('auto.components.requests.RequestEditorPanels.value', 'Value')
@@ -66,6 +73,10 @@ export function RequestEditorPanels({
         <TabsTrigger value="body">
           {translate('auto.components.requests.RequestEditorPanels.body', 'Body')}
           {bodyKindLabel(draft.body) ? <TabBadge>{bodyKindLabel(draft.body)}</TabBadge> : null}
+        </TabsTrigger>
+        <TabsTrigger value="capture">
+          {translate('auto.components.requests.RequestEditorPanels.capture', 'Capture')}
+          <Count rows={draft.captures} />
         </TabsTrigger>
       </TabsList>
       <TabsContent value="params" className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
@@ -86,12 +97,21 @@ export function RequestEditorPanels({
           )}
           valuePlaceholder={value}
         />
+        <RequestContentTypeHint draft={draft} />
       </TabsContent>
       <TabsContent
         value="body"
         className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek"
       >
-        <RequestBodyEditor method={draft.method} body={draft.body} onChange={onBodyChange} />
+        <RequestBodyEditor
+          method={draft.method}
+          body={draft.body}
+          onChange={onBodyChange}
+          onSoapStarter={onSoapStarter}
+        />
+      </TabsContent>
+      <TabsContent value="capture" className="min-h-0 flex-1 overflow-y-auto scrollbar-sleek">
+        <RequestCaptureRows captures={draft.captures} onChange={onCapturesChange} />
       </TabsContent>
     </Tabs>
   )

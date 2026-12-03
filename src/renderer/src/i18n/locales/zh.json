@@ -15741,7 +15741,10 @@
           "contentType": "内容类型",
           "bodyText": "正文",
           "format": "格式化",
-          "noBody": "此请求没有正文。"
+          "noBody": "此请求没有正文。",
+          "formatInvalidXml": "正文不是格式正确的 XML",
+          "formatInvalidJson": "正文不是有效的 JSON",
+          "soapStarter": "SOAP 信封"
         },
         "RequestEditorPanels": {
           "name": "名称",
@@ -15749,7 +15752,8 @@
           "params": "参数",
           "headers": "请求头",
           "body": "正文",
-          "header": "请求头"
+          "header": "请求头",
+          "capture": "捕获"
         },
         "RequestEnvironmentPicker": {
           "untitled": "环境",
@@ -15778,7 +15782,12 @@
           "body": "正文",
           "headers": "响应头",
           "truncated": "已截断",
-          "binary": "二进制响应（{{value0}}），不显示。"
+          "binary": "二进制响应（{{value0}}），不显示。",
+          "xmlTooLarge": "超过 2 MB，以原始内容显示",
+          "xmlNotWellFormed": "XML 格式不正确，以原始内容显示",
+          "xmlView": "响应视图",
+          "xmlPretty": "美化",
+          "xmlRaw": "原始"
         },
         "RequestSidebar": {
           "actions": "请求操作",
@@ -15787,7 +15796,9 @@
           "saved": "已保存",
           "noSaved": "已保存的请求会显示在这里。",
           "recent": "最近",
-          "noRecent": "尚未发送任何请求。"
+          "noRecent": "尚未发送任何请求。",
+          "importHttp": "导入 .http 文件",
+          "resize": "调整已保存请求的大小"
         },
         "RequestUrlBar": {
           "method": "方法",
@@ -15809,6 +15820,37 @@
           "sent": "发送于 {{value0}}",
           "noResponse": "无响应",
           "result": "{{value0}}，用时 {{value1}}"
+        },
+        "RequestCaptureResult": {
+          "saved": "已设置到 {{value0}}:",
+          "noEnvironment": "选择一个环境以保留这些值:"
+        },
+        "RequestCaptureRows": {
+          "json": "JSON 路径",
+          "xml": "XML 路径",
+          "header": "标头",
+          "regex": "正则表达式",
+          "variable": "变量",
+          "path": "路径",
+          "help": "每次发送后，匹配的值会保存到当前环境，供下一个请求以 {{name}} 使用。",
+          "from": "来源",
+          "remove": "移除捕获"
+        },
+        "RequestContentTypeHint": {
+          "fromBody": "Content-Type: {{value0}} 由正文添加。",
+          "overridden": "将发送此 Content-Type 标头。正文类型 ({{value0}}) 会被忽略。"
+        },
+        "RequestSavedTree": {
+          "deleteTitle": "删除文件夹？",
+          "deleteBody": "其中的请求会上移一级。不会删除其他内容。",
+          "newFolder": "新建文件夹",
+          "moveTo": "移动到",
+          "topLevel": "顶层",
+          "newSubfolder": "在其中新建文件夹"
+        },
+        "RequestHttpImport": {
+          "none": "在 {{value0}} 中未找到请求。",
+          "done": "已将 {{value0}} 个请求导入到 {{value1}}"
         }
       },
       "lighthouse": {

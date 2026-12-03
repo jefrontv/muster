@@ -15741,7 +15741,10 @@
           "contentType": "Tipo de contenido",
           "bodyText": "Cuerpo",
           "format": "Formatear",
-          "noBody": "Esta solicitud no tiene cuerpo."
+          "noBody": "Esta solicitud no tiene cuerpo.",
+          "formatInvalidXml": "El cuerpo no es XML bien formado",
+          "formatInvalidJson": "El cuerpo no es JSON válido",
+          "soapStarter": "Sobre SOAP"
         },
         "RequestEditorPanels": {
           "name": "Nombre",
@@ -15749,7 +15752,8 @@
           "params": "Parámetros",
           "headers": "Encabezados",
           "body": "Cuerpo",
-          "header": "Encabezado"
+          "header": "Encabezado",
+          "capture": "Capturar"
         },
         "RequestEnvironmentPicker": {
           "untitled": "Entorno",
@@ -15778,7 +15782,12 @@
           "body": "Cuerpo",
           "headers": "Encabezados",
           "truncated": "Recortado",
-          "binary": "Respuesta binaria ({{value0}}), no se muestra."
+          "binary": "Respuesta binaria ({{value0}}), no se muestra.",
+          "xmlTooLarge": "Más de 2 MB, se muestra sin formato",
+          "xmlNotWellFormed": "XML mal formado, se muestra sin formato",
+          "xmlView": "Vista de la respuesta",
+          "xmlPretty": "Formateado",
+          "xmlRaw": "Sin formato"
         },
         "RequestSidebar": {
           "actions": "Acciones de la solicitud",
@@ -15787,7 +15796,9 @@
           "saved": "Guardadas",
           "noSaved": "Las solicitudes guardadas aparecen aquí.",
           "recent": "Recientes",
-          "noRecent": "Aún no se ha enviado nada."
+          "noRecent": "Aún no se ha enviado nada.",
+          "importHttp": "Importar archivo .http",
+          "resize": "Cambiar el tamaño de las solicitudes guardadas"
         },
         "RequestUrlBar": {
           "method": "Método",
@@ -15809,6 +15820,37 @@
           "sent": "Enviada {{value0}}",
           "noResponse": "Sin respuesta",
           "result": "{{value0}} en {{value1}}"
+        },
+        "RequestCaptureResult": {
+          "saved": "Guardado en {{value0}}:",
+          "noEnvironment": "Elige un entorno para conservarlos:"
+        },
+        "RequestCaptureRows": {
+          "json": "Ruta JSON",
+          "xml": "Ruta XML",
+          "header": "Encabezado",
+          "regex": "Regex",
+          "variable": "Variable",
+          "path": "Ruta",
+          "help": "Tras cada envío, los valores coincidentes se guardan en el entorno activo, listos para la siguiente solicitud como {{name}}.",
+          "from": "Desde",
+          "remove": "Quitar captura"
+        },
+        "RequestContentTypeHint": {
+          "fromBody": "Content-Type: {{value0}} se añade desde el cuerpo.",
+          "overridden": "Se envía este encabezado Content-Type. Se ignora el tipo del cuerpo ({{value0}})."
+        },
+        "RequestSavedTree": {
+          "deleteTitle": "¿Eliminar carpeta?",
+          "deleteBody": "Sus solicitudes suben un nivel. No se elimina nada más.",
+          "newFolder": "Nueva carpeta",
+          "moveTo": "Mover a",
+          "topLevel": "Nivel superior",
+          "newSubfolder": "Nueva carpeta dentro"
+        },
+        "RequestHttpImport": {
+          "none": "No se encontraron solicitudes en {{value0}}.",
+          "done": "Se importaron {{value0}} solicitudes en {{value1}}"
         }
       },
       "lighthouse": {

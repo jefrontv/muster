@@ -15741,7 +15741,10 @@
           "contentType": "콘텐츠 유형",
           "bodyText": "본문",
           "format": "서식 지정",
-          "noBody": "이 요청에는 본문이 없습니다."
+          "noBody": "이 요청에는 본문이 없습니다.",
+          "formatInvalidXml": "본문이 올바른 형식의 XML이 아닙니다",
+          "formatInvalidJson": "본문이 유효한 JSON이 아닙니다",
+          "soapStarter": "SOAP 엔벨로프"
         },
         "RequestEditorPanels": {
           "name": "이름",
@@ -15749,7 +15752,8 @@
           "params": "매개변수",
           "headers": "헤더",
           "body": "본문",
-          "header": "헤더"
+          "header": "헤더",
+          "capture": "캡처"
         },
         "RequestEnvironmentPicker": {
           "untitled": "환경",
@@ -15778,7 +15782,12 @@
           "body": "본문",
           "headers": "헤더",
           "truncated": "잘림",
-          "binary": "바이너리 응답({{value0}})이라 표시하지 않습니다."
+          "binary": "바이너리 응답({{value0}})이라 표시하지 않습니다.",
+          "xmlTooLarge": "2MB를 넘어 원본으로 표시",
+          "xmlNotWellFormed": "올바른 형식의 XML이 아니어서 원본으로 표시",
+          "xmlView": "응답 보기",
+          "xmlPretty": "정리됨",
+          "xmlRaw": "원본"
         },
         "RequestSidebar": {
           "actions": "요청 작업",
@@ -15787,7 +15796,9 @@
           "saved": "저장됨",
           "noSaved": "저장한 요청이 여기에 표시됩니다.",
           "recent": "최근",
-          "noRecent": "아직 보낸 요청이 없습니다."
+          "noRecent": "아직 보낸 요청이 없습니다.",
+          "importHttp": ".http 파일 가져오기",
+          "resize": "저장된 요청 크기 조정"
         },
         "RequestUrlBar": {
           "method": "메서드",
@@ -15809,6 +15820,37 @@
           "sent": "보낸 시각 {{value0}}",
           "noResponse": "응답 없음",
           "result": "{{value0}}, {{value1}}"
+        },
+        "RequestCaptureResult": {
+          "saved": "{{value0}}에 설정:",
+          "noEnvironment": "유지하려면 환경을 선택하세요:"
+        },
+        "RequestCaptureRows": {
+          "json": "JSON 경로",
+          "xml": "XML 경로",
+          "header": "헤더",
+          "regex": "정규식",
+          "variable": "변수",
+          "path": "경로",
+          "help": "요청을 보낼 때마다 일치하는 값이 활성 환경에 저장되어 다음 요청에서 {{name}}(으)로 사용할 수 있습니다.",
+          "from": "출처",
+          "remove": "캡처 제거"
+        },
+        "RequestContentTypeHint": {
+          "fromBody": "Content-Type: {{value0}}이(가) 본문에서 추가됩니다.",
+          "overridden": "이 Content-Type 헤더가 전송됩니다. 본문 유형({{value0}})은 무시됩니다."
+        },
+        "RequestSavedTree": {
+          "deleteTitle": "폴더를 삭제할까요?",
+          "deleteBody": "안의 요청은 한 단계 위로 이동합니다. 다른 항목은 삭제되지 않습니다.",
+          "newFolder": "새 폴더",
+          "moveTo": "이동",
+          "topLevel": "최상위",
+          "newSubfolder": "안에 새 폴더"
+        },
+        "RequestHttpImport": {
+          "none": "{{value0}}에서 요청을 찾을 수 없습니다.",
+          "done": "요청 {{value0}}개를 {{value1}}(으)로 가져왔습니다"
         }
       },
       "lighthouse": {

@@ -29,6 +29,8 @@ type Args = {
   variables: Readonly<Record<string, string>>
   /** The variables without secrets, so history keeps their placeholders. */
   historyVariables: Readonly<Record<string, string>>
+  /** Runs after every send, e.g. to apply the request's captures. */
+  onResponse?: (result: RequestSendResult, draft: RequestDraft) => void
 }
 
 function failedResult(error: unknown): RequestSendResult {
@@ -64,6 +66,8 @@ export function useRequestTab(args: Args) {
   variablesRef.current = args.variables
   const historyVariablesRef = useRef(args.historyVariables)
   historyVariablesRef.current = args.historyVariables
+  const onResponseRef = useRef(args.onResponse)
+  onResponseRef.current = args.onResponse
   const savedRef = useRef<SavedRequest | null>(null)
   const sendIdRef = useRef<string | null>(null)
   const mountedRef = useRef(true)
@@ -132,6 +136,7 @@ export function useRequestTab(args: Args) {
     } catch (error) {
       result = failedResult(error)
     }
+    onResponseRef.current?.(result, current)
     sendIdRef.current = null
     if (mountedRef.current) {
       setResponse(result)

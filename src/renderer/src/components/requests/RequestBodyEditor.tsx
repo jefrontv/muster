@@ -11,11 +11,17 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { HttpMethod, RequestBody } from '../../../../shared/requests-types'
 import { methodAllowsBody } from '../../../../shared/request-message'
 import { RequestBodyCodeEditor } from './RequestBodyCodeEditor'
 import { RequestKeyValueRows } from './RequestKeyValueRows'
 import { responseLanguage } from './request-response-view'
+import {
+  formatRequestBodyText,
+  requestBodyFormat,
+  type RequestBodyFormat
+} from './request-body-format'
 
 type BodyKind = RequestBody['kind']
 
@@ -37,6 +43,8 @@ type Props = {
   method: HttpMethod
   body: RequestBody
   onChange: (body: RequestBody) => void
+  /** Fills in a SOAP 1.1 envelope, its headers and POST. */
+  onSoapStarter?: () => void
 }
 
 function bodyText(body: RequestBody): string {
@@ -56,7 +64,57 @@ function jsonProblem(text: string): string | null {
   }
 }
 
-export function RequestBodyEditor({ method, body, onChange }: Props): React.JSX.Element {
+function FormatButton({
+  text,
+  format,
+  onFormat
+}: {
+  text: string
+  format: RequestBodyFormat
+  onFormat: (text: string) => void
+}): React.JSX.Element {
+  const formatted = formatRequestBodyText(text, format)
+  const button = (
+    <Button
+      variant="ghost"
+      size="xs"
+      disabled={formatted === null}
+      onClick={() => formatted !== null && onFormat(formatted)}
+    >
+      {translate('auto.components.requests.RequestBodyEditor.format', 'Format')}
+    </Button>
+  )
+  // Unquoted {{variables}} only block JSON formatting; they are not mistakes to point at.
+  if (formatted !== null || !text.trim() || (format === 'json' && jsonProblem(text) === null)) {
+    return button
+  }
+  return (
+    <Tooltip>
+      {/* Why: a disabled button gets no pointer events, so the wrapper carries the hover. */}
+      <TooltipTrigger asChild>
+        <span tabIndex={0}>{button}</span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">
+        {format === 'xml'
+          ? translate(
+              'auto.components.requests.RequestBodyEditor.formatInvalidXml',
+              'The body is not well-formed XML'
+            )
+          : translate(
+              'auto.components.requests.RequestBodyEditor.formatInvalidJson',
+              'The body is not valid JSON'
+            )}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+export function RequestBodyEditor({
+  method,
+  body,
+  onChange,
+  onSoapStarter
+}: Props): React.JSX.Element {
   // Switching kinds and back restores what was there.
   const remembered = useRef<Partial<Record<BodyKind, RequestBody>>>({})
   const switchTo = (kind: BodyKind): void => {
@@ -75,6 +133,7 @@ export function RequestBodyEditor({ method, body, onChange }: Props): React.JSX.
     }
   }
   const problem = body.kind === 'json' ? jsonProblem(body.text) : null
+  const format = requestBodyFormat(body)
   const bodyLabel = translate('auto.components.requests.RequestBodyEditor.bodyText', 'Body')
   const rawTypes =
     body.kind === 'raw' && !RAW_TYPES.includes(body.contentType)
@@ -104,20 +163,20 @@ export function RequestBodyEditor({ method, body, onChange }: Props): React.JSX.
           </ToggleGroupItem>
         </ToggleGroup>
         <div className="ml-auto flex min-w-0 items-center gap-2">
+          {onSoapStarter && body.kind !== 'form' && !bodyText(body).trim() ? (
+            <Button variant="ghost" size="xs" onClick={onSoapStarter}>
+              {translate('auto.components.requests.RequestBodyEditor.soapStarter', 'SOAP envelope')}
+            </Button>
+          ) : null}
           {body.kind === 'json' && problem ? (
             <span className="truncate text-xs text-status-danger">{problem}</span>
           ) : null}
-          {body.kind === 'json' ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              disabled={!body.text.trim() || jsonProblem(body.text.replace(/\{\{/g, '')) !== null}
-              onClick={() =>
-                onChange({ kind: 'json', text: JSON.stringify(JSON.parse(body.text), null, 2) })
-              }
-            >
-              {translate('auto.components.requests.RequestBodyEditor.format', 'Format')}
-            </Button>
+          {format && (body.kind === 'json' || body.kind === 'raw') ? (
+            <FormatButton
+              text={body.text}
+              format={format}
+              onFormat={(text) => onChange({ ...body, text })}
+            />
           ) : null}
           {body.kind === 'raw' ? (
             <Select

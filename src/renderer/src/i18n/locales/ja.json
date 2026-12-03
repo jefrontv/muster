@@ -15741,7 +15741,10 @@
           "contentType": "コンテンツタイプ",
           "bodyText": "本文",
           "format": "整形",
-          "noBody": "このリクエストには本文がありません。"
+          "noBody": "このリクエストには本文がありません。",
+          "formatInvalidXml": "本文が整形式の XML ではありません",
+          "formatInvalidJson": "本文が有効な JSON ではありません",
+          "soapStarter": "SOAP エンベロープ"
         },
         "RequestEditorPanels": {
           "name": "名前",
@@ -15749,7 +15752,8 @@
           "params": "パラメーター",
           "headers": "ヘッダー",
           "body": "本文",
-          "header": "ヘッダー"
+          "header": "ヘッダー",
+          "capture": "キャプチャ"
         },
         "RequestEnvironmentPicker": {
           "untitled": "環境",
@@ -15778,7 +15782,12 @@
           "body": "本文",
           "headers": "ヘッダー",
           "truncated": "切り詰め",
-          "binary": "バイナリ応答（{{value0}}）のため表示しません。"
+          "binary": "バイナリ応答（{{value0}}）のため表示しません。",
+          "xmlTooLarge": "2 MB を超えるため未加工で表示",
+          "xmlNotWellFormed": "整形式の XML ではないため未加工で表示",
+          "xmlView": "レスポンスの表示",
+          "xmlPretty": "整形",
+          "xmlRaw": "未加工"
         },
         "RequestSidebar": {
           "actions": "リクエストの操作",
@@ -15787,7 +15796,9 @@
           "saved": "保存済み",
           "noSaved": "保存したリクエストがここに表示されます。",
           "recent": "最近",
-          "noRecent": "まだ何も送信していません。"
+          "noRecent": "まだ何も送信していません。",
+          "importHttp": ".http ファイルをインポート",
+          "resize": "保存済みリクエストのサイズを変更"
         },
         "RequestUrlBar": {
           "method": "メソッド",
@@ -15809,6 +15820,37 @@
           "sent": "送信 {{value0}}",
           "noResponse": "応答なし",
           "result": "{{value0}}（{{value1}}）"
+        },
+        "RequestCaptureResult": {
+          "saved": "{{value0}} に設定:",
+          "noEnvironment": "保持するには環境を選択してください:"
+        },
+        "RequestCaptureRows": {
+          "json": "JSON パス",
+          "xml": "XML パス",
+          "header": "ヘッダー",
+          "regex": "正規表現",
+          "variable": "変数",
+          "path": "パス",
+          "help": "送信のたびに、一致した値がアクティブな環境に保存され、次のリクエストで {{name}} として使えます。",
+          "from": "取得元",
+          "remove": "キャプチャを削除"
+        },
+        "RequestContentTypeHint": {
+          "fromBody": "Content-Type: {{value0}} は本文から追加されます。",
+          "overridden": "この Content-Type ヘッダーが送信されます。本文の種類 ({{value0}}) は無視されます。"
+        },
+        "RequestSavedTree": {
+          "deleteTitle": "フォルダーを削除しますか？",
+          "deleteBody": "中のリクエストは 1 つ上の階層に移動します。それ以外は削除されません。",
+          "newFolder": "新しいフォルダー",
+          "moveTo": "移動先",
+          "topLevel": "最上位",
+          "newSubfolder": "中に新しいフォルダー"
+        },
+        "RequestHttpImport": {
+          "none": "{{value0}} にリクエストが見つかりません。",
+          "done": "{{value0}} 件のリクエストを {{value1}} にインポートしました"
         }
       },
       "lighthouse": {

@@ -1,9 +1,15 @@
 // Per-project records for the Requests and Lighthouse tabs, kept in Muster's app data.
 import type { LighthouseNote, LighthouseRunRecord, LighthouseSummary } from './lighthouse-types'
-import type { RequestEnvironment, RequestHistoryEntry, SavedRequest } from './requests-types'
+import type {
+  RequestEnvironment,
+  RequestFolder,
+  RequestHistoryEntry,
+  SavedRequest
+} from './requests-types'
 
 export type ProjectToolDataRecordMap = {
   requests: SavedRequest
+  'request-folders': RequestFolder
   'request-environments': RequestEnvironment
   'request-history': RequestHistoryEntry
   'lighthouse-runs': LighthouseRunRecord
@@ -15,6 +21,7 @@ export type ProjectToolDataCollection = keyof ProjectToolDataRecordMap
 
 export const PROJECT_TOOL_DATA_COLLECTIONS: readonly ProjectToolDataCollection[] = [
   'requests',
+  'request-folders',
   'request-environments',
   'request-history',
   'lighthouse-runs',

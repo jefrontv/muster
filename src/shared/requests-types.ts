@@ -33,6 +33,24 @@ export type RequestBody =
   | { kind: 'form'; fields: RequestFormField[] }
   | { kind: 'raw'; contentType: string; text: string }
 
+export type RequestCaptureSource = 'json' | 'xml' | 'header' | 'regex'
+
+export const REQUEST_CAPTURE_SOURCES: readonly RequestCaptureSource[] = [
+  'json',
+  'xml',
+  'header',
+  'regex'
+]
+
+/** Copies a value out of a response into the active environment after each send. */
+export type RequestCapture = {
+  variable: string
+  source: RequestCaptureSource
+  /** Dot path (json), element path (xml), header name, or a regex whose first group is kept. */
+  path: string
+  enabled: boolean
+}
+
 export type SavedRequest = {
   id: string
   projectId: string
@@ -42,8 +60,21 @@ export type SavedRequest = {
   headers: RequestHeader[]
   queryParams: RequestQueryParam[]
   body: RequestBody
+  /** Slash-separated folder path, e.g. "Red61/Events"; empty or missing means top level. */
+  folder?: string
+  /** Position among its siblings; lower first, then by name. */
+  order?: number
+  captures?: RequestCapture[]
   createdAt: number
   updatedAt: number
+}
+
+/** A folder of saved requests; kept as a record so empty folders and folder order survive. */
+export type RequestFolder = {
+  id: string
+  projectId: string
+  path: string
+  order: number
 }
 
 export type RequestEnvironment = {

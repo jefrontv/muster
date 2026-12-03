@@ -59,6 +59,33 @@ export function methodAllowsBody(method: HttpMethod): boolean {
   return method !== 'GET' && method !== 'HEAD'
 }
 
+export type RequestContentTypeChoice = {
+  /** The enabled Content-Type header, which always wins. */
+  header: string | null
+  /** What the body would add when no header is set. */
+  body: string | null
+}
+
+export function requestContentTypeChoice(
+  input: Pick<RequestMessageInput, 'method' | 'headers' | 'body'>
+): RequestContentTypeChoice {
+  const header = input.headers.find(
+    (row) => row.enabled && row.name.trim().toLowerCase() === 'content-type'
+  )
+  return {
+    header: header ? header.value : null,
+    body: methodAllowsBody(input.method) ? defaultRequestContentType(input.body) : null
+  }
+}
+
+/** True when the header and body name different media types, ignoring parameters like charset. */
+export function contentTypesDiffer(choice: RequestContentTypeChoice): boolean {
+  const media = (value: string): string => value.split(';')[0].trim().toLowerCase()
+  return (
+    choice.header !== null && choice.body !== null && media(choice.header) !== media(choice.body)
+  )
+}
+
 export function buildRequestMessage(input: RequestMessageInput): RequestMessage {
   const headers: [string, string][] = input.headers
     .filter((header) => header.enabled && header.name.trim().length > 0)

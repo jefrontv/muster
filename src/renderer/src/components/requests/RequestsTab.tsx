@@ -10,7 +10,11 @@ import {
   applyRequestVariables,
   unresolvedRequestVariables
 } from '../../../../shared/request-variables'
-import type { RequestHistoryEntry, SavedRequest } from '../../../../shared/requests-types'
+import type {
+  RequestHistoryEntry,
+  RequestSendResult,
+  SavedRequest
+} from '../../../../shared/requests-types'
 import {
   draftFromParts,
   draftParts,
@@ -18,9 +22,17 @@ import {
   newRequestDraft,
   requestDisplayName,
   withQueryParams,
-  withUrlText
+  withUrlText,
+  type RequestDraft
 } from './request-draft'
 import { exportRequestToWorkspace, requestHttpFileContent } from './request-http-export'
+import { importHttpFileIntoProject } from './request-http-import-action'
+import { RequestCaptureResult } from './RequestCaptureResult'
+import {
+  applyCapturedValues,
+  evaluateCaptures,
+  type CaptureOutcome
+} from '../../../../shared/request-captures'
 import {
   findReusableRequestTab,
   ACTIVE_ENVIRONMENT_EVENT,
@@ -29,6 +41,7 @@ import {
   writeRequestTabSession
 } from './request-tab-session'
 import { RequestEditorPanels } from './RequestEditorPanels'
+import { applySoapStarter } from './soap-request-template'
 import { RequestEnvironmentPicker } from './RequestEnvironmentPicker'
 import { RequestResponsePanel } from './RequestResponsePanel'
 import { RequestSidebar } from './RequestSidebar'
@@ -58,6 +71,7 @@ export default function RequestsTab({
 }: RequestsTabProps): React.JSX.Element {
   const projectId = useRequestsProjectId(worktreeId)
   const savedRequests = useProjectToolRecords(projectId, 'requests')
+  const requestFolders = useProjectToolRecords(projectId, 'request-folders')
   const history = useProjectToolRecords(projectId, 'request-history')
   const environments = useProjectToolRecords(projectId, 'request-environments')
   const [environmentId, setEnvironmentId] = useState(() => readActiveEnvironmentId(projectId))
@@ -85,6 +99,23 @@ export default function RequestsTab({
   )
   const openRequestTab = useAppStore((s) => s.openRequestTab)
   const updateProjectToolTab = useAppStore((s) => s.updateProjectToolTab)
+  const [captured, setCaptured] = useState<CaptureOutcome[]>([])
+  const applyCaptures = (result: RequestSendResult, sent: RequestDraft): void => {
+    const outcomes = result.error
+      ? []
+      : evaluateCaptures(sent.captures, { headers: result.headers, text: result.body.text })
+    setCaptured(outcomes)
+    const next = environment ? applyCapturedValues(environment.variables, outcomes) : null
+    if (environment && next && projectId) {
+      void window.api.projectToolData
+        .save(projectId, 'request-environments', { ...environment, variables: next })
+        .then((saved) => {
+          if (!saved.ok) {
+            toast.error(saved.message)
+          }
+        })
+    }
+  }
   const tab = useRequestTab({
     fileId,
     worktreeId,
@@ -93,7 +124,8 @@ export default function RequestsTab({
     savedRequests: savedRequests.records,
     savedLoaded: savedRequests.loaded,
     variables,
-    historyVariables
+    historyVariables,
+    onResponse: applyCaptures
   })
   const { draft, setDraft } = tab
   const unresolved = useMemo(
@@ -196,6 +228,12 @@ export default function RequestsTab({
     }
   }
 
+  const importHttp = async (): Promise<void> => {
+    if (projectId) {
+      await importHttpFileIntoProject({ projectId, existing: savedRequests.records, environment })
+    }
+  }
+
   const copyCurl = async (): Promise<void> => {
     const message = buildRequestMessage(applyRequestVariables(draftParts(draft), variables))
     await window.api.ui.writeClipboardText(requestToCurl(message))
@@ -262,7 +300,10 @@ export default function RequestsTab({
         onKeyDown={onKeyDown}
       >
         <RequestSidebar
+          projectId={projectId}
           saved={savedRequests.records}
+          folders={requestFolders.records}
+          onImportHttp={() => void importHttp()}
           history={history.records}
           currentRequestId={tab.saved?.id ?? null}
           onOpenSaved={openSaved}
@@ -309,10 +350,18 @@ export default function RequestsTab({
               onQueryParamsChange={(rows) => setDraft((current) => withQueryParams(current, rows))}
               onHeadersChange={(headers) => setDraft((current) => ({ ...current, headers }))}
               onBodyChange={(body) => setDraft((current) => ({ ...current, body }))}
+              onSoapStarter={() => setDraft(applySoapStarter)}
+              onCapturesChange={(captures) => setDraft((current) => ({ ...current, captures }))}
             />
           </div>
-          <div className="flex min-h-0 flex-1 flex-col border-t border-border pt-3">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 border-t border-border pt-3">
+            <RequestCaptureResult
+              outcomes={captured}
+              secretNames={secretNames}
+              environmentName={environment?.name ?? null}
+            />
             <RequestResponsePanel
+              sessionKey={fileId}
               response={tab.response}
               sending={tab.sending}
               onCancel={tab.cancel}

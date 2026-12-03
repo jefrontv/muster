@@ -15764,7 +15764,10 @@
           "contentType": "Content type",
           "bodyText": "Body",
           "format": "Format",
-          "noBody": "This request has no body."
+          "noBody": "This request has no body.",
+          "formatInvalidXml": "The body is not well-formed XML",
+          "formatInvalidJson": "The body is not valid JSON",
+          "soapStarter": "SOAP envelope"
         },
         "RequestEditorPanels": {
           "name": "Name",
@@ -15772,7 +15775,8 @@
           "params": "Params",
           "headers": "Headers",
           "body": "Body",
-          "header": "Header"
+          "header": "Header",
+          "capture": "Capture"
         },
         "RequestEnvironmentPicker": {
           "untitled": "Environment",
@@ -15801,7 +15805,12 @@
           "body": "Body",
           "headers": "Headers",
           "truncated": "Truncated",
-          "binary": "Binary response ({{value0}}), not shown."
+          "binary": "Binary response ({{value0}}), not shown.",
+          "xmlTooLarge": "Over 2 MB, shown raw",
+          "xmlNotWellFormed": "Not well-formed XML, shown raw",
+          "xmlView": "Response view",
+          "xmlPretty": "Pretty",
+          "xmlRaw": "Raw"
         },
         "RequestSidebar": {
           "actions": "Request actions",
@@ -15810,7 +15819,9 @@
           "saved": "Saved",
           "noSaved": "Saved requests show up here.",
           "recent": "Recent",
-          "noRecent": "Nothing sent yet."
+          "noRecent": "Nothing sent yet.",
+          "importHttp": "Import .http file",
+          "resize": "Resize saved requests"
         },
         "RequestUrlBar": {
           "method": "Method",
@@ -15832,6 +15843,37 @@
           "sent": "Sent {{value0}}",
           "noResponse": "No response",
           "result": "{{value0}} in {{value1}}"
+        },
+        "RequestCaptureResult": {
+          "saved": "Set in {{value0}}:",
+          "noEnvironment": "Pick an environment to keep these:"
+        },
+        "RequestCaptureRows": {
+          "json": "JSON path",
+          "xml": "XML path",
+          "header": "Header",
+          "regex": "Regex",
+          "variable": "Variable",
+          "path": "Path",
+          "help": "After each send, matching values are saved to the active environment, ready for the next request as {{name}}.",
+          "from": "From",
+          "remove": "Remove capture"
+        },
+        "RequestContentTypeHint": {
+          "fromBody": "Content-Type: {{value0}} is added from the body.",
+          "overridden": "This Content-Type header is sent. The body type ({{value0}}) is ignored."
+        },
+        "RequestSavedTree": {
+          "deleteTitle": "Delete folder?",
+          "deleteBody": "Its requests move up a level. Nothing else is deleted.",
+          "newFolder": "New folder",
+          "moveTo": "Move to",
+          "topLevel": "Top level",
+          "newSubfolder": "New folder inside"
+        },
+        "RequestHttpImport": {
+          "none": "No requests found in {{value0}}.",
+          "done": "Imported {{value0}} requests into {{value1}}"
         }
       },
       "lighthouse": {

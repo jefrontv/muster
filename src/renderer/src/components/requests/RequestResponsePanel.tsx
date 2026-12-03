@@ -1,10 +1,12 @@
 // Status, time, size, headers and body of the last response.
 import type React from 'react'
+import { useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { RequestSendResult } from '../../../../shared/requests-types'
 import { RequestResponseBody } from './RequestResponseBody'
 import { RequestResponseImage } from './RequestResponseImage'
@@ -15,11 +17,23 @@ import {
   responseLanguage,
   statusTone
 } from './request-response-view'
+import { isXmlContentType } from './xml-response-format'
+import {
+  readXmlResponseView,
+  writeXmlResponseView,
+  xmlResponseDisplay,
+  type XmlResponseView
+} from './xml-response-view'
+
+// Format name reads the same in every language.
+const JSON_LABEL = 'JSON'
 
 type Props = {
   response: RequestSendResult | null
   sending: boolean
   onCancel: () => void
+  /** Remembers the XML view per tab, e.g. the tab id. */
+  sessionKey?: string
 }
 
 function Placeholder({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -30,7 +44,76 @@ function Placeholder({ children }: { children: React.ReactNode }): React.JSX.Ele
   )
 }
 
-export function RequestResponsePanel({ response, sending, onCancel }: Props): React.JSX.Element {
+function xmlFallbackNote(fallback: 'tooLarge' | 'notWellFormed'): string {
+  return fallback === 'tooLarge'
+    ? translate('auto.components.requests.RequestResponsePanel.xmlTooLarge', 'Over 2 MB, shown raw')
+    : translate(
+        'auto.components.requests.RequestResponsePanel.xmlNotWellFormed',
+        'Not well-formed XML, shown raw'
+      )
+}
+
+function XmlViewSwitch({
+  value,
+  onChange
+}: {
+  value: XmlResponseView
+  onChange: (view: XmlResponseView) => void
+}): React.JSX.Element {
+  return (
+    <ToggleGroup
+      type="single"
+      variant="segmented"
+      size="sm"
+      value={value}
+      onValueChange={(next) => next && onChange(next as XmlResponseView)}
+      className="w-auto"
+      aria-label={translate(
+        'auto.components.requests.RequestResponsePanel.xmlView',
+        'Response view'
+      )}
+    >
+      <ToggleGroupItem value="pretty">
+        {translate('auto.components.requests.RequestResponsePanel.xmlPretty', 'Pretty')}
+      </ToggleGroupItem>
+      <ToggleGroupItem value="raw">
+        {translate('auto.components.requests.RequestResponsePanel.xmlRaw', 'Raw')}
+      </ToggleGroupItem>
+      <ToggleGroupItem value="json">{JSON_LABEL}</ToggleGroupItem>
+    </ToggleGroup>
+  )
+}
+
+export function RequestResponsePanel({
+  response,
+  sending,
+  onCancel,
+  sessionKey
+}: Props): React.JSX.Element {
+  const [tab, setTab] = useState('body')
+  // Keyed so a panel reused for another tab picks up that tab's view.
+  const [xmlChoice, setXmlChoice] = useState(() => ({
+    key: sessionKey,
+    view: readXmlResponseView(sessionKey)
+  }))
+  const xmlView = xmlChoice.key === sessionKey ? xmlChoice.view : readXmlResponseView(sessionKey)
+  const chooseXmlView = (view: XmlResponseView): void => {
+    writeXmlResponseView(sessionKey, view)
+    setXmlChoice({ key: sessionKey, view })
+  }
+  const contentType = response ? responseHeader(response.headers, 'content-type') : null
+  const bodyText = response?.body.text ?? ''
+  const showsXml =
+    !!response &&
+    !response.error &&
+    !response.body.image &&
+    !!bodyText &&
+    isXmlContentType(contentType)
+  const xmlDisplay = useMemo(
+    () => (showsXml ? xmlResponseDisplay(bodyText, xmlView) : null),
+    [showsXml, bodyText, xmlView]
+  )
+
   if (sending) {
     return (
       <Placeholder>
@@ -64,10 +147,9 @@ export function RequestResponsePanel({ response, sending, onCancel }: Props): Re
       </Placeholder>
     )
   }
-  const contentType = responseHeader(response.headers, 'content-type')
   const binary = response.body.text.length === 0 && response.sizeBytes > 0
   return (
-    <Tabs defaultValue="body" className="flex min-h-0 flex-1 flex-col gap-2">
+    <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex items-center gap-3">
         <TabsList variant="line">
           <TabsTrigger value="body">
@@ -80,6 +162,15 @@ export function RequestResponsePanel({ response, sending, onCancel }: Props): Re
             </span>
           </TabsTrigger>
         </TabsList>
+        {tab === 'body' && xmlDisplay ? (
+          xmlDisplay.fallback ? (
+            <span className="text-xs text-muted-foreground">
+              {xmlFallbackNote(xmlDisplay.fallback)}
+            </span>
+          ) : (
+            <XmlViewSwitch value={xmlView} onChange={chooseXmlView} />
+          )
+        ) : null}
         <div className="ml-auto flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
           <Badge variant={statusTone(response.status)} className="font-mono tabular-nums">
             {response.status} {response.statusText}
@@ -104,6 +195,8 @@ export function RequestResponsePanel({ response, sending, onCancel }: Props): Re
               { value0: contentType ?? formatByteSize(response.sizeBytes) }
             )}
           </Placeholder>
+        ) : xmlDisplay ? (
+          <RequestResponseBody text={xmlDisplay.text} language={xmlDisplay.language} />
         ) : (
           <RequestResponseBody
             text={response.body.text}

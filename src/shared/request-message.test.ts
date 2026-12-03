@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildRequestMessage, encodeRequestForm } from './request-message'
+import {
+  buildRequestMessage,
+  contentTypesDiffer,
+  encodeRequestForm,
+  requestContentTypeChoice
+} from './request-message'
 
 const base = { url: 'https://a.test/x', headers: [], queryParams: [] }
 
@@ -73,5 +78,37 @@ describe('buildRequestMessage', () => {
 describe('encodeRequestForm', () => {
   it('drops unnamed rows', () => {
     expect(encodeRequestForm([{ name: '', value: 'x', enabled: true }])).toBe('')
+  })
+})
+
+describe('requestContentTypeChoice', () => {
+  const raw = { kind: 'raw' as const, contentType: 'text/xml', text: '<a/>' }
+  it('lets an explicit header win and flags a different body type', () => {
+    const choice = requestContentTypeChoice({
+      method: 'POST',
+      headers: [{ name: 'content-type', value: 'application/soap+xml', enabled: true }],
+      body: raw
+    })
+    expect(choice).toEqual({ header: 'application/soap+xml', body: 'text/xml' })
+    expect(contentTypesDiffer(choice)).toBe(true)
+  })
+
+  it('ignores charset and disabled headers', () => {
+    expect(
+      contentTypesDiffer(
+        requestContentTypeChoice({
+          method: 'POST',
+          headers: [{ name: 'Content-Type', value: 'text/xml; charset=utf-8', enabled: true }],
+          body: raw
+        })
+      )
+    ).toBe(false)
+    expect(
+      requestContentTypeChoice({
+        method: 'POST',
+        headers: [{ name: 'Content-Type', value: 'x/y', enabled: false }],
+        body: raw
+      }).header
+    ).toBeNull()
   })
 })

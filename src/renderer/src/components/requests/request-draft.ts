@@ -2,6 +2,7 @@
 import type {
   HttpMethod,
   RequestBody,
+  RequestCapture,
   RequestHeader,
   RequestQueryParam,
   SavedRequest
@@ -17,6 +18,7 @@ export type RequestDraft = {
   queryParams: RequestQueryParam[]
   headers: RequestHeader[]
   body: RequestBody
+  captures: RequestCapture[]
 }
 
 export type RequestParts = {
@@ -34,7 +36,8 @@ export function newRequestDraft(): RequestDraft {
     urlText: '',
     queryParams: [],
     headers: [],
-    body: { kind: 'none' }
+    body: { kind: 'none' },
+    captures: []
   }
 }
 
@@ -48,7 +51,8 @@ export function draftFromSaved(saved: SavedRequest): RequestDraft {
     urlText: composeRequestUrl(base, queryParams),
     queryParams,
     headers: saved.headers,
-    body: saved.body
+    body: saved.body,
+    captures: saved.captures ?? []
   }
 }
 
@@ -90,6 +94,9 @@ export function savedRequestInput(
     projectId,
     name: requestDisplayName(draft) || 'Untitled request',
     ...draftParts(draft),
+    ...(existing?.folder ? { folder: existing.folder } : {}),
+    ...(existing?.order === undefined ? {} : { order: existing.order }),
+    ...(draft.captures.length > 0 ? { captures: draft.captures } : {}),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now
   }
@@ -102,7 +109,11 @@ export function isDraftDirty(draft: RequestDraft, saved: SavedRequest | null): b
   }
   const parts = draftParts(draft)
   const savedDraft = draftParts(draftFromSaved(saved))
-  return draft.name.trim() !== saved.name || JSON.stringify(parts) !== JSON.stringify(savedDraft)
+  return (
+    draft.name.trim() !== saved.name ||
+    JSON.stringify(parts) !== JSON.stringify(savedDraft) ||
+    JSON.stringify(draft.captures) !== JSON.stringify(saved.captures ?? [])
+  )
 }
 
 export function withUrlText(draft: RequestDraft, urlText: string): RequestDraft {
@@ -132,6 +143,7 @@ export function draftFromParts(parts: RequestParts, name = ''): RequestDraft {
     urlText: composeRequestUrl(parts.url, parts.queryParams),
     queryParams: parts.queryParams,
     headers: parts.headers,
-    body: parts.body
+    body: parts.body,
+    captures: []
   }
 }
