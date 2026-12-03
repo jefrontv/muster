@@ -108,7 +108,7 @@ describe('receive', () => {
     expect(pending).toMatchObject({
       receivedAt: 1_700_000_000_000,
       passwordProvided: true,
-      suggestedCloneUrl: 'git@bitbucket.org:efront_au/acme.git'
+      suggestedCloneUrl: 'git@ssh.bitbucket.org:efront_au/acme.git'
     })
     expect(pending?.fields.localDomain).toBe('acme.local')
   })

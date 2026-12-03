@@ -328,10 +328,10 @@ describe('link recognition', () => {
 describe('clone URL derivation', () => {
   it('builds an SSH clone URL only for a workspace-qualified repo name', () => {
     expect(bitbucketCloneUrlForReponame('efront_au/acme')).toBe(
-      'git@bitbucket.org:efront_au/acme.git'
+      'git@ssh.bitbucket.org:efront_au/acme.git'
     )
     expect(bitbucketCloneUrlForReponame('efront_au/acme.git')).toBe(
-      'git@bitbucket.org:efront_au/acme.git'
+      'git@ssh.bitbucket.org:efront_au/acme.git'
     )
     expect(bitbucketCloneUrlForReponame('acme')).toBe('')
     expect(bitbucketCloneUrlForReponame('')).toBe('')

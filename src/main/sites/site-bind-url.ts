@@ -181,7 +181,8 @@ export function bitbucketCloneUrlForReponame(reponame: string): string {
   if (parts.length < 2) {
     return ''
   }
-  return `git@bitbucket.org:${parts.slice(-2).join('/')}.git`
+  // bitbucket.org stopped serving SSH on 12 Nov 2026; its SSH host is ssh.bitbucket.org now.
+  return `git@ssh.bitbucket.org:${parts.slice(-2).join('/')}.git`
 }
 
 function validateField(key: BindUrlFieldKey, value: string): string {
