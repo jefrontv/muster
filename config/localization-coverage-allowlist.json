@@ -1,5 +1,12 @@
 [
   {
+    "filePath": "src/renderer/src/components/ui/sonner.tsx",
+    "kind": "object-property:description",
+    "text": "!text-xs !text-muted-foreground",
+    "dynamic": false,
+    "count": 1
+  },
+  {
     "filePath": "src/renderer/src/lib/agent-background-session-test-state.ts",
     "kind": "object-property:title",
     "text": "Terminal 1",
