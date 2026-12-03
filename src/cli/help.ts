@@ -21,6 +21,9 @@ Requests and Lighthouse:
   request send              Open a request in a Requests tab, send it, and print the response
   request list              List the project's saved requests, environments and recent sends
   request env               Create or update a Requests environment
+  request save              Save up to 50 requests without opening tabs
+  request folders           List, create, rename, move or delete folders of saved requests
+  request import            Import a .http or .rest file as saved requests
   lighthouse run            Run Lighthouse on a URL in a Muster Lighthouse tab and print the scores
   lighthouse status         Wait for a Lighthouse run and print its scores
   lighthouse note           Add a Markdown note to a Lighthouse run, audit or metric

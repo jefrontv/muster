@@ -14,6 +14,8 @@ export type AgentEnvironmentUpdate = {
   secret: string[]
   notSecret: string[]
   remove: string[]
+  /** Values read from a .env file by the MCP tool or CLI; secret unless named in plain_names. */
+  fileValues: Record<string, string>
 }
 
 // The names a {{placeholder}} can use.
@@ -30,6 +32,21 @@ function names(args: Args, key: string): string[] {
   return list
 }
 
+function fileValues(value: unknown): Record<string, string> {
+  if (value === undefined || value === null) {
+    return {}
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    throw new ProjectToolAgentInputError("'env_values' must be an object of name to value.")
+  }
+  const entries = Object.entries(value as Args)
+  const bad = entries.find(([name, text]) => !VARIABLE_NAME.test(name) || typeof text !== 'string')
+  if (bad) {
+    throw new ProjectToolAgentInputError(`'env_values' has an invalid entry '${bad[0]}'.`)
+  }
+  return Object.fromEntries(entries) as Record<string, string>
+}
+
 export function parseEnvironmentUpdate(args: Args): AgentEnvironmentUpdate {
   const name = optionalText(args, 'name', 80)
   if (!name) {
@@ -44,6 +61,7 @@ export function parseEnvironmentUpdate(args: Args): AgentEnvironmentUpdate {
   }
   return {
     name,
+    fileValues: fileValues(args.env_values),
     variables: Object.fromEntries(rows.map((row) => [row.name, row.value])),
     secret: names(args, 'secret_names'),
     notSecret: names(args, 'plain_names'),

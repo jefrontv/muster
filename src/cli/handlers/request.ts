@@ -1,9 +1,10 @@
-// `muster request open|send|list|env`: the CLI twins of the Requests MCP tools.
+// `muster request open|send|list|env|save|folders|import`: the CLI twins of the Requests MCP tools.
 import {
   parseAgentRequestDraft,
   type AgentRequestDraft
 } from '../../shared/project-tool-agent-input'
 import { writeHttpFile } from '../../shared/project-tool-http-file'
+import { readEnvFileValues, readHttpImportFile } from '../../shared/project-tool-request-files'
 import type { CommandHandler, HandlerContext } from '../dispatch'
 import { getOptionalStringFlag } from '../flags'
 import { printResult } from '../format'
@@ -36,6 +37,9 @@ function requestArgs(ctx: HandlerContext, send: boolean): Record<string, unknown
     name: getOptionalStringFlag(ctx.flags, 'name'),
     request_id: getOptionalStringFlag(ctx.flags, 'request-id'),
     environment: getOptionalStringFlag(ctx.flags, 'environment'),
+    folder: getOptionalStringFlag(ctx.flags, 'folder'),
+    captures: jsonFlag(ctx, 'captures'),
+    save_only: ctx.flags.has('save-only') ? true : undefined,
     send
   }
   return Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined))
@@ -47,6 +51,9 @@ export function formatRequestResult(result: ProjectToolResult): string {
     `${String(result.method)} ${String(result.url)}`,
     `tab: ${String(result.tab)}`
   ]
+  if (typeof result.folder === 'string') {
+    lines.push(`folder: ${result.folder}`)
+  }
   if (typeof result.environment === 'string') {
     lines.push(`environment: ${result.environment}`)
   }
@@ -107,8 +114,9 @@ export function formatRequestList(result: ProjectToolResult): string {
     (Array.isArray(result[key]) ? result[key] : []) as ProjectToolResult[]
   const lines = ['Saved requests:']
   for (const request of rows('requests')) {
+    const folder = typeof request.folder === 'string' ? `  [${request.folder}]` : ''
     lines.push(
-      `  ${String(request.request_id)}  ${String(request.method)} ${String(request.url)}  (${String(request.name)})`
+      `  ${String(request.request_id)}  ${String(request.method)} ${String(request.url)}  (${String(request.name)})${folder}`
     )
   }
   lines.push('', 'Environments:')
@@ -138,17 +146,58 @@ export const REQUEST_HANDLERS: Record<string, CommandHandler> = {
     printResult(await callProjectTool(ctx, 'list_requests', args), ctx.json, formatRequestList)
   },
   'request env': async (ctx) => {
-    const args = Object.fromEntries(
-      Object.entries({
-        name: getOptionalStringFlag(ctx.flags, 'name'),
-        variables: jsonFlag(ctx, 'set', true),
-        secret_names: getOptionalStringFlag(ctx.flags, 'secret'),
-        plain_names: getOptionalStringFlag(ctx.flags, 'not-secret'),
-        remove: getOptionalStringFlag(ctx.flags, 'remove')
-      }).filter(([, value]) => value !== undefined)
-    )
-    printResult(await callProjectTool(ctx, 'set_request_environment', args), ctx.json, (result) =>
-      JSON.stringify(result, null, 2)
-    )
+    const envFile = getOptionalStringFlag(ctx.flags, 'from-env-file')
+    const fromFile = envFile
+      ? asCliInput(() =>
+          readEnvFileValues(ctx.cwd, envFile, getOptionalStringFlag(ctx.flags, 'map'))
+        )
+      : null
+    const args = defined({
+      name: getOptionalStringFlag(ctx.flags, 'name'),
+      variables: jsonFlag(ctx, 'set', true),
+      env_values: fromFile?.values,
+      secret_names: getOptionalStringFlag(ctx.flags, 'secret'),
+      plain_names: getOptionalStringFlag(ctx.flags, 'not-secret'),
+      remove: getOptionalStringFlag(ctx.flags, 'remove')
+    })
+    const response = await callProjectTool(ctx, 'set_request_environment', args)
+    const missing = fromFile?.missing ?? []
+    const result =
+      missing.length > 0 ? { ...response.result, missing_env_keys: missing } : response.result
+    printResult({ ...response, result }, ctx.json, asJson)
+  },
+  'request save': async (ctx) => {
+    const args = defined({
+      requests: jsonFlag(ctx, 'requests'),
+      folder: getOptionalStringFlag(ctx.flags, 'folder')
+    })
+    printResult(await callProjectTool(ctx, 'save_requests', args), ctx.json, asJson)
+  },
+  'request folders': async (ctx) => {
+    const args = defined({
+      action: getOptionalStringFlag(ctx.flags, 'action') ?? 'list',
+      path: getOptionalStringFlag(ctx.flags, 'path'),
+      name: getOptionalStringFlag(ctx.flags, 'name'),
+      to: getOptionalStringFlag(ctx.flags, 'to')
+    })
+    printResult(await callProjectTool(ctx, 'request_folders', args), ctx.json, asJson)
+  },
+  'request import': async (ctx) => {
+    const path = getOptionalStringFlag(ctx.flags, 'file') ?? ''
+    const file = asCliInput(() => readHttpImportFile(ctx.cwd, path))
+    const args = defined({
+      http_text: file.text,
+      folder: getOptionalStringFlag(ctx.flags, 'folder') ?? file.folder,
+      environment: getOptionalStringFlag(ctx.flags, 'environment')
+    })
+    printResult(await callProjectTool(ctx, 'import_http_file', args), ctx.json, asJson)
   }
+}
+
+function defined(args: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined))
+}
+
+function asJson(result: ProjectToolResult): string {
+  return JSON.stringify(result, null, 2)
 }

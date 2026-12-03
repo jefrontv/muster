@@ -23,6 +23,8 @@ import {
   type ProjectToolAgentDeps
 } from './project-tool-agent-context'
 import { listRequests, openRequest, setRequestEnvironment } from './project-tool-request-ops'
+import { requestFolders } from './project-tool-request-folder-ops'
+import { importHttpFile, saveRequests } from './project-tool-request-save'
 
 export type { ProjectToolAgentDeps } from './project-tool-agent-context'
 
@@ -184,6 +186,12 @@ export async function runProjectToolAgentOp(
       return listRequests(ctx, args)
     case 'set_request_environment':
       return setRequestEnvironment(ctx, args)
+    case 'save_requests':
+      return saveRequests(ctx, args)
+    case 'request_folders':
+      return requestFolders(ctx, args)
+    case 'import_http_file':
+      return importHttpFile(ctx, args)
     case 'start_lighthouse':
       return startLighthouse(ctx, args)
     case 'wait_lighthouse':

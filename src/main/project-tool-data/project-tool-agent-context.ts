@@ -9,7 +9,7 @@ import type { ProjectToolDataStore } from './project-tool-data-store'
 import type { ProjectToolServices } from './project-tool-services'
 
 export type ProjectToolAgentDeps = {
-  data: Pick<ProjectToolDataStore, 'get' | 'list' | 'save'>
+  data: Pick<ProjectToolDataStore, 'get' | 'list' | 'save' | 'remove'>
   service: <K extends keyof ProjectToolServices>(name: K) => ProjectToolServices[K]
   workspaces: () => Promise<ProjectToolWorkspaces>
   /** False when no Muster window can show the tab. */

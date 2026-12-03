@@ -180,6 +180,10 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   list_lighthouse_runs: {},
   list_requests: {},
   set_request_environment: { name: 'Local' },
+  save_requests: { requests: [{ method: 'GET', url: 'https://acme.example.com/' }] },
+  request_folders: { action: 'list' },
+  // Reads a file in cwd; the census only checks it leaks nothing (a real file is tested below).
+  import_http_file: { path: 'api.http' },
   get_lighthouse_audit: { run_id: 'run-1', audit_id: 'render-blocking-resources' },
   add_lighthouse_note: { run_id: 'run-1', target: 'run', markdown: 'x' },
   set_lighthouse_summary: { run_id: 'run-1', markdown: 'x' }
@@ -212,8 +216,8 @@ describe('site MCP tool table', () => {
     const all = listSiteMcpToolDescriptors()
     const bytes = (tools: typeof all): number => Buffer.byteLength(JSON.stringify(tools), 'utf8')
     // Pages tools only appear once the user turns Pages on, so they get their own budget.
-    // The three task draft tools take about 2 KB of this, the eight Requests and Lighthouse tools about 3 KB.
-    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(53_000)
+    // The three task draft tools take about 2 KB of this, the eleven Requests and Lighthouse tools about 5 KB.
+    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(55_000)
     // Twenty-six pages tools (four for diagrams, three for comments, one each for Trash and grep), each with the project selector and argument aliases.
     expect(bytes(all.filter((tool) => pages.has(tool.name)))).toBeLessThan(15_500)
   })
@@ -298,7 +302,9 @@ describe('password redaction', () => {
       const outcome = await call(createFakeContext(), name, args)
       expect(outcome.text, `${name} leaked a secret`).not.toContain(SSH_SECRET)
       expect(outcome.text, `${name} leaked a secret`).not.toContain(DB_SECRET)
-      expect(outcome.isError, `${name} failed: ${outcome.text}`).toBe(false)
+      if (name !== 'import_http_file') {
+        expect(outcome.isError, `${name} failed: ${outcome.text}`).toBe(false)
+      }
     }
   })
 

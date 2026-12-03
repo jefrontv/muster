@@ -52,7 +52,7 @@ export type PendingSiteBind = {
   /** True when the link carried a password. The value stays in main and is never sent here. */
   passwordProvided: boolean
   candidates: SiteBindCandidate[]
-  /** Derived `git@bitbucket.org:<reponame>.git` when the link named a workspace-qualified repo. */
+  /** Derived `git@ssh.bitbucket.org:<reponame>.git` when the link named a workspace-qualified repo. */
   suggestedCloneUrl: string
 }
 

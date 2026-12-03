@@ -1,6 +1,10 @@
 // Agent ops for the Requests tab: open or update a saved request, list what the project has, set environments.
 import { randomUUID } from 'node:crypto'
-import { buildRequestMessage } from '../../shared/request-message'
+import {
+  buildRequestMessage,
+  contentTypesDiffer,
+  requestContentTypeChoice
+} from '../../shared/request-message'
 import {
   hideSecretVariables,
   SECRET_VARIABLE_MASK,
@@ -23,11 +27,14 @@ import {
   requireRecordId
 } from '../../shared/project-tool-agent-input'
 import { compactSendResult } from './project-tool-agent-results'
+import { applyAgentCaptures, requestRecord } from './project-tool-request-records'
+import { parseAgentCaptures, parseAgentFolder } from '../../shared/project-tool-request-extras'
+import { allRequestFolderPaths, buildRequestTree } from '../../shared/request-folders'
 import { parseEnvironmentUpdate } from './project-tool-request-input'
 
 const AGENT_SEND_TIMEOUT_MS = 20_000
 
-function findEnvironment(ctx: AgentContext, ref: string): RequestEnvironment | null {
+export function findEnvironment(ctx: AgentContext, ref: string): RequestEnvironment | null {
   const key = ref.trim().toLowerCase()
   return (
     ctx.deps.data
@@ -100,6 +107,15 @@ function describeHistory(entry: RequestHistoryEntry): Record<string, unknown> {
   }
 }
 
+function contentTypeNote(draft: AgentRequestDraft): Record<string, unknown> {
+  const choice = requestContentTypeChoice(draft)
+  return contentTypesDiffer(choice)
+    ? {
+        content_type_note: `The Content-Type header (${choice.header}) is sent; the body's content_type (${choice.body}) is ignored.`
+      }
+    : {}
+}
+
 async function sendForAgent(
   ctx: AgentContext,
   requestId: string,
@@ -143,18 +159,13 @@ export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<u
   const draft = parseAgentRequestDraft(args, existing ?? undefined)
   const environment = requestedEnvironment(ctx, args)
   const send = readFlag(args, 'send')
-  const saved = ctx.deps.data.save(ctx.projectId, 'requests', {
-    ...(existing ? { id: existing.id } : {}),
-    projectId: ctx.projectId,
-    name: draft.name,
-    method: draft.method,
-    url: draft.url,
-    headers: draft.headers,
-    queryParams: draft.queryParams,
-    body: draft.body,
-    createdAt: existing?.createdAt ?? ctx.now,
-    updatedAt: ctx.now
-  })
+  const saveOnly = readFlag(args, 'save_only')
+  const placement = { folder: parseAgentFolder(args), captures: parseAgentCaptures(args) }
+  const saved = ctx.deps.data.save(
+    ctx.projectId,
+    'requests',
+    requestRecord(ctx, draft, existing, placement, ctx.deps.data.list(ctx.projectId, 'requests'))
+  )
   const variables = environment?.variables ?? {}
   const unresolved = unresolvedRequestVariables(draft, variables)
   // Why: sending first lets the tab show this response instead of sending a second time.
@@ -164,22 +175,30 @@ export async function openRequest(ctx: AgentContext, args: AgentArgs): Promise<u
     name: saved.name,
     method: saved.method,
     url: saved.url,
+    ...(saved.folder ? { folder: saved.folder } : {}),
     ...(existing ? { updated: true } : {}),
     ...(environment ? { environment: environment.name } : {}),
     ...(unresolved.length > 0 ? { unresolved_variables: unresolved } : {}),
-    tab: tabStatus(ctx, {
-      kind: 'requests',
-      requestId: saved.id,
-      label: saved.name,
-      ...(outcome && 'response' in outcome ? { response: outcome.response } : {}),
-      ...(environment ? { environment: { projectId: ctx.projectId, id: environment.id } } : {})
-    })
+    ...contentTypeNote(draft),
+    tab: saveOnly
+      ? 'not opened: save_only'
+      : tabStatus(ctx, {
+          kind: 'requests',
+          requestId: saved.id,
+          label: saved.name,
+          ...(outcome && 'response' in outcome ? { response: outcome.response } : {}),
+          ...(environment ? { environment: { projectId: ctx.projectId, id: environment.id } } : {})
+        })
   }
   if (!outcome) {
     return result
   }
   return 'response' in outcome
-    ? { ...result, response: compactSendResult(outcome.response) }
+    ? {
+        ...result,
+        response: compactSendResult(outcome.response),
+        ...applyAgentCaptures(ctx, saved, environment, outcome.response)
+      }
     : { ...result, send_error: outcome.error }
 }
 
@@ -191,16 +210,27 @@ export function listRequests(ctx: AgentContext, args: AgentArgs): unknown {
       name: one.name,
       method: one.method,
       url: one.url,
+      folder: one.folder ?? '',
       headers: one.headers,
       query: one.queryParams,
-      body: agentBody(one.body)
+      body: agentBody(one.body),
+      ...(one.captures?.length
+        ? {
+            captures: one.captures.map((capture) => ({
+              variable: capture.variable,
+              from: capture.source,
+              path: capture.path,
+              enabled: capture.enabled
+            }))
+          }
+        : {})
     }
   }
   const raw = Number(args.limit ?? 10)
   const limit = Number.isFinite(raw) ? Math.min(Math.max(Math.trunc(raw), 0), 50) : 10
-  const requests = ctx.deps.data
-    .list(ctx.projectId, 'requests')
-    .sort((left, right) => right.updatedAt - left.updatedAt)
+  const saved = ctx.deps.data.list(ctx.projectId, 'requests')
+  const requests = [...saved].sort((left, right) => right.updatedAt - left.updatedAt)
+  const tree = buildRequestTree(saved, ctx.deps.data.list(ctx.projectId, 'request-folders'))
   const history = ctx.deps.data
     .list(ctx.projectId, 'request-history')
     .sort((left, right) => right.sentAt - left.sentAt)
@@ -209,8 +239,10 @@ export function listRequests(ctx: AgentContext, args: AgentArgs): unknown {
       request_id: request.id,
       name: request.name,
       method: request.method,
-      url: request.url
+      url: request.url,
+      ...(request.folder ? { folder: request.folder } : {})
     })),
+    folders: allRequestFolderPaths(tree),
     environments: ctx.deps.data
       .list(ctx.projectId, 'request-environments')
       .map(describeEnvironment),
@@ -221,12 +253,16 @@ export function listRequests(ctx: AgentContext, args: AgentArgs): unknown {
 export function setRequestEnvironment(ctx: AgentContext, args: AgentArgs): unknown {
   const update = parseEnvironmentUpdate(args)
   const existing = findEnvironment(ctx, update.name)
-  const variables = { ...existing?.variables, ...update.variables }
+  const variables = { ...existing?.variables, ...update.fileValues, ...update.variables }
   for (const name of update.remove) {
     delete variables[name]
   }
   const secrets = secretVariableNames(existing?.secretNames)
   for (const name of update.secret) {
+    secrets.add(name)
+  }
+  // Why: .env files hold keys and tokens, so their values start secret.
+  for (const name of Object.keys(update.fileValues)) {
     secrets.add(name)
   }
   for (const name of update.notSecret) {
@@ -239,5 +275,10 @@ export function setRequestEnvironment(ctx: AgentContext, args: AgentArgs): unkno
     variables,
     secretNames: [...secrets].filter((name) => Object.hasOwn(variables, name))
   })
-  return { ...describeEnvironment(saved), ...(existing ? {} : { created: true }) }
+  const fromFile = Object.keys(update.fileValues)
+  return {
+    ...describeEnvironment(saved),
+    ...(existing ? {} : { created: true }),
+    ...(fromFile.length > 0 ? { from_env_file: fromFile } : {})
+  }
 }
