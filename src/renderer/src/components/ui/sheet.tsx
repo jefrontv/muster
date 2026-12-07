@@ -36,7 +36,7 @@ function SheetOverlay({
       // over the dark canvas. A deeper scrim + 2px backdrop blur lifts the
       // canvas behind the sheet so its edge reads clearly.
       className={cn(
-        'fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
+        'fixed inset-0 z-50 bg-black/60 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
         className
       )}
       // Why: Electron's OS-level drag hit-test ignores z-index. Without

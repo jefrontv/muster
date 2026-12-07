@@ -1,8 +1,8 @@
 // One dialog, two views of a draft: the comment being written and the ActiveCollab task it answers.
-// Both views stay mounted so flipping to the task and back keeps unsaved text, caret and files.
+// Each view mounts on first visit, then stays mounted so flipping back keeps unsaved text, caret and files.
 import { SquareArrowOutUpRight } from 'lucide-react'
 import type React from 'react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -44,6 +44,14 @@ export function BotsDraftDialog({
   onClose: () => void
 }): React.JSX.Element {
   const guard = useRef<BotsDraftEditorGuard>({ menuOpen: false, busy: false })
+  // The task workspace fetches and renders the whole thread; building it hidden made opening lag.
+  const [visited, setVisited] = useState<Record<BotsDraftDialogView, boolean>>({
+    comment: view === 'comment',
+    task: view === 'task'
+  })
+  if (!visited[view]) {
+    setVisited({ ...visited, [view]: true })
+  }
   const mod = navigator.userAgent.includes('Mac') ? '⌘' : 'Ctrl+'
 
   const close = (): void => {
@@ -147,7 +155,9 @@ export function BotsDraftDialog({
             forceMount
             className="flex min-h-0 flex-col data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-150 data-[state=inactive]:hidden"
           >
-            <BotsCommentDraftEditor draft={draft} task={task} guard={guard} onClose={onClose} />
+            {visited.comment ? (
+              <BotsCommentDraftEditor draft={draft} task={task} guard={guard} onClose={onClose} />
+            ) : null}
           </TabsContent>
           <TabsContent
             value="task"
@@ -155,7 +165,9 @@ export function BotsDraftDialog({
             // Negative margin lets the task pane run to the dialog's edges like it does in a pane.
             className="-mx-6 -mb-6 min-h-0 overflow-hidden border-t border-border data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-150 data-[state=inactive]:hidden"
           >
-            <ActiveCollabTaskWorkspace projectId={draft.projectId} taskId={draft.taskId} />
+            {visited.task ? (
+              <ActiveCollabTaskWorkspace projectId={draft.projectId} taskId={draft.taskId} />
+            ) : null}
           </TabsContent>
         </Tabs>
       </DialogContent>

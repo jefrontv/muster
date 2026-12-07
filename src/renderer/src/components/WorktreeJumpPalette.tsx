@@ -1573,7 +1573,7 @@ export default function WorktreeJumpPalette(): React.JSX.Element | null {
         'auto.components.WorktreeJumpPalette.4e4ff044d5',
         'Search workspaces, settings, tabs, and actions'
       )}
-      overlayClassName="bg-black/55 backdrop-blur-[2px]"
+      overlayClassName="bg-black/60"
       contentClassName="w-[736px]"
       commandProps={{
         loop: true,
