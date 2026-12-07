@@ -4,6 +4,7 @@ import { Extension, type Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { openHttpLink } from '@/lib/http-link-routing'
 import { PAGE_LINK_SCHEME } from '../../../../shared/project-pages-plain-text'
 import type { ProjectPageMeta } from '../../../../shared/project-pages-types'
 import { findWikiLinkPage } from '../../../../shared/project-pages-wiki-link-target'
@@ -90,4 +91,29 @@ export function clickedPageId(
   }
   const target = element.closest<HTMLElement>('[data-doc-link-target]')?.dataset.docLinkTarget
   return target ? (findWikiLinkPage(pages, target)?.id ?? null) : null
+}
+
+/** Opens the page or web link under a click; false when the click hit no link. */
+export function openClickedLink(
+  element: HTMLElement,
+  pages: readonly ProjectPageMeta[],
+  onOpenPage: (pageId: string) => void
+): boolean {
+  const pageId = clickedPageId(element, pages)
+  if (pageId) {
+    onOpenPage(pageId)
+    return true
+  }
+  // Link has openOnClick off, so web links need their own click route.
+  const href = clickedExternalHref(element)
+  if (href) {
+    openHttpLink(href, { sourceOwner: { kind: 'local' } })
+  }
+  return href !== null
+}
+
+/** The http(s) URL a click on a plain link opens, if any. */
+export function clickedExternalHref(element: HTMLElement): string | null {
+  const href = element.closest('a')?.getAttribute('href') ?? ''
+  return /^https?:\/\//i.test(href) ? href : null
 }

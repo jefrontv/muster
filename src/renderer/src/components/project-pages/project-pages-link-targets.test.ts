@@ -6,7 +6,11 @@ import { encodeRawMarkdownHtmlForRichEditor } from '../editor/raw-markdown-html'
 import { createRichMarkdownEditorCodec } from '../editor/rich-markdown-source-transport'
 import { createProjectPagesExtensions } from './project-pages-editor-extensions'
 import { syncPagePicker } from './project-pages-editor-triggers'
-import { clickedPageId, syncPageLinkTargets } from './project-pages-link-targets'
+import {
+  clickedExternalHref,
+  clickedPageId,
+  syncPageLinkTargets
+} from './project-pages-link-targets'
 
 const page = (id: string, title: string, archivedAt: number | null = null): ProjectPageMeta =>
   ({ id, title, parentId: null, archivedAt }) as ProjectPageMeta
@@ -72,5 +76,16 @@ describe('page link targets in the open editor', () => {
     const current = open('`code [[` and')
     current.commands.setTextSelection(8)
     expect(syncPagePicker(current as never, root)).toBeNull()
+  })
+})
+
+describe('web links in a page', () => {
+  it('opens http(s) links in a table cell and ignores page links', () => {
+    const current = open(
+      '| Live | Dev |\n| --- | --- |\n| [Live](https://example.com) | [Dev](muster-page://p1) |'
+    )
+    const [live, dev] = current.view.dom.querySelectorAll<HTMLElement>('a')
+    expect(clickedExternalHref(live)).toBe('https://example.com')
+    expect(clickedExternalHref(dev)).toBeNull()
   })
 })

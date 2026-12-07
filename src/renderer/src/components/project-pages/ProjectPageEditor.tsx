@@ -18,7 +18,7 @@ import {
   type PageSaveResult
 } from './project-pages-autosave'
 import { createProjectPagesExtensions } from './project-pages-editor-extensions'
-import { clickedPageId, syncPageLinkTargets } from './project-pages-link-targets'
+import { openClickedLink, syncPageLinkTargets } from './project-pages-link-targets'
 import { replaceEditorMarkdown } from './project-pages-editor-sync'
 import { ProjectPagesEditorMenus } from './ProjectPagesEditorMenus'
 import { createDiagramPage } from './project-pages-diagram-embeds'
@@ -357,11 +357,9 @@ export function ProjectPageEditor({
               onOpenTag(tag)
               return
             }
-            const linked = clickedPageId(event.target as HTMLElement, pages)
-            if (linked) {
+            if (openClickedLink(event.target as HTMLElement, pages, onOpenPage)) {
               event.preventDefault()
               event.stopPropagation()
-              onOpenPage(linked)
             }
           }}
         >
