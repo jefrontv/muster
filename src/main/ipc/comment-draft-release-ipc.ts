@@ -17,9 +17,11 @@ import {
   type QueuedCommentDraft
 } from '../../shared/comment-draft-release'
 import { getCanonicalUserDataPath } from '../persistence'
-import { botsCommentDrafts } from '../bots/bots-sidecar'
+import { botsCommentDrafts, onBotsCommentDraftsChanged } from '../bots/bots-sidecar'
 import { AGENT_DRAFT_ID_PREFIX } from '../comment-drafts/agent-comment-draft-store'
+import type { DraftReleaseAccess } from '../comment-drafts/draft-release-access'
 import { commentDrafts } from '../comment-drafts/comment-drafts'
+import { goneBotDraftIds } from '../comment-drafts/queued-bot-draft-prune'
 import {
   createCommentDraftReleaseQueue,
   type CommentDraftReleaseQueue,
@@ -68,6 +70,13 @@ export function draftReleaseQueue(): CommentDraftReleaseQueue | null {
   return queue
 }
 let stopResume: (() => void) | null = null
+let stopBotPrune: (() => void) | null = null
+
+/** The queue as the MCP draft tools see it; read per call, so a re-registered queue is picked up. */
+export const draftReleaseAccess: DraftReleaseAccess = {
+  state: () => queue?.state() ?? null,
+  cancel: (id) => queue?.cancel(id) ?? false
+}
 
 /** Drafts the queue holds, which the drafts list leaves out. */
 export function queuedCommentDraftIds(): Set<string> {
@@ -181,6 +190,23 @@ export function registerCommentDraftReleaseHandlers(deps: ReleaseDeps): void {
   const onResume = (): void => current.wake()
   powerMonitor.on('resume', onResume)
   stopResume = () => powerMonitor.removeListener('resume', onResume)
+  stopBotPrune?.()
+  stopBotPrune = onBotsCommentDraftsChanged(() => {
+    void (async () => {
+      if (goneBotDraftIds(current.state().entries, new Set()).length === 0) {
+        return
+      }
+      const listed = await botsCommentDrafts.list('waiting')
+      // Bots away: keep the entries; the release retries and reports properly.
+      if (!listed.ok) {
+        return
+      }
+      const waiting = new Set(listed.value.map((d) => d.id))
+      for (const id of goneBotDraftIds(current.state().entries, waiting)) {
+        current.cancel(id)
+      }
+    })().catch(() => {})
+  })
 
   const { draftId, positiveInt, text, editBody } = deps.parse
 

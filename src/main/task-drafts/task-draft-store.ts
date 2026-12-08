@@ -58,12 +58,30 @@ function pickFields(draft: StoredTaskDraft): TaskDraftFields {
   return Object.fromEntries(FIELD_KEYS.map((key) => [key, draft[key]])) as TaskDraftFields
 }
 
-// Attachment paths are checked against the agent's cwd; bots have none yet.
-function fileSource(source: TaskDraftSource): AgentCommentDraftSource {
-  if (source.kind === 'bot') {
-    throw new AgentDraftError('Bots cannot attach files to task drafts yet.')
+type FileOwner = { source: AgentCommentDraftSource; extraRoots: string[] }
+
+// Agents attach from their cwd; bots from the folders the Bots server sends with each call.
+function fileOwner(source: TaskDraftSource): FileOwner {
+  if (source.kind !== 'bot') {
+    return { source, extraRoots: [] }
   }
-  return source
+  const roots = source.fileRoots ?? []
+  const cwd = source.cwd ?? roots[0]
+  if (!cwd) {
+    throw new AgentDraftError(
+      'This Bots server does not say which folders you may attach from. Ask the person to update Muster.'
+    )
+  }
+  return { source: { cwd, agent: source.botName }, extraRoots: roots }
+}
+
+// The bot's folders are per call, so the draft keeps only who queued it.
+function storedSource(source: TaskDraftSource): TaskDraftSource {
+  if (source.kind !== 'bot') {
+    return source
+  }
+  const { cwd: _cwd, fileRoots: _roots, ...kept } = source
+  return kept
 }
 
 export function createTaskDraftStore(options: {
@@ -119,8 +137,8 @@ export function createTaskDraftStore(options: {
     paths: string[],
     source: TaskDraftSource
   ): void {
-    const owner = fileSource(source)
-    const checked = paths.map((path) => files.checkAgentPath(path, owner))
+    const owner = fileOwner(source)
+    const checked = paths.map((path) => files.checkAgentPath(path, owner.source, owner.extraRoots))
     const removed = draft.attachments.filter((f) => f.addedBy === 'bot')
     const keep = draft.attachments.filter((f) => f.addedBy === 'user')
     draft.attachments = files.copyIn(draft.id, checked, 'bot', keep)
@@ -178,7 +196,10 @@ export function createTaskDraftStore(options: {
       const attachments = args.attachments?.length
         ? files.copyIn(
             id,
-            args.attachments.map((path) => files.checkAgentPath(path, fileSource(args.source))),
+            args.attachments.map((path) => {
+              const owner = fileOwner(args.source)
+              return files.checkAgentPath(path, owner.source, owner.extraRoots)
+            }),
             'bot',
             []
           )
@@ -187,7 +208,7 @@ export function createTaskDraftStore(options: {
       const draft: StoredTaskDraft = {
         ...fields,
         id,
-        source: args.source,
+        source: storedSource(args.source),
         projectId: args.projectId,
         bodyText: commentHtmlToText(fields.bodyHtml),
         attachments,

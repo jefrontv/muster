@@ -18,7 +18,8 @@ const FIELDS = {
   attachments: {
     type: 'array',
     items: { type: 'string' },
-    description: 'Paths in cwd or Downloads.'
+    description:
+      "Paths in cwd or Downloads. Replaces your files, keeps the user's; [] removes yours."
   }
 }
 
@@ -55,12 +56,21 @@ export const SITE_MCP_TASK_DRAFT_TOOLS: readonly SiteMcpTool[] = [
       ['draft']
     ),
     run: (context, args) => taskDraftTool(context, 'amend_task', args)
+  },
+  {
+    name: 'discard_task_draft',
+    description:
+      'Discard a waiting or queued task draft so it is never created. Use when the user asks or the task is no longer needed.',
+    inputSchema: objectSchema({ draft: { type: 'string', description: 'Id or number.' } }, [
+      'draft'
+    ]),
+    run: (context, args) => taskDraftTool(context, 'discard_task', args)
   }
 ]
 
 function taskDraftTool(
   context: Parameters<SiteMcpTool['run']>[0],
-  op: 'queue_task' | 'list_tasks' | 'amend_task',
+  op: 'queue_task' | 'list_tasks' | 'amend_task' | 'discard_task',
   args: Record<string, unknown>
 ): Promise<unknown> {
   if (!context.taskDraftTool) {

@@ -61,11 +61,19 @@ export function createAgentDraftFiles(options: { filesRoot: string; downloadsDir
 
   return {
     /** An agent may only attach from its working folder or Downloads. */
-    checkAgentPath(path: string, source: AgentCommentDraftSource): string {
+    checkAgentPath(
+      path: string,
+      source: AgentCommentDraftSource,
+      extraRoots: readonly string[] = []
+    ): string {
       const real = realOrSelf(isAbsolute(path) ? path : resolve(source.cwd, path))
-      const roots = [source.cwd, options.downloadsDir].map(realOrSelf)
+      const roots = [source.cwd, ...extraRoots, options.downloadsDir].map(realOrSelf)
       if (!roots.some((root) => inside(root, real))) {
-        throw new AgentDraftError(`${path} is outside your working folder and Downloads.`)
+        throw new AgentDraftError(
+          extraRoots.length > 0
+            ? `${path} is outside your folders (${extraRoots.join(', ')}) and Downloads.`
+            : `${path} is outside your working folder and Downloads.`
+        )
       }
       return real
     },

@@ -7,7 +7,8 @@ import { objectSchema } from './site-mcp-schemas'
 const ATTACHMENTS = {
   type: 'array',
   items: { type: 'string' },
-  description: 'Paths in your cwd or Downloads. Replaces files you attached; omit to keep them.'
+  description:
+    "Paths in your cwd or Downloads. Replaces the files you attached and keeps the user's; [] removes yours, omit to keep all."
 }
 
 const BODY = {
@@ -60,12 +61,24 @@ export const SITE_MCP_COMMENT_DRAFT_TOOLS: readonly SiteMcpTool[] = [
       ['draft', 'body_html']
     ),
     run: (context, args) => draftTool(context, 'amend', args)
+  },
+  {
+    name: 'discard_comment_draft',
+    description:
+      'Discard a waiting or queued comment draft so it never posts. Use when the user asks or the comment is no longer needed.',
+    inputSchema: objectSchema(
+      {
+        draft: { type: 'string', description: 'Draft id or number.' }
+      },
+      ['draft']
+    ),
+    run: (context, args) => draftTool(context, 'discard', args)
   }
 ]
 
 function draftTool(
   context: Parameters<SiteMcpTool['run']>[0],
-  op: 'queue' | 'list' | 'amend',
+  op: 'queue' | 'list' | 'amend' | 'discard',
   args: Record<string, unknown>
 ): Promise<unknown> {
   if (!context.commentDraftTool) {

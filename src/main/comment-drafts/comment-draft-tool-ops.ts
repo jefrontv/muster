@@ -4,10 +4,16 @@ import type {
   BotsCommentDraft
 } from '../../shared/bots-comment-draft-types'
 import { dropBlankLineBeforeLists } from '../../shared/activecollab-list-lead-in'
-import type { CommentDraftQueueState, QueuedCommentDraft } from '../../shared/comment-draft-release'
 import { AgentDraftError, type AgentCommentDraftStore } from './agent-comment-draft-store'
+import {
+  NO_RELEASE_QUEUE,
+  queuedDraftLookup,
+  releasesAt,
+  type DraftReleaseAccess,
+  type QueuedDraftLookup
+} from './draft-release-access'
 
-export const COMMENT_DRAFT_TOOL_OPS = ['queue', 'list', 'amend'] as const
+export const COMMENT_DRAFT_TOOL_OPS = ['queue', 'list', 'amend', 'discard'] as const
 export type CommentDraftToolOp = (typeof COMMENT_DRAFT_TOOL_OPS)[number]
 
 const MAX_BODY = 200_000
@@ -44,13 +50,14 @@ function paths(args: Record<string, unknown>): string[] | undefined {
   return value as string[]
 }
 
-type QueueLookup = (id: string) => { entry: QueuedCommentDraft; paused: string | null } | null
-
-function releasesAt(entry: QueuedCommentDraft): string {
-  return new Date(Math.max(entry.releaseAt, entry.notBefore ?? 0)).toISOString()
+function attachmentSummary(draft: BotsCommentDraft): { name: string; added_by: string }[] {
+  return draft.attachments.map((f) => ({
+    name: f.name,
+    added_by: f.addedBy === 'bot' ? 'agent' : 'user'
+  }))
 }
 
-function summary(draft: BotsCommentDraft, queued: QueueLookup): Record<string, unknown> {
+function summary(draft: BotsCommentDraft, queued: QueuedDraftLookup): Record<string, unknown> {
   const hit = queued(draft.id)
   return {
     id: draft.id,
@@ -62,8 +69,49 @@ function summary(draft: BotsCommentDraft, queued: QueueLookup): Record<string, u
     ...(hit ? { queued: { releases_at: releasesAt(hit.entry), paused_reason: hit.paused } } : {}),
     version: draft.version,
     edited_by: draft.editedBy === 'bot' ? 'agent' : 'user',
-    attachments: draft.attachments.map((f) => f.name),
+    attachments: attachmentSummary(draft),
     body_html: draft.bodyHtml
+  }
+}
+
+const draftRef = (args: Record<string, unknown>): string => {
+  const ref = args.draft
+  if ((typeof ref !== 'string' || !ref.trim()) && typeof ref !== 'number') {
+    throw new TypeError('draft must be a draft id or its waiting number.')
+  }
+  return String(ref).trim()
+}
+
+async function discard(
+  store: AgentCommentDraftStore,
+  ref: string,
+  release: DraftReleaseAccess,
+  queued: QueuedDraftLookup
+): Promise<Record<string, unknown>> {
+  const listed = await store.list('waiting')
+  const waiting = listed.ok ? listed.value : []
+  const target = waiting.find((d) => d.id === ref || `${d.number}` === ref.replace('#', ''))
+  if (!target) {
+    throw new TypeError(`No waiting draft matches ${ref}. Call list_comment_drafts for the ids.`)
+  }
+  const hit = queued(target.id)
+  // Cancelled first, so the queue never fires on a draft that is gone.
+  if (hit) {
+    release.cancel(target.id)
+  }
+  const result = await store.setStatus(target.id, 'discarded')
+  if (!result.ok) {
+    throw new TypeError(
+      'message' in result ? result.message : `Draft ${ref} could not be discarded.`
+    )
+  }
+  const notes = [
+    target.editedBy === 'user' ? ' The user had edited it.' : '',
+    hit ? ` It was queued to post at ${releasesAt(hit.entry)} and will not post now.` : ''
+  ].join('')
+  return {
+    ...summary(result.value, () => null),
+    message: `Discarded draft #${target.number} for task ${target.taskId}.${notes}`
   }
 }
 
@@ -72,13 +120,9 @@ export async function runCommentDraftToolOp(
   op: CommentDraftToolOp,
   args: Record<string, unknown>,
   source: AgentCommentDraftSource,
-  releaseQueue: () => CommentDraftQueueState | null = () => null
+  release: DraftReleaseAccess = NO_RELEASE_QUEUE
 ): Promise<unknown> {
-  const state = releaseQueue()
-  const queued: QueueLookup = (id) => {
-    const entry = state?.entries.find((e) => e.draftId === id)
-    return entry ? { entry, paused: state?.paused ?? null } : null
-  }
+  const queued = queuedDraftLookup(release)
   // Editing a queued draft bumps its version, so the release hands it back for re-approval.
   const unqueuedNote = (id: string): string => {
     const hit = queued(id)
@@ -102,17 +146,16 @@ export async function runCommentDraftToolOp(
           : `Queued as draft #${draft.number}. The user reviews and posts it in Muster; you cannot post it.`
       }
     }
+    if (op === 'discard') {
+      return await discard(store, draftRef(args), release, queued)
+    }
     if (op === 'amend') {
-      const ref = args.draft
-      if (typeof ref !== 'string' && typeof ref !== 'number') {
-        throw new TypeError('draft must be a draft id or its waiting number.')
-      }
       const note = typeof args.note === 'string' ? args.note : undefined
       const baseVersion = Number.isInteger(args.base_version)
         ? Number(args.base_version)
         : undefined
       const draft = store.amend({
-        draft: String(ref),
+        draft: draftRef(args),
         bodyHtml: body(args),
         note,
         baseVersion,

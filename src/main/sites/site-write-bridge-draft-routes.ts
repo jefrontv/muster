@@ -1,4 +1,5 @@
 // The draft route on the site write bridge: MCP comment and task draft tools reach the GUI's stores here.
+import { isAbsolute } from 'node:path'
 import type { AgentCommentDraftSource } from '../../shared/bots-comment-draft-types'
 import {
   isCommentDraftToolOp,
@@ -32,8 +33,23 @@ type Handler = (
   bot: BotSource | null
 ) => Promise<unknown>
 
+const MAX_FILE_ROOTS = 20
+
+/** Absolute folder paths only; anything else is dropped rather than trusted. */
+function fileRootsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return []
+  }
+  return value
+    .filter(
+      (root): root is string => typeof root === 'string' && root.length > 0 && root.length <= 4096
+    )
+    .filter((root) => isAbsolute(root))
+    .slice(0, MAX_FILE_ROOTS)
+}
+
 /** Muster Bots forwards its bots' task draft calls here with the bot as `source.bot`. */
-function botSourceOf(value: unknown): BotSource | null {
+function botSourceOf(value: unknown, cwd: string): BotSource | null {
   const bot = value as Record<string, unknown> | undefined
   const id = (key: string): string | null =>
     typeof bot?.[key] === 'string' && bot[key] && (bot[key] as string).length <= 200
@@ -42,7 +58,14 @@ function botSourceOf(value: unknown): BotSource | null {
   const botId = id('botId')
   const threadId = id('threadId')
   return botId && threadId
-    ? { kind: 'bot', botId, botName: id('botName') ?? botId, threadId }
+    ? {
+        kind: 'bot',
+        botId,
+        botName: id('botName') ?? botId,
+        threadId,
+        cwd,
+        fileRoots: fileRootsOf(bot?.roots)
+      }
     : null
 }
 
@@ -94,7 +117,7 @@ export async function answerDraftBridgeRoute(
         worktreeId: optionalId(source.worktreeId),
         terminalHandle: optionalId(source.terminalHandle)
       },
-      botSourceOf(source.bot)
+      botSourceOf(source.bot, source.cwd)
     )
     reply(200, { value })
   } catch (error) {

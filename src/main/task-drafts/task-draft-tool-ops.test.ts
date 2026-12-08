@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -111,5 +111,116 @@ describe('task draft tool ops', () => {
     await expect(
       runTaskDraftToolOp(deps, 'amend_task', { draft: '2', name: 'Bob 2' }, bot('bob'))
     ).resolves.toMatchObject({ name: 'Bob 2' })
+  })
+
+  it('amends only the list, without any other field', async () => {
+    await runTaskDraftToolOp(deps, 'queue_task', { project_id: 1, name: 'A' }, source)
+    await expect(
+      runTaskDraftToolOp(deps, 'amend_task', { draft: '1', task_list: 'Design' }, source)
+    ).resolves.toMatchObject({ task_list_id: 41, version: 2 })
+  })
+
+  it('discards a draft, cancels its queued release, and keeps a bot to its own', async () => {
+    const cancel = vi.fn(() => true)
+    const bot = (botId: string) => ({ kind: 'bot', botId, botName: botId, threadId: 't' }) as const
+    const queued = (await runTaskDraftToolOp(
+      deps,
+      'queue_task',
+      { project_id: 1, name: 'Bob task' },
+      bot('bob')
+    )) as { id: string }
+    deps.release = {
+      state: () => ({
+        entries: [
+          {
+            draftId: queued.id,
+            kind: 'task' as const,
+            version: 1,
+            projectId: 1,
+            taskId: 0,
+            preview: 'Bob task',
+            spacing: 'stagger' as const,
+            minutes: 5,
+            actionedAt: 0,
+            releaseAt: Date.UTC(2026, 11, 8, 2, 0)
+          }
+        ],
+        paused: null,
+        lastReleasedAt: null
+      }),
+      cancel
+    }
+    await expect(
+      runTaskDraftToolOp(deps, 'discard_task', { draft: '1' }, bot('ann'))
+    ).rejects.toThrow('You have no waiting task draft 1')
+    expect(cancel).not.toHaveBeenCalled()
+    const discarded = (await runTaskDraftToolOp(
+      deps,
+      'discard_task',
+      { draft: queued.id },
+      bot('bob')
+    )) as { status: string; message: string }
+    expect(discarded.status).toBe('discarded')
+    expect(discarded.message).toMatch(/will not be now/)
+    expect(cancel).toHaveBeenCalledWith(queued.id)
+    const listed = (await runTaskDraftToolOp(deps, 'list_tasks', {}, source)) as {
+      drafts: unknown[]
+    }
+    expect(listed.drafts).toEqual([])
+  })
+
+  it('lets a bot attach files from the folders the Bots server sends, and nowhere else', async () => {
+    const roots = join(dir, 'bot-workspace')
+    mkdirSync(roots)
+    writeFileSync(join(roots, 'shot.png'), 'png')
+    // dir is Downloads in these tests, so the outside file needs its own folder.
+    const outside = mkdtempSync(join(tmpdir(), 'task-draft-outside-'))
+    writeFileSync(join(outside, 'secret.txt'), 'no')
+    const bot = {
+      kind: 'bot' as const,
+      botId: 'bob',
+      botName: 'Bob',
+      threadId: 't',
+      cwd: roots,
+      fileRoots: [roots]
+    }
+    const queued = (await runTaskDraftToolOp(
+      deps,
+      'queue_task',
+      { project_id: 1, name: 'With file', attachments: ['shot.png'] },
+      bot
+    )) as { id: string; attachments: unknown }
+    expect(queued.attachments).toEqual([{ name: 'shot.png', added_by: 'agent' }])
+    expect(deps.store.get(queued.id)?.source).toEqual({
+      kind: 'bot',
+      botId: 'bob',
+      botName: 'Bob',
+      threadId: 't'
+    })
+    await expect(
+      runTaskDraftToolOp(
+        deps,
+        'amend_task',
+        { draft: queued.id, attachments: [join(outside, 'secret.txt')] },
+        bot
+      )
+    ).rejects.toThrow(/outside your folders/)
+    rmSync(outside, { recursive: true, force: true })
+    const cleared = (await runTaskDraftToolOp(
+      deps,
+      'amend_task',
+      { draft: queued.id, attachments: [] },
+      bot
+    )) as { attachments: unknown[] }
+    expect(cleared.attachments).toEqual([])
+    const old = { kind: 'bot', botId: 'bob', botName: 'Bob', threadId: 't' } as const
+    await expect(
+      runTaskDraftToolOp(
+        deps,
+        'queue_task',
+        { project_id: 1, name: 'Old bots', attachments: ['shot.png'] },
+        old
+      )
+    ).rejects.toThrow(/update Muster/)
   })
 })

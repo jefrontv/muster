@@ -211,25 +211,8 @@ describe('comment draft tool ops', () => {
       { project_id: 1, task_id: 10, body_html: '<p>A</p>' },
       source()
     )) as { id: string }
-    const releaseAt = Date.UTC(2026, 11, 8, 1, 0)
-    const state = () => ({
-      entries: [
-        {
-          draftId: queued.id,
-          version: 1,
-          projectId: 1,
-          taskId: 10,
-          preview: 'A',
-          spacing: 'stagger' as const,
-          minutes: 5,
-          actionedAt: releaseAt,
-          releaseAt
-        }
-      ],
-      paused: null,
-      lastReleasedAt: null
-    })
-    const listed = (await runCommentDraftToolOp(store, 'list', {}, source(), state)) as {
+    const release = fakeRelease(queued.id, 10)
+    const listed = (await runCommentDraftToolOp(store, 'list', {}, source(), release)) as {
       drafts: { status: string; queued?: { releases_at: string } }[]
     }
     expect(listed.drafts[0]).toMatchObject({
@@ -241,8 +224,62 @@ describe('comment draft tool ops', () => {
       'amend',
       { draft: queued.id, body_html: '<p>B</p>' },
       source(),
-      state
+      release
     )) as { message: string }
     expect(amended.message).toMatch(/takes it out of the queue/)
   })
+
+  it('discards a draft by number, cancels its queued release and lists files by owner', async () => {
+    const store = makeStore()
+    writeFileSync(join(cwd, 'shot.png'), 'png')
+    const queued = (await runCommentDraftToolOp(
+      store,
+      'queue',
+      { project_id: 1, task_id: 10, body_html: '<p>A</p>', attachments: ['shot.png'] },
+      source()
+    )) as { id: string; attachments: unknown }
+    expect(queued.attachments).toEqual([{ name: 'shot.png', added_by: 'agent' }])
+    const release = fakeRelease(queued.id, 10)
+    const discarded = (await runCommentDraftToolOp(
+      store,
+      'discard',
+      { draft: '1' },
+      source(),
+      release
+    )) as { status: string; message: string }
+    expect(discarded.status).toBe('discarded')
+    expect(discarded.message).toMatch(/will not post now/)
+    expect(release.cancel).toHaveBeenCalledWith(queued.id)
+    const listed = (await runCommentDraftToolOp(store, 'list', {}, source())) as {
+      drafts: unknown[]
+    }
+    expect(listed.drafts).toEqual([])
+    await expect(
+      runCommentDraftToolOp(store, 'discard', { draft: queued.id }, source())
+    ).rejects.toThrow(/No waiting draft/)
+  })
 })
+
+function fakeRelease(draftId: string, taskId: number) {
+  const releaseAt = Date.UTC(2026, 11, 8, 1, 0)
+  return {
+    state: () => ({
+      entries: [
+        {
+          draftId,
+          version: 1,
+          projectId: 1,
+          taskId,
+          preview: 'A',
+          spacing: 'stagger' as const,
+          minutes: 5,
+          actionedAt: releaseAt,
+          releaseAt
+        }
+      ],
+      paused: null,
+      lastReleasedAt: null
+    }),
+    cancel: vi.fn(() => true)
+  }
+}

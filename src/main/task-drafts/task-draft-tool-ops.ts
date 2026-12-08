@@ -4,9 +4,20 @@ import type { ActiveCollabTaskUpdate } from '../../shared/activecollab-types'
 import type { TaskDraft, TaskDraftFields, TaskDraftSource } from '../../shared/task-draft-types'
 import { AgentDraftError } from '../comment-drafts/agent-comment-draft-files'
 import { InvalidRequestError, taskUpdate } from '../ipc/activecollab-argument-validation'
+import {
+  NO_RELEASE_QUEUE,
+  queuedDraftLookup,
+  releasesAt,
+  type DraftReleaseAccess
+} from '../comment-drafts/draft-release-access'
 import type { TaskDraftStore } from './task-draft-store'
 
-export const TASK_DRAFT_TOOL_OPS = ['queue_task', 'list_tasks', 'amend_task'] as const
+export const TASK_DRAFT_TOOL_OPS = [
+  'queue_task',
+  'list_tasks',
+  'amend_task',
+  'discard_task'
+] as const
 export type TaskDraftToolOp = (typeof TASK_DRAFT_TOOL_OPS)[number]
 
 export function isTaskDraftToolOp(value: unknown): value is TaskDraftToolOp {
@@ -19,7 +30,12 @@ export type TaskListLookup = (
   name: string
 ) => Promise<{ id: number } | { names: string[] }>
 
-export type TaskDraftToolDeps = { store: TaskDraftStore; findTaskList: TaskListLookup }
+export type TaskDraftToolDeps = {
+  store: TaskDraftStore
+  findTaskList: TaskListLookup
+  /** Absent in tests: nothing is queued. */
+  release?: DraftReleaseAccess
+}
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
@@ -103,7 +119,9 @@ async function fields(
     dueOn: args.due_on === undefined ? undefined : day(args.due_on, 'due_on'),
     isHiddenFromClients: args.hidden_from_clients
   }
-  const checked: ActiveCollabTaskUpdate = taskUpdate(raw)
+  // taskUpdate refuses an empty update, but an amend may change only the list or the files.
+  const given = Object.values(raw).some((v) => v !== undefined)
+  const checked: ActiveCollabTaskUpdate = given ? taskUpdate(raw) : {}
   const out: Partial<TaskDraftFields> = {
     name: checked.name?.trim(),
     bodyHtml: checked.bodyHtml,
@@ -135,7 +153,10 @@ function summary(draft: TaskDraft): Record<string, unknown> {
     created_task_id: draft.createdTaskId,
     version: draft.version,
     edited_by: draft.editedBy,
-    attachments: draft.attachments.map((f) => f.name),
+    attachments: draft.attachments.map((f) => ({
+      name: f.name,
+      added_by: f.addedBy === 'bot' ? 'agent' : 'user'
+    })),
     body_html: draft.bodyHtml
   }
 }
@@ -169,19 +190,66 @@ function visibleTo(draft: TaskDraft, source: TaskDraftSource): boolean {
   )
 }
 
+function draftRef(args: Record<string, unknown>): string {
+  const ref = args.draft
+  if ((typeof ref !== 'string' || !ref.trim()) && typeof ref !== 'number') {
+    throw new TypeError('draft must be a task draft id or its waiting number.')
+  }
+  return String(ref).trim()
+}
+
+function findWaiting(
+  deps: TaskDraftToolDeps,
+  ref: string,
+  source: TaskDraftSource
+): TaskDraft | undefined {
+  return deps.store
+    .list('waiting')
+    .filter((d) => visibleTo(d, source))
+    .find((d) => d.id === ref || `${d.number}` === ref.replace('#', ''))
+}
+
+function discard(
+  deps: TaskDraftToolDeps,
+  args: Record<string, unknown>,
+  source: TaskDraftSource
+): unknown {
+  const ref = draftRef(args)
+  const target = findWaiting(deps, ref, source)
+  if (!target) {
+    throw new TypeError(
+      `${source.kind === 'bot' ? 'You have' : 'There is'} no waiting task draft ${ref}. Call list_task_drafts for the ids.`
+    )
+  }
+  const release = deps.release ?? NO_RELEASE_QUEUE
+  const hit = queuedDraftLookup(release)(target.id)
+  // Cancelled first, so the queue never creates a task from a draft that is gone.
+  if (hit) {
+    release.cancel(target.id)
+  }
+  const result = deps.store.discard(target.id)
+  if (!result.ok) {
+    throw new TypeError(
+      'message' in result ? result.message : `Task draft ${ref} could not be discarded.`
+    )
+  }
+  const notes = [
+    target.editedBy === 'user' ? ' The user had edited it.' : '',
+    hit ? ` It was queued to be created at ${releasesAt(hit.entry)} and will not be now.` : ''
+  ].join('')
+  return {
+    ...summary(result.value),
+    message: `Discarded task draft #${target.number} "${target.name}".${notes}`
+  }
+}
+
 async function amend(
   deps: TaskDraftToolDeps,
   args: Record<string, unknown>,
   source: TaskDraftSource
 ): Promise<unknown> {
-  const ref = args.draft
-  if (typeof ref !== 'string' && typeof ref !== 'number') {
-    throw new TypeError('draft must be a task draft id or its waiting number.')
-  }
-  const current = deps.store
-    .list('waiting')
-    .filter((d) => visibleTo(d, source))
-    .find((d) => d.id === String(ref) || `${d.number}` === String(ref).replace('#', ''))
+  const ref = draftRef(args)
+  const current = findWaiting(deps, ref, source)
   if (!current && source.kind === 'bot') {
     throw new TypeError(
       `You have no waiting task draft ${ref}. Call list_task_drafts for your drafts and their ids.`
@@ -189,7 +257,7 @@ async function amend(
   }
   const picked = await fields(deps, current?.projectId ?? 0, args)
   const draft = deps.store.amend({
-    draft: String(ref),
+    draft: current?.id ?? ref,
     fields: picked,
     note: typeof args.note === 'string' ? args.note : undefined,
     baseVersion: Number.isInteger(args.base_version) ? Number(args.base_version) : undefined,
@@ -214,6 +282,9 @@ export async function runTaskDraftToolOp(
     }
     if (op === 'amend_task') {
       return await amend(deps, args, source)
+    }
+    if (op === 'discard_task') {
+      return discard(deps, args, source)
     }
     const projectId = typeof args.project_id === 'number' ? args.project_id : null
     const drafts = deps.store.list(args.status === 'all' ? 'all' : 'waiting')

@@ -9,7 +9,16 @@ export const TASK_DRAFT_ID_PREFIX = 'task-draft-'
 
 export type TaskDraftSource =
   | ({ kind: 'agent' } & AgentCommentDraftSource)
-  | { kind: 'bot'; botId: string; botName: string; threadId: string }
+  | {
+      kind: 'bot'
+      botId: string
+      botName: string
+      threadId: string
+      /** Where a relative attachment path starts; not stored. */
+      cwd?: string
+      /** Folders the bot may attach files from (Downloads is always allowed); not stored. */
+      fileRoots?: string[]
+    }
 
 /** The fields that become the created task; they map one to one onto acCreateTask. */
 export type TaskDraftFields = {

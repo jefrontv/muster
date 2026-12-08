@@ -121,6 +121,7 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   queue_task_comment: { project_id: 1, task_id: 2, body_html: '<p>Done.</p>' },
   list_comment_drafts: {},
   amend_comment_draft: { draft: '1', body_html: '<p>Shorter.</p>' },
+  discard_comment_draft: { draft: '1' },
   list_pages: {},
   search_pages: { query: 'launch' },
   grep_pages: { query: 'launch' },
@@ -175,6 +176,7 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   queue_task_draft: { project_id: 1, name: 'Hero spacing' },
   list_task_drafts: {},
   amend_task_draft: { draft: '1', name: 'Hero spacing' },
+  discard_task_draft: { draft: '1' },
   open_request: { method: 'GET', url: 'https://acme.example.com/wp-json/' },
   run_lighthouse: { url: 'https://acme.example.com', wait_seconds: 0 },
   list_lighthouse_runs: {},
@@ -216,8 +218,8 @@ describe('site MCP tool table', () => {
     const all = listSiteMcpToolDescriptors()
     const bytes = (tools: typeof all): number => Buffer.byteLength(JSON.stringify(tools), 'utf8')
     // Pages tools only appear once the user turns Pages on, so they get their own budget.
-    // The three task draft tools take about 2 KB of this, the eleven Requests and Lighthouse tools about 5 KB.
-    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(55_000)
+    // The four task draft tools take about 2.3 KB of this, the two discard tools about 0.7 KB, the eleven Requests and Lighthouse tools about 5 KB.
+    expect(bytes(all.filter((tool) => !pages.has(tool.name)))).toBeLessThan(56_000)
     // Twenty-six pages tools (four for diagrams, three for comments, one each for Trash and grep), each with the project selector and argument aliases.
     expect(bytes(all.filter((tool) => pages.has(tool.name)))).toBeLessThan(15_500)
   })

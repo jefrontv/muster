@@ -90,12 +90,12 @@ export type SiteMcpContext = {
   }) => Promise<SiteSetupApprovalOutcome>
   /** Comment draft tools, answered by the GUI's draft store. Absent in tests and old transports. */
   commentDraftTool?: (
-    op: 'queue' | 'list' | 'amend',
+    op: 'queue' | 'list' | 'amend' | 'discard',
     args: Record<string, unknown>
   ) => Promise<unknown>
   /** Task draft tools, answered by the GUI's task draft store. Absent in tests and old transports. */
   taskDraftTool?: (
-    op: 'queue_task' | 'list_tasks' | 'amend_task',
+    op: 'queue_task' | 'list_tasks' | 'amend_task' | 'discard_task',
     args: Record<string, unknown>
   ) => Promise<unknown>
   /** Agents' Pages access from settings. Absent = off. */

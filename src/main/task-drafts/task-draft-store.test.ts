@@ -88,11 +88,11 @@ describe('task draft store', () => {
     expect(makeStore().list()[0]).toMatchObject({ name: 'Kept', labelNames: ['QA'], number: 1 })
   })
 
-  it('rejects files from a bot source', () => {
+  it('rejects files from a bot whose Bots server sends no folders', () => {
     const store = makeStore()
     const bot = { kind: 'bot' as const, botId: 'b', botName: 'Bob', threadId: 't' }
     expect(() =>
       store.queue({ projectId: 7, fields: { name: 'A' }, source: bot, attachments: ['/x.png'] })
-    ).toThrow(/Bots cannot attach/)
+    ).toThrow(/update Muster/)
   })
 })
