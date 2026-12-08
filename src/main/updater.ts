@@ -31,7 +31,11 @@ import {
 import { registerAutoUpdaterHandlers } from './updater-events'
 import { recordUpdaterLifecycle } from './updater-lifecycle-diagnostics'
 import { createUpdaterFileLogger } from './updater-file-log'
-import { isAutoUpdateEnabled, RELEASE_LATEST_DOWNLOAD_URL } from './updater-release-feed-source'
+import {
+  isAutoUpdateEnabled,
+  RELEASE_LATEST_DOWNLOAD_URL,
+  releaseFeed
+} from './updater-release-feed-source'
 import {
   compareVersions,
   isBenignCheckFailure,
@@ -1115,7 +1119,7 @@ async function pinDefaultReleaseFeed(
     console.info(
       `[updater] release feed pinned: current=${currentVersion} includePrerelease=${includePrerelease} → ${url}`
     )
-    autoUpdater.setFeedURL({ provider: 'generic', url })
+    autoUpdater.setFeedURL(releaseFeed(url))
     return 'ready'
   } else if (releaseTagsResult.state === 'not-ready') {
     clearPrereleaseFallbackContext()
@@ -1126,7 +1130,7 @@ async function pinDefaultReleaseFeed(
         `[updater] release feed pinned to last-good: current=${currentVersion} includePrerelease=${includePrerelease} → ${url}`
       )
       publishingWindowLastGoodCheck = { lastGoodTag: releaseTagsResult.lastGoodTag }
-      autoUpdater.setFeedURL({ provider: 'generic', url })
+      autoUpdater.setFeedURL(releaseFeed(url))
       return 'ready'
     }
     clearPublishingWindowLastGoodCheck()
@@ -1151,7 +1155,7 @@ async function pinDefaultReleaseFeed(
     console.info(
       `[updater] release feed fallback: current=${currentVersion} includePrerelease=${includePrerelease} → ${url}`
     )
-    autoUpdater.setFeedURL({ provider: 'generic', url })
+    autoUpdater.setFeedURL(releaseFeed(url))
     return 'ready'
   }
 }
@@ -1189,7 +1193,7 @@ function retryPrereleaseFallbackAfterMissingManifest(
     `[updater] prerelease manifest missing for ${primaryTag}; retrying once against ${url}`
   )
   const autoUpdater = getAutoUpdater()
-  autoUpdater.setFeedURL({ provider: 'generic', url })
+  autoUpdater.setFeedURL(releaseFeed(url))
   userInitiatedCheck = Boolean(userInitiated)
   backgroundCheckLaunchPending = !userInitiated
   armUpdateCheckStallTimer(attemptId)
@@ -1525,12 +1529,6 @@ export function setupAutoUpdater(
   // Why: MacUpdater ignores quitAndInstall arguments; the surviving CLI supervisor must be the only serve relaunch owner.
   autoUpdater.autoRunAppAfterInstall = updateInstallMode === 'interactive'
 
-  // Why: electron-updater derives the PREVIOUS version's asset URL by substituting versions into the
-  // new asset's URL, which assumes both live at the same base. Our feed is pinned to a concrete
-  // /releases/download/<tag>/, and GitHub keeps each release's assets under its own tag, so that
-  // derivation can only 404. The fallback is a full download, which is what we always end up doing.
-  autoUpdater.disableDifferentialDownload = true
-
   // Why: console output is invisible on a user's machine, and a field report of a failed update left
   // us inferring the cause from a cache directory. Mirror to a file so the next one is diagnosable.
   autoUpdater.logger = createUpdaterFileLogger()
@@ -1538,10 +1536,7 @@ export function setupAutoUpdater(
   // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
 
   // Why: generic provider avoids the native GitHub provider's RC-channel filtering; per-check repinning to a concrete /releases/download/<tag>/ URL avoids /latest redirect drift between check and download.
-  autoUpdater.setFeedURL({
-    provider: 'generic',
-    url: RELEASE_LATEST_DOWNLOAD_URL
-  })
+  autoUpdater.setFeedURL(releaseFeed(RELEASE_LATEST_DOWNLOAD_URL))
 
   if (autoUpdaterInitialized) {
     return
@@ -1641,7 +1636,7 @@ function pinFeedToVersion(version: string): void {
   try {
     const url = getReleaseDownloadUrl(`v${version}`)
     console.info(`[updater] download feed pinned to v${version} → ${url}`)
-    getAutoUpdater().setFeedURL({ provider: 'generic', url })
+    getAutoUpdater().setFeedURL(releaseFeed(url))
   } catch (error) {
     console.warn('[updater] could not pin download feed', error)
   }

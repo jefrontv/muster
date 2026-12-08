@@ -28,6 +28,16 @@ export function isAutoUpdateEnabled(): boolean {
 /** electron-updater generic feed root for the latest channel (`latest-mac.yml`, etc.). */
 export const RELEASE_LATEST_DOWNLOAD_URL = `${RELEASE_GITHUB_ORIGIN}/releases/latest/download`
 
+/** Generic-provider feed for a release download base. */
+export function releaseFeed(url: string): {
+  provider: 'generic'
+  url: string
+  useMultipleRangeRequest: false
+} {
+  // Why: GitHub's release CDN answers multi-range requests with 501, which silently turns every differential update into a full download.
+  return { provider: 'generic', url, useMultipleRangeRequest: false }
+}
+
 /** Atom feed used to discover newer tags (stable + prerelease) without the GitHub REST API. */
 export const RELEASE_ATOM_FEED_URL = `${RELEASE_GITHUB_ORIGIN}/releases.atom`
 

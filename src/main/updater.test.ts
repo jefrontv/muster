@@ -912,6 +912,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.36-rc.5'
     })
     expect(
@@ -1022,6 +1023,7 @@ describe('updater', () => {
       })
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.3.18-rc.1'
       })
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
@@ -1049,6 +1051,7 @@ describe('updater', () => {
       })
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.4.121-rc.6.perf'
       })
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
@@ -1116,6 +1119,7 @@ describe('updater', () => {
       })
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.4.121'
       })
     })
@@ -1270,6 +1274,7 @@ describe('updater', () => {
     // A later check moves the base forward, exactly as a background check would.
     autoUpdaterMock.setFeedURL({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.7.0'
     })
     autoUpdaterMock.setFeedURL.mockClear()
@@ -1279,6 +1284,7 @@ describe('updater', () => {
     // The download must re-pin to the release that actually holds 1.6.1's assets.
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: expect.stringContaining('/releases/download/v1.6.1')
     })
     expect(autoUpdaterMock.downloadUpdate).toHaveBeenCalledTimes(1)
@@ -2195,9 +2201,11 @@ describe('updater', () => {
     const mainWindow = { webContents: { send: vi.fn() } }
     setupAutoUpdater(mainWindow as never, { getLastUpdateCheckAt: () => Date.now() })
 
+    expect(autoUpdaterMock.disableDifferentialDownload).not.toBe(true)
     // Setup pins the default generic feed; resolver only runs per check.
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/latest/download'
     })
     expect(autoUpdaterMock.allowPrerelease).not.toBe(true)
@@ -2210,6 +2218,7 @@ describe('updater', () => {
       })
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.3.17-rc.2'
       })
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
@@ -2232,6 +2241,7 @@ describe('updater', () => {
     await vi.waitFor(() => {
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.3.19'
       })
     })
@@ -2256,6 +2266,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/latest/download'
     })
   })
@@ -2295,15 +2306,18 @@ describe('updater', () => {
     expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(1)
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.26'
     })
     expect(autoUpdaterMock.setFeedURL).not.toHaveBeenCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.27'
     })
     expect(autoUpdaterMock.setFeedURL.mock.calls.slice(feedCallsBeforeCheck)).not.toContainEqual([
       {
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/latest/download'
       }
     ])
@@ -2347,6 +2361,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.26'
     })
   })
@@ -2382,6 +2397,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.26'
     })
     expect(setLastUpdateCheckAt).not.toHaveBeenCalled()
@@ -2402,6 +2418,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.27'
     })
   })
@@ -2452,6 +2469,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.27'
     })
   })
@@ -2488,6 +2506,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.4.27'
     })
   })
@@ -2726,10 +2745,12 @@ describe('updater', () => {
       expect(autoUpdaterMock.checkForUpdates).toHaveBeenCalledTimes(2)
       expect(autoUpdaterMock.setFeedURL).toHaveBeenCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.3.51-rc.7'
       })
       expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
         provider: 'generic',
+        useMultipleRangeRequest: false,
         url: 'https://github.com/jefrontv/muster/releases/download/v1.3.51-rc.6'
       })
     })
@@ -3356,6 +3377,7 @@ describe('updater', () => {
     })
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.3.18'
     })
   })
@@ -3382,6 +3404,7 @@ describe('updater', () => {
     expect(autoUpdaterMock.allowPrerelease).toBe(true)
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
+      useMultipleRangeRequest: false,
       url: 'https://github.com/jefrontv/muster/releases/download/v1.3.18-rc.1'
     })
   })
