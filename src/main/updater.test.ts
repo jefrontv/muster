@@ -2201,7 +2201,7 @@ describe('updater', () => {
     const mainWindow = { webContents: { send: vi.fn() } }
     setupAutoUpdater(mainWindow as never, { getLastUpdateCheckAt: () => Date.now() })
 
-    expect(autoUpdaterMock.disableDifferentialDownload).not.toBe(true)
+    expect((autoUpdaterMock as Record<string, unknown>).disableDifferentialDownload).not.toBe(true)
     // Setup pins the default generic feed; resolver only runs per check.
     expect(autoUpdaterMock.setFeedURL).toHaveBeenLastCalledWith({
       provider: 'generic',
