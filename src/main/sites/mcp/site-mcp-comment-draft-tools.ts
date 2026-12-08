@@ -34,13 +34,14 @@ export const SITE_MCP_COMMENT_DRAFT_TOOLS: readonly SiteMcpTool[] = [
   },
   {
     name: 'list_comment_drafts',
-    description: 'List queued comment drafts. Read one before amending it.',
+    description:
+      "List comment drafts. status 'queued' means the user approved it and it posts at queued.releases_at. Read one before amending it; amending a queued draft takes it out of the queue.",
     inputSchema: objectSchema({
       task_id: { type: 'number', description: 'Filter by task id.' },
       status: {
         type: 'string',
         enum: ['waiting', 'all'],
-        description: 'all adds recently posted and discarded drafts.'
+        description: 'all adds recently posted and discarded drafts (waiting includes queued).'
       }
     }),
     run: (context, args) => draftTool(context, 'list', args)

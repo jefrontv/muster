@@ -88,15 +88,12 @@ describe('comment drafts tab', () => {
     id: 'comment-drafts',
     icon: Files,
     title: 'Comment drafts',
-    shortcut: '',
-    draftsOnly: true
+    shortcut: ''
   }
   const base = { isFolder: false, isFolderWorkspace: false, isSshRepo: false, hasSite: false }
 
-  it('shows only while drafts are waiting or the tab is open', () => {
-    expect(getVisibleRightSidebarActivityItems([drafts], base)).toEqual([])
-    expect(getVisibleRightSidebarActivityItems([drafts], { ...base, hasDrafts: true })).toEqual([
-      drafts
-    ])
+  // Always shown so queueing the last draft doesn't yank the tab away.
+  it('shows with no drafts waiting', () => {
+    expect(getVisibleRightSidebarActivityItems([drafts], base)).toEqual([drafts])
   })
 })

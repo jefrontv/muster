@@ -202,4 +202,47 @@ describe('comment draft tool ops', () => {
     }
     expect(listed.drafts.map((d) => d.task_id)).toEqual([11])
   })
+
+  it('marks drafts held in the release queue and warns when amending one', async () => {
+    const store = makeStore()
+    const queued = (await runCommentDraftToolOp(
+      store,
+      'queue',
+      { project_id: 1, task_id: 10, body_html: '<p>A</p>' },
+      source()
+    )) as { id: string }
+    const releaseAt = Date.UTC(2026, 11, 8, 1, 0)
+    const state = () => ({
+      entries: [
+        {
+          draftId: queued.id,
+          version: 1,
+          projectId: 1,
+          taskId: 10,
+          preview: 'A',
+          spacing: 'stagger' as const,
+          minutes: 5,
+          actionedAt: releaseAt,
+          releaseAt
+        }
+      ],
+      paused: null,
+      lastReleasedAt: null
+    })
+    const listed = (await runCommentDraftToolOp(store, 'list', {}, source(), state)) as {
+      drafts: { status: string; queued?: { releases_at: string } }[]
+    }
+    expect(listed.drafts[0]).toMatchObject({
+      status: 'queued',
+      queued: { releases_at: '2026-12-08T01:00:00.000Z' }
+    })
+    const amended = (await runCommentDraftToolOp(
+      store,
+      'amend',
+      { draft: queued.id, body_html: '<p>B</p>' },
+      source(),
+      state
+    )) as { message: string }
+    expect(amended.message).toMatch(/takes it out of the queue/)
+  })
 })

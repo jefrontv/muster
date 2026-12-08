@@ -112,8 +112,7 @@ function RightSidebarInner(): React.JSX.Element {
   const activeProjectPath = activeRepo?.path ?? null
   useSiteListRefreshOnProjectChange(activeProjectPath)
   const activeSite = useSiteForActiveProject(activeProjectPath)
-  // Badge counts this project's drafts; the tab stays reachable while any project has some.
-  const { drafts: allDrafts, scoped: projectDrafts } = useScopedCommentDrafts()
+  const { scoped: projectDrafts } = useScopedCommentDrafts()
   const draftCount = projectDrafts.length
 
   const activityItems = useMemo<ActivityBarItem[]>(
@@ -180,8 +179,7 @@ function RightSidebarInner(): React.JSX.Element {
         id: 'comment-drafts',
         icon: MessageSquareText,
         title: translate('auto.components.right.sidebar.index.commentsTab', 'Comments'),
-        shortcut: '',
-        draftsOnly: true
+        shortcut: ''
       },
       {
         id: 'pages',
@@ -217,19 +215,9 @@ function RightSidebarInner(): React.JSX.Element {
         isFolderWorkspace,
         isSshRepo,
         hasSite: activeSite !== null,
-        hasDrafts: allDrafts.length > 0 || rightSidebarTab === 'comment-drafts',
         pagesEnabled
       }),
-    [
-      enabledActivityItems,
-      isFolder,
-      isFolderWorkspace,
-      isSshRepo,
-      activeSite,
-      allDrafts.length,
-      rightSidebarTab,
-      pagesEnabled
-    ]
+    [enabledActivityItems, isFolder, isFolderWorkspace, isSshRepo, activeSite, pagesEnabled]
   )
 
   const rememberedFolderTabByWorkspaceKeyRef = useRef<Record<string, ActiveRightSidebarTab>>({})

@@ -5,8 +5,6 @@ type RightSidebarActivityVisibilityState = {
   isFolderWorkspace: boolean
   isSshRepo: boolean
   hasSite: boolean
-  /** Drafts are waiting, or the drafts tab is open (so posting the last one keeps it in place). */
-  hasDrafts?: boolean
   /** The experimental Pages setting is on. */
   pagesEnabled?: boolean
 }
@@ -18,7 +16,6 @@ export function getVisibleRightSidebarActivityItems(
     isFolderWorkspace,
     isSshRepo,
     hasSite,
-    hasDrafts = false,
     pagesEnabled = false
   }: RightSidebarActivityVisibilityState
 ): ActivityBarItem[] {
@@ -33,9 +30,6 @@ export function getVisibleRightSidebarActivityItems(
       return false
     }
     if (item.siteOnly && !hasSite) {
-      return false
-    }
-    if (item.draftsOnly && !hasDrafts) {
       return false
     }
     if (item.pagesOnly && !pagesEnabled) {

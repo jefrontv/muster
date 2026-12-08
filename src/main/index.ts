@@ -16,6 +16,7 @@ import { runProjectToolAgentOp } from './project-tool-data/project-tool-agent-op
 import { createProjectToolAgentDeps } from './project-tool-data/project-tool-agent-deps'
 import { agentCommentDrafts, setCommentDraftsRuntime } from './comment-drafts/comment-drafts'
 import { runCommentDraftToolOp } from './comment-drafts/comment-draft-tool-ops'
+import { draftReleaseQueue } from './ipc/comment-draft-release-ipc'
 import { runTaskDraftToolOp } from './task-drafts/task-draft-tool-ops'
 import { findTaskList, taskDrafts } from './task-drafts/task-drafts'
 import {
@@ -896,7 +897,13 @@ function startTerminalRuntimeStartupServices(): Promise<void> {
             onPlanAnnotationCollect: awaitPlanAnnotationResult,
             onSetupApprovalRequested: openSiteSetupApproval,
             onCommentDraftTool: (op, toolArgs, source) =>
-              runCommentDraftToolOp(agentCommentDrafts(), op, toolArgs, source),
+              runCommentDraftToolOp(
+                agentCommentDrafts(),
+                op,
+                toolArgs,
+                source,
+                () => draftReleaseQueue()?.state() ?? null
+              ),
             onTaskDraftTool: (op, toolArgs, source) =>
               runTaskDraftToolOp({ store: taskDrafts(), findTaskList }, op, toolArgs, source),
             onProjectPagesTool: (op, toolArgs, source) =>
