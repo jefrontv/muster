@@ -23,7 +23,7 @@ import {
   placeNoteBelowSelection,
   type PlanNoteDraft
 } from '../plan-annotation/use-plan-review-annotations'
-import { usePlanReviewFront } from '../plan-annotation/use-plan-review-queue'
+import { usePlanReviewForPage } from '../plan-annotation/use-plan-review-queue'
 
 export const DRAFT_THREAD_ID = '__draft'
 /** Below this the column floats over the page instead of squeezing it. */
@@ -64,8 +64,8 @@ export function usePageCommentController({
   rootRef: React.RefObject<HTMLElement | null>
 }) {
   const { threads: allThreads, actions } = usePageComments(scopeKey, pageId)
-  const { current } = usePlanReviewFront()
-  const inReview = current?.page?.scopeKey === scopeKey && current.page.pageId === pageId
+  const current = usePlanReviewForPage(scopeKey, pageId)?.review ?? null
+  const inReview = current !== null
   const inReviewRef = useRef(inReview)
   inReviewRef.current = inReview
   // Under review, this round's threads are review notes (ProjectPageReviewNotes draws them).

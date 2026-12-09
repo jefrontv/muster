@@ -15605,7 +15605,8 @@
           "dismiss": "Dismiss",
           "later": "Later",
           "review": "Review plan",
-          "reviewShort": "Review"
+          "reviewShort": "Review",
+          "waitingInProject": "+{{value0}} in this project"
         },
         "sidebar": {
           "review": "Review",
@@ -15625,7 +15626,8 @@
           "close": "Close",
           "approveNotes": "Approve with notes",
           "approve": "Approve",
-          "send": "Send feedback"
+          "send": "Send feedback",
+          "waitingInProject": "{{count}} more in this project"
         },
         "addToPages": {
           "failed": "Couldn't save this plan to Pages.",
@@ -15652,7 +15654,8 @@
           "close": "Close",
           "approveWithNotes": "Approve with notes",
           "approve": "Approve",
-          "send": "Send feedback"
+          "send": "Send feedback",
+          "waitingInProject": "{{count}} more in this project"
         },
         "note": {
           "layer": "Review notes",

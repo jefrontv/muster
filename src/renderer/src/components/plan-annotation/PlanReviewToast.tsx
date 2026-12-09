@@ -5,6 +5,7 @@ import { ClipboardCheck } from 'lucide-react'
 import { ActionToast } from '@/components/toasts/ActionToast'
 import { translate } from '@/i18n/i18n'
 import type { PlanAnnotationRequest } from '../../../../shared/plan-annotation-types'
+import { usePlanReviewById } from './use-plan-review-queue'
 
 /** "claude-code" reads as "Claude Code"; MCP client names arrive kebab-cased. */
 function agentLabel(agent: string): string {
@@ -40,6 +41,8 @@ export function PlanReviewToast({
   waiting: number
   onReview: () => void
 }): React.JSX.Element {
+  // Live, so a toast already showing follows its lane's count.
+  const behind = usePlanReviewById(request.requestId)?.waiting ?? waiting
   const eyebrow = translate(
     'auto.components.planAnnotation.tabToast.title',
     'Plan ready for review'
@@ -49,8 +52,8 @@ export function PlanReviewToast({
       toastId={toastId}
       icon={<ClipboardCheck className="size-4" aria-hidden />}
       eyebrow={
-        waiting > 0
-          ? `${eyebrow} · ${translate('auto.components.planAnnotation.tabToast.waiting', '+{{value0}} waiting', { value0: waiting })}`
+        behind > 0
+          ? `${eyebrow} · ${translate('auto.components.planAnnotation.tabToast.waitingInProject', '+{{value0}} in this project', { value0: behind })}`
           : eyebrow
       }
       title={request.title}

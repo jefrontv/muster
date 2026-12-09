@@ -2,7 +2,7 @@
 import type React from 'react'
 import { lazy, Suspense, useState } from 'react'
 import { ProjectPageReviewBar } from './ProjectPageReviewBar'
-import { usePlanReviewFront } from './use-plan-review-queue'
+import { usePlanReviewForPage } from './use-plan-review-queue'
 
 const PlanReviewChangesView = lazy(() => import('./PlanReviewChangesView'))
 
@@ -15,12 +15,9 @@ export function ProjectPageReviewFrame({
   pageId: string | null
   children: React.ReactNode
 }): React.JSX.Element {
-  const { current, waiting } = usePlanReviewFront()
+  const view = usePlanReviewForPage(scopeKey, pageId)
   const [changesFor, setChangesFor] = useState<string | null>(null)
-  const review =
-    current?.page && current.page.scopeKey === scopeKey && current.page.pageId === pageId
-      ? current
-      : null
+  const review = view?.review ?? null
   const showChanges = review !== null && changesFor === review.requestId
   return (
     <>
@@ -46,7 +43,7 @@ export function ProjectPageReviewFrame({
           review={review}
           scopeKey={scopeKey}
           pageId={pageId}
-          waiting={waiting}
+          waiting={view?.waiting ?? 0}
           changes={showChanges}
           onToggleChanges={() => setChangesFor(showChanges ? null : review.requestId)}
         />

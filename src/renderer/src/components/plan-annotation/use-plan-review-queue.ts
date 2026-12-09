@@ -208,21 +208,6 @@ export function usePopupPlanReview(): PlanReviewView | null {
   )
 }
 
-function legacyFront(): PlanReviewView | null {
-  return state.fronts.find((front) => front.placement === 'dialog') ?? state.fronts[0] ?? null
-}
-
-// Temporary shim for consumers not yet lane-aware; unit 4 removes it.
-export function usePlanReviewFront(): { current: PlanAnnotationRequest | null; waiting: number } {
-  const current = useSyncExternalStore(subscribe, () =>
-    state.lanes ? (legacyFront()?.review ?? null) : (state.pending[0] ?? null)
-  )
-  const waiting = useSyncExternalStore(subscribe, () =>
-    state.lanes ? (legacyFront()?.waiting ?? 0) : Math.max(0, state.pending.length - 1)
-  )
-  return { current, waiting }
-}
-
 /** Subscribes this window to main's pending reviews. Mount once. */
 export function usePlanReviewQueueSubscription(): void {
   useEffect(() => window.api.planAnnotation.onRequest(receivePlanReview), [])

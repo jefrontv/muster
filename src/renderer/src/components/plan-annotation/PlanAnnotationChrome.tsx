@@ -134,11 +134,17 @@ export function PlanAnnotationHeader({
           </span>
           {waiting > 0 ? (
             <span className="shrink-0 text-[11px] text-muted-foreground">
-              {translate(
-                'auto.components.planAnnotation.chrome.waiting',
-                '{{value0}} more waiting',
-                { value0: waiting }
-              )}
+              {inDialog
+                ? translate(
+                    'auto.components.planAnnotation.chrome.waiting',
+                    '{{value0}} more waiting',
+                    { value0: waiting }
+                  )
+                : translate(
+                    'auto.components.planAnnotation.chrome.waitingInProject',
+                    '{{count}} more in this project',
+                    { count: waiting }
+                  )}
             </span>
           ) : null}
         </Title>

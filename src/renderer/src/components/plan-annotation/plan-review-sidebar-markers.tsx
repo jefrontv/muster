@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { focusPlanReviewTab } from './plan-review-tab-focus'
-import { usePlanReviewFront } from './use-plan-review-queue'
+import { usePlanReviewInWorktree } from './use-plan-review-queue'
 
 function useWorktreeHasPlanReview(worktreeId: string): boolean {
   return useAppStore((s) =>
@@ -24,8 +24,8 @@ export function WorktreePlanReviewBadge({
   worktreeId: string
 }): React.JSX.Element | null {
   const waiting = useWorktreeHasPlanReview(worktreeId)
-  const { current } = usePlanReviewFront()
-  if (!waiting || !current) {
+  const view = usePlanReviewInWorktree(worktreeId)
+  if (!waiting || !view) {
     return null
   }
   return (
@@ -39,7 +39,7 @@ export function WorktreePlanReviewBadge({
           className="shrink-0 cursor-pointer gap-1"
           onClick={(event) => {
             event.stopPropagation()
-            focusPlanReviewTab(worktreeId, current)
+            focusPlanReviewTab(worktreeId, view.review)
           }}
         >
           <PulseDot />
@@ -51,7 +51,7 @@ export function WorktreePlanReviewBadge({
           'auto.components.planAnnotation.sidebar.reviewTooltip',
           'Plan waiting: {{value0}}',
           {
-            value0: current.title
+            value0: view.review.title
           }
         )}
       </TooltipContent>

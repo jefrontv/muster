@@ -134,8 +134,8 @@ export function ProjectPageReviewBar({
         {waiting > 0 ? (
           <span className="shrink-0 text-[11px] text-muted-foreground">
             {translate(
-              'auto.components.planAnnotation.pageReview.waiting',
-              '{{count}} more waiting',
+              'auto.components.planAnnotation.pageReview.waitingInProject',
+              '{{count}} more in this project',
               {
                 count: waiting
               }
