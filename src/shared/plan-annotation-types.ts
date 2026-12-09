@@ -104,3 +104,19 @@ export type PlanAnnotationOpenInput = Omit<
   round?: number
   previousContent?: string | null
 }
+
+/** How a window placed a review: shown in the popup, a tab or a page, or held behind its lane's front. */
+export type PlanReviewPlacementKind = 'dialog' | 'tab' | 'page' | 'held'
+
+/** Renderer → main, per review: drives that review's timer and the queue depth agents see. */
+export type PlanAnnotationPlacementReport = {
+  requestId: string
+  onScreen: boolean
+  placement: PlanReviewPlacementKind
+  /** Lane key from plan-review-lane-key.ts. */
+  lane: string
+  /** Reviews ahead of this one in its lane; 0 for a lane front. */
+  ahead: number
+  /** For a held review, the lane front it waits behind. */
+  heldBehind?: string | null
+}
