@@ -84,6 +84,7 @@ import type {
 } from '../shared/chat-mode-types'
 import type { ChatConnectorConfirmRequest } from '../shared/chat-connector-types'
 import type {
+  PlanAnnotationPlacementReport,
   PlanAnnotationRequest,
   PlanAnnotationResult,
   PlanReviewPageRef
@@ -1326,7 +1327,7 @@ export type ChatConnectorApi = {
 export type PlanAnnotationApi = {
   /** Settles the blocked tool call. Returns false when the review already timed out. */
   respond: (args: { requestId: string; result: PlanAnnotationResult }) => Promise<boolean>
-  /** Reviews queued before this window existed, front first. */
+  /** Reviews opened before this window existed, oldest first. */
   listPending: () => Promise<PlanAnnotationRequest[]>
   /** Writes an attached image to disk and returns its absolute path for the agent. */
   saveAttachment: (args: { name: string; dataBase64: string }) => Promise<string>
@@ -1335,11 +1336,9 @@ export type PlanAnnotationApi = {
     requestId: string
     folder: string | null
   }) => Promise<PlanReviewPageRef | null>
-  /** Reports where the review landed: onScreen false means only off screen, so main notifies. */
-  shown: (args: { requestId: string; onScreen: boolean }) => Promise<void>
+  /** Reports where a review landed or that it is held; placed off screen makes main notify. */
+  shown: (args: PlanAnnotationPlacementReport) => Promise<void>
   /** Fires when a review is settled anywhere, so a stale modal can drop it. */
-  /** How many reviews are stacked behind the one on screen. Main owns the queue, so it says. */
-  onQueued: (callback: (count: number) => void) => () => void
   onResolved: (callback: (requestId: string) => void) => () => void
   onRequest: (callback: (request: PlanAnnotationRequest) => void) => () => void
   /** The user clicked the review's notification. */

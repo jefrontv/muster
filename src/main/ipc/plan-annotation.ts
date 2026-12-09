@@ -1,4 +1,4 @@
-// IPC for `annotate_plan`: push a queued plan to every window, take the reviewer's verdict back.
+// IPC for `annotate_plan`: push every open plan to every window, take placement and verdicts back.
 //
 // Mirrors the chat-connector confirm wiring, because the shape is the same — main is blocked on a
 // promise until a renderer answers, correlated by requestId.
@@ -8,13 +8,13 @@ import { getCanonicalUserDataPath } from '../persistence'
 import { savePlanAttachment } from '../sites/plan-annotation-attachments'
 import { authorizePlanImages } from '../sites/plan-review-image-access'
 import { notifyWhenUnfocused } from './muster-window-attention'
+import { parsePlanAnnotationPlacementReport } from '../sites/plan-annotation-placement-report'
 import {
   isPlanAnnotationOnScreen,
   listPendingPlanAnnotations,
-  markPlanAnnotationShown,
+  reportPlanAnnotationPlacement,
   respondPlanAnnotation,
   savePlanAnnotationToPages,
-  setPlanAnnotationQueuedSender,
   setPlanAnnotationResolvedSender,
   setPlanAnnotationSender
 } from '../sites/plan-annotation-requests'
@@ -26,13 +26,17 @@ import type {
 
 export const PLAN_ANNOTATION_REQUEST_CHANNEL = 'planAnnotation:request'
 export const PLAN_ANNOTATION_RESOLVED_CHANNEL = 'planAnnotation:resolved'
-export const PLAN_ANNOTATION_QUEUED_CHANNEL = 'planAnnotation:queued'
 export const PLAN_ANNOTATION_REVEAL_CHANNEL = 'planAnnotation:reveal'
 
 const OFF_SCREEN_GRACE_MS = 1_500
+/** Long enough for a booting window to report, short enough to still feel like an arrival. */
+const UNREPORTED_ANNOUNCE_MS = 5_000
 
 /** Reviews already announced by an OS notification, so a window's report does not repeat it. */
 const notified = new Set<string>()
+/** Reviews some window has reported on, placed or held. */
+const reported = new Set<string>()
+const unreportedTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 function sendToWindows(channel: string, payload: unknown): void {
   for (const window of BrowserWindow.getAllWindows()) {
@@ -63,11 +67,27 @@ function announce(request: PlanAnnotationRequest, evenWhenFocused: boolean): voi
   )
 }
 
+/** No report means no window could place it yet (still booting), so nobody has been told. */
+function announceIfUnreported(request: PlanAnnotationRequest): void {
+  const id = request.requestId
+  if (reported.has(id) || unreportedTimers.has(id)) {
+    return
+  }
+  const timer = setTimeout(() => {
+    unreportedTimers.delete(id)
+    if (!reported.has(id) && isPlanAnnotationOnScreen(id) !== null) {
+      announce(request, false)
+    }
+  }, UNREPORTED_ANNOUNCE_MS)
+  timer.unref?.()
+  unreportedTimers.set(id, timer)
+}
+
+// No announcement here: every review is sent, including ones a window will hold behind another.
 function broadcast(request: PlanAnnotationRequest): void {
   authorizePlanImages(request)
   sendToWindows(PLAN_ANNOTATION_REQUEST_CHANNEL, request)
-  // A review behind the terminal is one the agent rightly thinks nobody saw.
-  announce(request, false)
+  announceIfUnreported(request)
 }
 
 function readResult(value: unknown): PlanAnnotationResult {
@@ -126,24 +146,24 @@ export function registerPlanAnnotationHandlers(): void {
     return pending
   })
 
-  // A window placed the review; off screen (another project, Bots view) earns a notification.
-  ipcMain.handle(
-    'planAnnotation:shown',
-    (_event, args: { requestId?: unknown; onScreen?: unknown }): void => {
-      if (typeof args?.requestId !== 'string' || typeof args.onScreen !== 'boolean') {
-        return
-      }
-      const request = markPlanAnnotationShown(args.requestId, args.onScreen)
-      if (request && !args.onScreen) {
-        // Another window may still report it on screen; only announce if none does.
-        setTimeout(() => {
-          if (isPlanAnnotationOnScreen(request.requestId) === false) {
-            announce(request, true)
-          }
-        }, OFF_SCREEN_GRACE_MS)
-      }
+  // A window placed or held the review; placed off screen (another project, Bots view) notifies.
+  ipcMain.handle('planAnnotation:shown', (_event, args: unknown): void => {
+    const report = parsePlanAnnotationPlacementReport(args)
+    const request = report ? reportPlanAnnotationPlacement(report) : null
+    if (!report || !request) {
+      return
     }
-  )
+    reported.add(request.requestId)
+    // Held reviews wait to be announced until they reach their lane's front.
+    if (report.placement !== 'held' && !report.onScreen) {
+      // Another window may still report it on screen; only announce if none does.
+      setTimeout(() => {
+        if (isPlanAnnotationOnScreen(request.requestId) === false) {
+          announce(request, true)
+        }
+      }, OFF_SCREEN_GRACE_MS)
+    }
+  })
 
   ipcMain.handle(
     'planAnnotation:saveAttachment',
@@ -160,9 +180,11 @@ export function registerPlanAnnotationHandlers(): void {
   )
 
   setPlanAnnotationSender(broadcast)
-  setPlanAnnotationQueuedSender((count) => sendToWindows(PLAN_ANNOTATION_QUEUED_CHANNEL, count))
   setPlanAnnotationResolvedSender((requestId) => {
     notified.delete(requestId)
+    reported.delete(requestId)
+    clearTimeout(unreportedTimers.get(requestId))
+    unreportedTimers.delete(requestId)
     sendToWindows(PLAN_ANNOTATION_RESOLVED_CHANNEL, requestId)
   })
 }

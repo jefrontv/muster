@@ -157,7 +157,7 @@ export function usePlanReviewPlacement(
     }
     reported.current = key
     void window.api.planAnnotation
-      .shown({ requestId: current.requestId, onScreen })
+      .shown({ requestId: current.requestId, onScreen, placement, lane: '', ahead: 0 })
       .catch(() => undefined)
   }, [current, placement, placed, onScreen])
 

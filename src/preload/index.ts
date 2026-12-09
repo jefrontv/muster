@@ -1153,11 +1153,6 @@ const api = {
     saveAttachment: (args) => ipcRenderer.invoke('planAnnotation:saveAttachment', args),
     saveToPages: (args) => ipcRenderer.invoke('planAnnotation:saveToPages', args),
     shown: (args) => ipcRenderer.invoke('planAnnotation:shown', args),
-    onQueued: (callback) => {
-      const listener = (_event: Electron.IpcRendererEvent, count: number): void => callback(count)
-      ipcRenderer.on('planAnnotation:queued', listener)
-      return () => ipcRenderer.removeListener('planAnnotation:queued', listener)
-    },
     onResolved: (callback) => {
       const listener = (_event: Electron.IpcRendererEvent, requestId: string): void =>
         callback(requestId)

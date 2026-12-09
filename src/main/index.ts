@@ -35,9 +35,11 @@ import { sendToTrustedUIRenderer } from './ipc/ui'
 import {
   awaitPlanAnnotationResult,
   openPlanAnnotation,
+  setPlanAnnotationLaneHint,
   setPlanAnnotationPageBinder
 } from './sites/plan-annotation-requests'
 import { bindPlanReviewPage } from './sites/plan-review-pages'
+import { planReviewLaneHint } from './sites/plan-review-lane-hint'
 import { awaitSiteSetupApproval, openSiteSetupApproval } from './sites/site-setup-approval-requests'
 import { readSiteSetupInfo } from './sites/site-setup-reads'
 import { writeSiteSetup } from './sites/site-setup-writes'
@@ -884,6 +886,12 @@ function startTerminalRuntimeStartupServices(): Promise<void> {
             input,
             prior,
             options
+          )
+        )
+        setPlanAnnotationLaneHint((input) =>
+          planReviewLaneHint(
+            { repos: () => bridgeStore.getRepos(), settings: () => bridgeStore.getSettings() },
+            input
           )
         )
         try {

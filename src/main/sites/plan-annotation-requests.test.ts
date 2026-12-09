@@ -3,23 +3,25 @@ import {
   clearPlanAnnotationsForTests,
   clearPlanRoundsForTests,
   listPendingPlanAnnotations,
-  markPlanAnnotationShown,
   PLAN_ANNOTATION_RESULT_RETENTION_MS,
   PLAN_ANNOTATION_TIMEOUT_MS,
   awaitPlanAnnotationResult,
   openPlanAnnotation,
   respondPlanAnnotation,
-  setPlanAnnotationQueuedSender,
   setPlanAnnotationResolvedSender,
   savePlanAnnotationToPages,
+  reportPlanAnnotationPlacement,
+  setPlanAnnotationLaneHint,
   setPlanAnnotationPageBinder,
   setPlanAnnotationSender
 } from './plan-annotation-requests'
-import type { PlanAnnotationRequest } from '../../shared/plan-annotation-types'
+import type {
+  PlanAnnotationPlacementReport,
+  PlanAnnotationRequest
+} from '../../shared/plan-annotation-types'
 
 const sent: PlanAnnotationRequest[] = []
 const resolved: string[] = []
-const depths: number[] = []
 
 function plan(title: string): Omit<PlanAnnotationRequest, 'requestId'> {
   return {
@@ -36,10 +38,8 @@ function plan(title: string): Omit<PlanAnnotationRequest, 'requestId'> {
 beforeEach(() => {
   sent.length = 0
   resolved.length = 0
-  depths.length = 0
   setPlanAnnotationSender((request) => sent.push(request))
   setPlanAnnotationResolvedSender((requestId) => resolved.push(requestId))
-  setPlanAnnotationQueuedSender((count) => depths.push(count))
 })
 
 afterEach(() => {
@@ -47,6 +47,7 @@ afterEach(() => {
   clearPlanRoundsForTests()
   setPlanAnnotationSender(null)
   setPlanAnnotationResolvedSender(null)
+  setPlanAnnotationLaneHint(null)
   vi.useRealTimers()
 })
 
@@ -102,16 +103,44 @@ describe('awaitPlanAnnotationResult', () => {
   it('reports whether a window has put the review on screen', async () => {
     const id = open('seen')
     await expect(collect(id)).resolves.toMatchObject({ onScreen: null })
-    expect(markPlanAnnotationShown(id, false)?.requestId).toBe(id)
+    expect(
+      reportPlanAnnotationPlacement({
+        requestId: id,
+        onScreen: false,
+        placement: 'tab',
+        lane: 'project:a',
+        ahead: 0
+      })?.requestId
+    ).toBe(id)
     await expect(collect(id)).resolves.toMatchObject({ onScreen: false })
-    markPlanAnnotationShown(id, true)
+    reportPlanAnnotationPlacement({
+      requestId: id,
+      onScreen: true,
+      placement: 'tab',
+      lane: 'project:a',
+      ahead: 0
+    })
     // Once seen it stays seen, even if another window reports it off screen.
-    markPlanAnnotationShown(id, false)
+    reportPlanAnnotationPlacement({
+      requestId: id,
+      onScreen: false,
+      placement: 'tab',
+      lane: 'project:a',
+      ahead: 0
+    })
     await expect(collect(id)).resolves.toMatchObject({ onScreen: true })
   })
 
   it('ignores a shown report for a review that is not open', () => {
-    expect(markPlanAnnotationShown('missing', true)).toBeNull()
+    expect(
+      reportPlanAnnotationPlacement({
+        requestId: 'missing',
+        onScreen: true,
+        placement: 'tab',
+        lane: 'project:a',
+        ahead: 0
+      })
+    ).toBeNull()
   })
 
   it('wakes a parked poll the moment the user answers', async () => {
@@ -159,52 +188,118 @@ describe('awaitPlanAnnotationResult', () => {
   })
 })
 
-describe('the review queue', () => {
-  it('shows one review at a time and never drops the second', async () => {
+describe('per-review clocks', () => {
+  function placedReport(requestId: string, onScreen = true): PlanAnnotationPlacementReport {
+    return { requestId, onScreen, placement: 'tab', lane: 'project:r1', ahead: 0 }
+  }
+
+  function heldReport(requestId: string, heldBehind: string, ahead = 1) {
+    return {
+      requestId,
+      onScreen: false,
+      placement: 'held',
+      lane: 'project:r1',
+      ahead,
+      heldBehind
+    } satisfies PlanAnnotationPlacementReport
+  }
+
+  const MINUTE = 60_000
+
+  /** Fake timers hold even a zero-length wait, so step them for the poll to answer. */
+  async function poll(id: string): ReturnType<typeof collect> {
+    const answer = collect(id)
+    await vi.advanceTimersByTimeAsync(0)
+    return answer
+  }
+
+  it('sends every review at once and never drops the second', async () => {
     const first = open('first')
     const second = open('second')
 
-    // Why: a second agent arriving mid-review must not replace what the user is already reading.
-    expect(sent.map((request) => request.title)).toEqual(['first'])
-    expect(listPendingPlanAnnotations().map((request) => request.title)).toEqual([
-      'first',
-      'second'
-    ])
-
+    // Why: windows lane reviews per project, so main no longer decides which one is shown.
+    expect(sent.map((request) => request.title)).toEqual(['first', 'second'])
     respondPlanAnnotation(first, { decision: 'approved', annotations: [] })
     await expect(collect(first)).resolves.toMatchObject({ result: { decision: 'approved' } })
-
-    expect(sent.map((request) => request.title)).toEqual(['first', 'second'])
-    respondPlanAnnotation(second, { decision: 'dismissed', annotations: [] })
-    await expect(collect(second)).resolves.toMatchObject({ result: { decision: 'dismissed' } })
+    await expect(collect(second)).resolves.toMatchObject({ status: 'pending' })
   })
 
-  it('starts a queued review’s clock only when it reaches the front', async () => {
-    vi.useFakeTimers()
-    const first = open('slow')
-    const second = open('waiting')
-
-    // The whole budget elapses while `waiting` is still queued behind `slow`.
-    await vi.advanceTimersByTimeAsync(PLAN_ANNOTATION_TIMEOUT_MS + 1_000)
-    await expect(collect(first)).resolves.toMatchObject({
-      result: { decision: 'dismissed', reason: 'timeout' }
-    })
-
-    // Why: if the clock had started on arrival, this review would already be dead having never
-    // been shown to anyone.
-    expect(sent.map((request) => request.title)).toEqual(['slow', 'waiting'])
-    respondPlanAnnotation(second, { decision: 'approved', annotations: [] })
-    await expect(collect(second)).resolves.toMatchObject({ result: { decision: 'approved' } })
-  })
-
-  it('times the front review out rather than holding the agent forever', async () => {
+  it('times a review out on its send timer when no window ever reports', async () => {
     vi.useFakeTimers()
     const id = open('forgotten')
+    await expect(poll(id)).resolves.toMatchObject({ shownMs: null })
     await vi.advanceTimersByTimeAsync(PLAN_ANNOTATION_TIMEOUT_MS + 1)
-    await expect(collect(id)).resolves.toMatchObject({
+    await expect(poll(id)).resolves.toMatchObject({
       status: 'settled',
       result: { decision: 'dismissed', reason: 'timeout' }
     })
+  })
+
+  it('gives a placed review a full timer from the moment it is placed', async () => {
+    vi.useFakeTimers()
+    const id = open('late')
+    await vi.advanceTimersByTimeAsync(20 * MINUTE)
+    expect(reportPlanAnnotationPlacement(placedReport(id))?.requestId).toBe(id)
+    await vi.advanceTimersByTimeAsync(20 * MINUTE)
+    await expect(poll(id)).resolves.toMatchObject({
+      status: 'pending',
+      shownMs: 20 * MINUTE,
+      onScreen: true
+    })
+    await vi.advanceTimersByTimeAsync(10 * MINUTE + 1)
+    await expect(poll(id)).resolves.toMatchObject({ result: { reason: 'timeout' } })
+  })
+
+  it('pauses a held review so it does not burn its budget waiting', async () => {
+    vi.useFakeTimers()
+    const front = open('front')
+    const behind = open('behind')
+    await vi.advanceTimersByTimeAsync(10 * MINUTE)
+    reportPlanAnnotationPlacement(placedReport(front))
+    reportPlanAnnotationPlacement(heldReport(behind, front))
+
+    // Past behind's send deadline: only a paused clock keeps it open.
+    await vi.advanceTimersByTimeAsync(25 * MINUTE)
+    await expect(poll(behind)).resolves.toMatchObject({ status: 'pending', shownMs: null })
+  })
+
+  it('gives a held review a send timer when the review it waits behind settles', async () => {
+    vi.useFakeTimers()
+    const front = open('front')
+    const behind = open('behind')
+    reportPlanAnnotationPlacement(placedReport(front))
+    reportPlanAnnotationPlacement(heldReport(behind, front))
+    await vi.advanceTimersByTimeAsync(PLAN_ANNOTATION_TIMEOUT_MS + 1)
+    await expect(poll(front)).resolves.toMatchObject({ result: { reason: 'timeout' } })
+
+    // Why: with every window closed nothing would place it again, so it needs its own backstop.
+    await expect(poll(behind)).resolves.toMatchObject({ status: 'pending', queuedAhead: 0 })
+    await vi.advanceTimersByTimeAsync(PLAN_ANNOTATION_TIMEOUT_MS + 1)
+    await expect(poll(behind)).resolves.toMatchObject({ result: { reason: 'timeout' } })
+  })
+
+  it('lets placed in one window beat held in another', async () => {
+    vi.useFakeTimers()
+    const front = open('front')
+    const shown = open('shown')
+    reportPlanAnnotationPlacement(placedReport(shown, false))
+    reportPlanAnnotationPlacement(heldReport(shown, front))
+    await vi.advanceTimersByTimeAsync(MINUTE)
+    await expect(poll(shown)).resolves.toMatchObject({ shownMs: MINUTE, queuedAhead: 0 })
+  })
+
+  it('keeps the send timer when held behind a review that already settled', async () => {
+    vi.useFakeTimers()
+    const gone = open('gone')
+    const left = open('left')
+    respondPlanAnnotation(gone, { decision: 'approved', annotations: [] })
+    reportPlanAnnotationPlacement(heldReport(left, gone))
+    await vi.advanceTimersByTimeAsync(PLAN_ANNOTATION_TIMEOUT_MS + 1)
+    await expect(poll(left)).resolves.toMatchObject({ result: { reason: 'timeout' } })
+  })
+
+  it('ignores a report for a review that is not open', () => {
+    expect(reportPlanAnnotationPlacement(placedReport('missing'))).toBeNull()
   })
 })
 
@@ -250,32 +345,49 @@ describe('settled announcements', () => {
 })
 
 describe('queue depth', () => {
-  it('reports how many reviews are stacked behind the front one', async () => {
-    // Why this exists: only the front review is ever sent to a window, so a renderer counting the
-    // requests it received always saw one and could never tell the reviewer more was coming.
-    open('first')
-    expect(depths.at(-1)).toBe(0)
-
-    open('second')
-    open('third')
-    expect(depths.at(-1)).toBe(2)
-
-    // Only the front was ever pushed to the window, which is the behaviour that made the count
-    // necessary in the first place.
-    expect(sent.map((request) => request.title)).toEqual(['first'])
-
-    respondPlanAnnotation(sent[0]!.requestId, { decision: 'approved', annotations: [] })
-    await Promise.resolve()
-    expect(depths.at(-1)).toBe(1)
-    expect(sent.map((request) => request.title)).toEqual(['first', 'second'])
+  it('follows the lane position a window reported', async () => {
+    const front = open('front')
+    const second = open('second')
+    const third = open('third')
+    reportPlanAnnotationPlacement({
+      requestId: third,
+      onScreen: false,
+      placement: 'held',
+      lane: 'project:r1',
+      ahead: 1,
+      heldBehind: front
+    })
+    // Before any report the estimate counts everything opened earlier under the same hint.
+    await expect(collect(second)).resolves.toMatchObject({ queuedAhead: 1 })
+    await expect(collect(third)).resolves.toMatchObject({ queuedAhead: 1 })
   })
 
-  it('reports an empty queue once the last review settles', async () => {
-    open('only')
-    respondPlanAnnotation(sent[0]!.requestId, { decision: 'approved', annotations: [] })
-    await Promise.resolve()
-    expect(depths.at(-1)).toBe(0)
-    expect(listPendingPlanAnnotations()).toEqual([])
+  it('estimates the open answer from reviews with the same lane hint', async () => {
+    setPlanAnnotationLaneHint((input) => `project:${input.project}`)
+    const a1 = openPlanAnnotation({ ...plan('a1'), project: 'a' })
+    const b1 = openPlanAnnotation({ ...plan('b1'), project: 'b' })
+    const a2 = openPlanAnnotation({ ...plan('a2'), project: 'a' })
+    expect([a1, b1, a2].map((opened) => 'queuedAhead' in opened && opened.queuedAhead)).toEqual([
+      0, 0, 1
+    ])
+    const id = 'requestId' in a2 ? a2.requestId : ''
+    await expect(collect(id)).resolves.toMatchObject({ queuedAhead: 1 })
+  })
+
+  it('falls back to one shared lane when the hint throws', () => {
+    setPlanAnnotationLaneHint(() => {
+      throw new Error('store not ready')
+    })
+    open('first')
+    expect(openPlanAnnotation(plan('second'))).toMatchObject({ queuedAhead: 1 })
+  })
+
+  it('lists pending reviews oldest first', () => {
+    open('first')
+    const middle = open('middle')
+    open('last')
+    respondPlanAnnotation(middle, { decision: 'approved', annotations: [] })
+    expect(listPendingPlanAnnotations().map((request) => request.title)).toEqual(['first', 'last'])
   })
 })
 
@@ -380,6 +492,23 @@ describe('round memory', () => {
       expect(openAt('/plans/added.md', 'v2')).toMatchObject({ round: 2, pageId: 'p_added' })
       expect(calls.at(1)).toEqual({ folder: 'Specs/Q4', prior: null, force: true })
       expect(calls.at(2)).toMatchObject({ prior: { pageId: 'p_added' }, force: false })
+    } finally {
+      setPlanAnnotationPageBinder(null)
+    }
+  })
+
+  it('resends "Add to Pages" for a review that is not the oldest', () => {
+    setPlanAnnotationPageBinder((_input, _prior, options) =>
+      options?.force ? { scopeKey: 'repo:r1', pageId: 'p_later' } : null
+    )
+    try {
+      openAt('/plans/older.md', 'a')
+      const later = openAt('/plans/later.md', 'b')
+      const id = 'requestId' in later ? later.requestId : ''
+      sent.length = 0
+      savePlanAnnotationToPages(id, null)
+      expect(sent).toHaveLength(1)
+      expect(sent[0]).toMatchObject({ requestId: id, page: { pageId: 'p_later' } })
     } finally {
       setPlanAnnotationPageBinder(null)
     }
