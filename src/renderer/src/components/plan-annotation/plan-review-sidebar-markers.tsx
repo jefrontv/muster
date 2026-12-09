@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { focusPlanReviewTab } from './use-plan-review-placement'
+import { focusPlanReviewTab } from './plan-review-tab-focus'
 import { usePlanReviewFront } from './use-plan-review-queue'
 
 function useWorktreeHasPlanReview(worktreeId: string): boolean {

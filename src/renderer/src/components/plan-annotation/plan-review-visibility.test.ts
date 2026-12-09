@@ -22,6 +22,23 @@ describe('planReviewOnScreen', () => {
     expect(planReviewOnScreen({ ...base, windowFocused: false })).toBe(false)
   })
 
+  it('judges each front by its own worktree when two projects hold reviews', () => {
+    const fronts = ['muster::/sites/muster-ui', 'pages::/sites/muster-ui-pages']
+    expect(fronts.map((worktreeId) => planReviewOnScreen({ ...base, worktreeId }))).toEqual([
+      true,
+      false
+    ])
+    expect(
+      fronts.map((worktreeId) =>
+        planReviewOnScreen({
+          ...base,
+          worktreeId,
+          activeWorktreeId: 'pages::/sites/muster-ui-pages'
+        })
+      )
+    ).toEqual([false, true])
+  })
+
   it('counts the popup as on screen from any view', () => {
     expect(planReviewOnScreen({ ...base, dialog: true, activeView: 'chat' })).toBe(true)
   })

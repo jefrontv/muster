@@ -24,7 +24,7 @@ import type { ProjectPageMeta } from '../../../../shared/project-pages-types'
 import { PAGE_COMMENT_LIMITS } from '../../../../shared/project-pages-comment-types'
 import type { DraftNote } from './plan-annotation-notes'
 import { matchPlanReviewWorktree } from './plan-review-worktree-match'
-import { focusPlanReviewTab } from './use-plan-review-placement'
+import { focusPlanReviewTab } from './plan-review-tab-focus'
 
 type FolderChoice = { id: string; path: string }
 
