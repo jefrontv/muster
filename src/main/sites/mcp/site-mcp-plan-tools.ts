@@ -24,6 +24,7 @@ import { HOLD_DEFAULT_SECONDS, HOLD_MAX_SECONDS, holdInSlices } from './site-mcp
 import type { PlanReviewOutcome } from './site-mcp-plan-bridge'
 import { loadPagePlan } from './site-mcp-plan-page-source'
 import type { PlanReviewPageRef } from '../../../shared/plan-annotation-types'
+import { PLAN_REVIEW_POPUP_LANE } from '../../../shared/plan-review-lane-key'
 import { objectSchema } from './site-mcp-schemas'
 
 type PlanReviewPending = Extract<PlanReviewOutcome, { status: 'pending' }>
@@ -61,7 +62,7 @@ function pendingAnswer(reviewId: string, outcome: PlanReviewPending): Record<str
     ...(queued ? { queued_ahead: outcome.queuedAhead } : {}),
     open_for_seconds: shownMs === null ? 0 : Math.round(shownMs / 1_000),
     message: queued
-      ? `The plan is queued behind ${outcome.queuedAhead} other review(s) in Muster and opens when they finish.`
+      ? `The plan is queued behind ${outcome.queuedAhead} other review(s)${outcome.lane === PLAN_REVIEW_POPUP_LANE ? '' : ' for the same project'} in Muster and opens when they finish.`
       : STATE_MESSAGES[state],
     next_step: KEEP_WAITING
   }

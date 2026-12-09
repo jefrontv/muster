@@ -34,6 +34,9 @@ const registered: RegisteredTool[] = []
 
 let mode: 'approved' | 'still-reading' = 'approved'
 let collectCount = 0
+let openAhead = 0
+// Undefined models an older Muster whose pending answer carries no queued_ahead.
+let collectAhead: number | undefined
 let server: Server
 let dir = ''
 
@@ -56,7 +59,7 @@ beforeAll(async () => {
         body: raw.length > 0 ? (JSON.parse(raw) as Record<string, unknown>) : {}
       })
       if (path === '/hook/plan-review/open') {
-        reply(res, { ok: true, review_id: 'review-1', round: 2, queued_ahead: 0 })
+        reply(res, { ok: true, review_id: 'review-1', round: 2, queued_ahead: openAhead })
         return
       }
       if (path === '/hook/plan-review/collect') {
@@ -65,7 +68,12 @@ beforeAll(async () => {
           // Why the faked clock instead of a sleep: the tool reports progress off Date.now(), and
           // moving time here keeps the test instant rather than sleeping through real seconds.
           vi.setSystemTime(Date.now() + 3_000)
-          reply(res, { ok: true, status: 'pending', open_for_seconds: collectCount })
+          reply(res, {
+            ok: true,
+            status: 'pending',
+            open_for_seconds: collectCount,
+            ...(collectAhead === undefined ? {} : { queued_ahead: collectAhead })
+          })
           return
         }
         reply(res, {
@@ -127,6 +135,8 @@ afterAll(async () => {
 beforeEach(() => {
   calls.length = 0
   collectCount = 0
+  openAhead = 0
+  collectAhead = undefined
   mode = 'approved'
 })
 
@@ -205,6 +215,49 @@ describe('the shipped plan-review extension', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  async function progressLines(): Promise<string[]> {
+    mode = 'still-reading'
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const updates: string[] = []
+      await registered[0]!.execute(
+        'call-ahead',
+        { path: 'plan.md' },
+        undefined,
+        (update) => {
+          updates.push(update.content[0]!.text)
+        },
+        { cwd: dir }
+      )
+      return updates
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+
+  it('refreshes the reviews-ahead count from each pending collect', async () => {
+    openAhead = 3
+    collectAhead = 1
+    const updates = await progressLines()
+
+    expect(updates[0]).toContain('(1 review ahead of yours)')
+  })
+
+  it('drops the reviews-ahead note once collect reports none', async () => {
+    openAhead = 3
+    collectAhead = 0
+    const updates = await progressLines()
+
+    expect(updates[0]).not.toContain('ahead of yours')
+  })
+
+  it('keeps the open-time count when an older Muster omits queued_ahead', async () => {
+    openAhead = 2
+    const updates = await progressLines()
+
+    expect(updates[0]).toContain('(2 reviews ahead of yours)')
   })
 
   it('hands back the review id when the user interrupts', async () => {

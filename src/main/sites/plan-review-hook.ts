@@ -110,7 +110,13 @@ export async function handlePlanReviewCollect(args: { body: unknown }): Promise<
     return { ok: false, error: 'unknown' }
   }
   if (outcome.status === 'pending') {
-    return { ok: true, status: 'pending', open_for_seconds: Math.round(outcome.openedMs / 1_000) }
+    return {
+      ok: true,
+      status: 'pending',
+      open_for_seconds: Math.round(outcome.openedMs / 1_000),
+      // Lets the extension refresh its "reviews ahead" line; older extensions ignore it.
+      queued_ahead: outcome.queuedAhead
+    }
   }
   const result = outcome.result
   return {

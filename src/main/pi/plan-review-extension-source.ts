@@ -250,6 +250,8 @@ export default function (pi) {
               edits: outcome.edits
             })
           }
+          // Older Muster omits queued_ahead, so the open-time value stands.
+          if (typeof outcome.queued_ahead === 'number') queuedAhead = outcome.queued_ahead
           const elapsed = Date.now() - startedAt
           if (typeof onUpdate === 'function' && elapsed - lastProgressAt >= PROGRESS_EVERY_MS) {
             lastProgressAt = elapsed

@@ -45,6 +45,8 @@ export type PlanAnnotationPending = {
   queuedAhead: number
   /** True once a window showed it to the user; false when only placed off screen; null if no window has said. */
   onScreen: boolean | null
+  /** Lane key a window reported, else main's hint; lets agents word the queue. */
+  lane: string
 }
 
 type Waiter = {
@@ -304,6 +306,7 @@ function pendingFor(requestId: string, entry: PendingReview): PlanAnnotationPend
     openedMs: now - entry.openedAt,
     shownMs: clock.shownAt === null ? null : now - clock.shownAt,
     queuedAhead: clock.ahead ?? hintedAhead(requestId, entry.hint),
+    lane: clock.lane ?? entry.hint,
     onScreen: clock.onScreen
   }
 }

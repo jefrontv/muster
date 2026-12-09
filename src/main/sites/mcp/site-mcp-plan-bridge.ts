@@ -45,13 +45,14 @@ function connectionRefused(error: unknown): boolean {
 
 export type PlanReviewOutcome =
   | { status: 'settled'; result: PlanAnnotationResult }
-  // shownMs, queuedAhead and onScreen are absent from an older Muster.
+  // shownMs, queuedAhead, onScreen and lane are absent from an older Muster.
   | {
       status: 'pending'
       openedMs: number
       shownMs?: number | null
       queuedAhead?: number
       onScreen?: boolean | null
+      lane?: string
     }
   | { status: 'unknown' }
 

@@ -249,8 +249,25 @@ describe('collect_plan_review', () => {
         Promise.resolve({ status: 'pending', openedMs: 90_000, shownMs: null, queuedAhead: 1 })
       ),
       { review_id: 'r1' }
-    )) as { user_state: string; queued_ahead: number; open_for_seconds: number }
+    )) as { user_state: string; queued_ahead: number; open_for_seconds: number; message: string }
     expect(result).toMatchObject({ user_state: 'queued', queued_ahead: 1, open_for_seconds: 0 })
+    expect(result.message).toContain('queued behind 1 other review(s) for the same project')
+  })
+
+  it('drops "same project" for a review waiting behind a popup', async () => {
+    const result = (await collectTool.run(
+      collectContext(() =>
+        Promise.resolve({
+          status: 'pending',
+          openedMs: 90_000,
+          shownMs: null,
+          queuedAhead: 2,
+          lane: 'popup'
+        })
+      ),
+      { review_id: 'r1' }
+    )) as { message: string }
+    expect(result.message).toContain('queued behind 2 other review(s) in Muster')
   })
 
   it('tells the agent to stop when the id is unknown', async () => {

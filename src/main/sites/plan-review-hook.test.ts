@@ -123,6 +123,19 @@ describe('handlePlanReviewCollect', () => {
     await expect(collecting).resolves.toMatchObject({ ok: true, status: 'pending' })
   })
 
+  it('reports how many reviews are ahead on a pending collect', async () => {
+    vi.useFakeTimers()
+    const first = open({ content: '# One', cwd: dir })
+    const second = open({ content: '# Two', cwd: dir })
+    const collecting = handlePlanReviewCollect({
+      body: { review_id: second.review_id, wait_ms: 10 }
+    })
+
+    await vi.advanceTimersByTimeAsync(11)
+    await expect(collecting).resolves.toMatchObject({ status: 'pending', queued_ahead: 1 })
+    expect(first.queued_ahead).toBe(0)
+  })
+
   it('bounds one collect so the socket never idles past the slowloris guard', async () => {
     vi.useFakeTimers()
     const opened = open({ content: '# Plan', cwd: dir })
