@@ -14150,7 +14150,8 @@
           "emptyTitle": "No sites yet.",
           "emptyNewSite": "New site from a repository",
           "emptyFolders": "Choose site folders",
-          "emptyLink": "Or open a site link from Central."
+          "emptyLink": "Or open a site link from Central.",
+          "restartMuster": "Restart Muster"
         },
         "StepLibrary": {
           "heading": "Custom steps",

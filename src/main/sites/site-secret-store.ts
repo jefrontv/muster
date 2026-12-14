@@ -18,16 +18,31 @@ import {
 } from '../integration-credential-file'
 import { getCanonicalUserDataPath } from '../persistence'
 import { writeSecureFile } from '../../shared/secure-file'
-import type { SiteSecretKind, SiteSecretPresence } from '../../shared/site-types'
+import type { SiteFailureCode, SiteSecretKind, SiteSecretPresence } from '../../shared/site-types'
+import { siteSecretUnavailableMessage } from './site-secret-unavailable-message'
 
 export class SiteSecretUnavailableError extends Error {
-  constructor() {
-    super(
-      'OS encryption is unavailable, so site passwords cannot be stored. ' +
-        'On Linux this usually means no keyring (gnome-keyring / kwallet) is running.'
-    )
+  // Why: lets the renderer offer a restart; macOS keeps a refused keychain read until relaunch.
+  readonly code: SiteFailureCode = 'secret-storage-unavailable'
+
+  constructor(platform: NodeJS.Platform = process.platform) {
+    super(siteSecretUnavailableMessage(platform))
     this.name = 'SiteSecretUnavailableError'
   }
+}
+
+/** Throws SiteSecretUnavailableError when the OS will not hand Muster an encryption key. */
+export function requireSiteSecretEncryption(): void {
+  if (electronSafeStorage?.isEncryptionAvailable() === true) {
+    return
+  }
+  // Why: nothing else records this, and the banner can't tell a refused keychain from a missing keyring.
+  console.warn('[sites] safeStorage encryption unavailable', {
+    platform: process.platform,
+    backend:
+      process.platform === 'linux' ? electronSafeStorage?.getSelectedStorageBackend() : undefined
+  })
+  throw new SiteSecretUnavailableError()
 }
 
 export function getSiteSecretsDirectory(): string {
@@ -55,9 +70,7 @@ export function setSiteSecret(
     rmSync(target, { force: true })
     return
   }
-  if (electronSafeStorage?.isEncryptionAvailable() !== true) {
-    throw new SiteSecretUnavailableError()
-  }
+  requireSiteSecretEncryption()
   mkdirSync(getSiteSecretsDirectory(), { recursive: true, mode: 0o700 })
   // Base64 because writeSecureFile takes text and safeStorage returns raw bytes.
   writeSecureFile(target, electronSafeStorage!.encryptString(value).toString('base64'))

@@ -3,13 +3,18 @@
 // (src/main/ipc/ephemeral-vm.ts). The result type itself lives in shared/ because the preload
 // type surface is compiled into the browser project and must not reach into main.
 
-import type { Site, SiteResult } from '../../shared/site-types'
+import type { Site, SiteFailureCode, SiteResult } from '../../shared/site-types'
 import type { Store } from '../persistence'
 
 export type { SiteResult }
 
-export function failure(error: unknown): { ok: false; error: string } {
-  return { ok: false, error: error instanceof Error ? error.message : String(error) }
+export function failure(error: unknown): { ok: false; error: string; code?: SiteFailureCode } {
+  const message = error instanceof Error ? error.message : String(error)
+  // Why: matched by value so this module needn't import the secret store (and persistence).
+  const code = (error as { code?: unknown } | null)?.code
+  return code === 'secret-storage-unavailable'
+    ? { ok: false, error: message, code }
+    : { ok: false, error: message }
 }
 
 export function requireSite(store: Store, siteId: string): Site {

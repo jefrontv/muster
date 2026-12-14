@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { SECTION_LABEL } from '@/components/ui/section-label-classes'
@@ -27,6 +28,7 @@ export default function SitesPage(): React.JSX.Element {
   const sites = useAppStore((state) => state.sites)
   const sitesLoading = useAppStore((state) => state.sitesLoading)
   const sitesError = useAppStore((state) => state.sitesError)
+  const sitesErrorCode = useAppStore((state) => state.sitesErrorCode)
   const selectedSiteId = useAppStore((state) => state.selectedSiteId)
   const query = useAppStore((state) => state.siteQuery)
   const fetchSites = useAppStore((state) => state.fetchSites)
@@ -258,9 +260,15 @@ export default function SitesPage(): React.JSX.Element {
       />
 
       {sitesError ? (
-        <p className="shrink-0 border-b border-border bg-destructive/10 px-5 py-2 text-xs text-destructive">
-          {sitesError}
-        </p>
+        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-destructive/10 px-5 py-2 text-xs text-destructive">
+          <p className="min-w-0 flex-1">{sitesError}</p>
+          {sitesErrorCode === 'secret-storage-unavailable' ? (
+            // Why: the keychain refusal sticks until relaunch; restart keeps terminal sessions alive.
+            <Button size="xs" variant="outline" onClick={() => void window.api.app.restart()}>
+              {translate('auto.components.sites.SitesPage.restartMuster', 'Restart Muster')}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="flex min-h-0 flex-1">

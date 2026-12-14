@@ -211,7 +211,12 @@ export type SiteEnvironmentResolution = {
  * Every sites IPC handler returns this instead of throwing — an exception across the bridge
  * loses its type and its stack, so the renderer branches on the tag.
  */
-export type SiteResult<T> = { ok: true; value: T } | { ok: false; error: string }
+/** Lets the renderer act on a failure without parsing its message. */
+export type SiteFailureCode = 'secret-storage-unavailable'
+
+export type SiteResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: string; code?: SiteFailureCode }
 
 export type SiteSecretFailure = {
   path: string

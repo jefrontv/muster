@@ -14116,7 +14116,8 @@
           "emptyFolders": "Choose site folders",
           "emptyLink": "Or open a site link from Central.",
           "backToList": "All sites",
-          "escKey": "Esc"
+          "escKey": "Esc",
+          "restartMuster": "重启 Muster"
         },
         "SiteRunConsole": {
           "confirmTitle": "Confirm target",

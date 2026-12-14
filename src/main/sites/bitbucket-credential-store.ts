@@ -19,7 +19,7 @@ import { writeSecureFile } from '../../shared/secure-file'
 import type { BitbucketCredentialStatus } from '../../shared/site-bind-types'
 import type { BitbucketCredentials } from './bitbucket-workspace-repos'
 import { importOcsitesConfig } from './ocsites-config-import'
-import { SiteSecretUnavailableError } from './site-secret-store'
+import { requireSiteSecretEncryption } from './site-secret-store'
 
 export type BitbucketCredentialRecord = {
   username: string
@@ -64,9 +64,7 @@ function writeRecord(record: BitbucketCredentialRecord): void {
     rmSync(target, { force: true })
     return
   }
-  if (!safeStorage.isEncryptionAvailable()) {
-    throw new SiteSecretUnavailableError()
-  }
+  requireSiteSecretEncryption()
   mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
   // Base64 because writeSecureFile takes text while safeStorage returns raw bytes.
   writeSecureFile(target, safeStorage.encryptString(JSON.stringify(record)).toString('base64'))

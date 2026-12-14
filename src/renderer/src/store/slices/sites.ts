@@ -5,6 +5,8 @@ import type {
   SiteSidebarSyncResult,
   Site,
   SiteEnvironment,
+  SiteFailureCode,
+  SiteResult,
   SiteSecretKind,
   SiteSummary
 } from '../../../../shared/site-types'
@@ -33,6 +35,8 @@ export type SitesSlice = {
   sites: SiteSummary[]
   sitesLoading: boolean
   sitesError: string | null
+  /** Lets the banner offer a fix, such as a restart when the keychain refused Muster. */
+  sitesErrorCode: SiteFailureCode | null
   selectedSiteId: string | null
   siteQuery: string
   fetchSites: () => Promise<void>
@@ -74,14 +78,18 @@ function replaceSummary(sites: SiteSummary[], next: SiteSummary): SiteSummary[] 
 export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set, get) => {
   // Every mutation returns the refreshed summary, so one helper covers all of them.
   const applyMutation = async (
-    run: () => Promise<{ ok: true; value: SiteSummary } | { ok: false; error: string }>
+    run: () => Promise<SiteResult<SiteSummary>>
   ): Promise<string | null> => {
     const result = await run()
     if (!result.ok) {
-      set({ sitesError: result.error })
+      set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
       return result.error
     }
-    set({ sites: replaceSummary(get().sites, result.value), sitesError: null })
+    set({
+      sites: replaceSummary(get().sites, result.value),
+      sitesError: null,
+      sitesErrorCode: null
+    })
     return null
   }
 
@@ -89,6 +97,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     sites: [],
     sitesLoading: false,
     sitesError: null,
+    sitesErrorCode: null,
     selectedSiteId: null,
     siteQuery: '',
 
@@ -96,7 +105,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
       set({ sitesLoading: true })
       const result = await window.api.sites.list()
       if (!result.ok) {
-        set({ sitesLoading: false, sitesError: result.error })
+        set({ sitesLoading: false, sitesError: result.error, sitesErrorCode: result.code ?? null })
         return
       }
       const selected = get().selectedSiteId
@@ -104,6 +113,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
         sites: result.value,
         sitesLoading: false,
         sitesError: null,
+        sitesErrorCode: null,
         selectedSiteId:
           selected && result.value.some((entry) => entry.site.id === selected) ? selected : null
       })
@@ -122,13 +132,14 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     removeSite: async (siteId) => {
       const result = await window.api.sites.remove(siteId)
       if (!result.ok) {
-        set({ sitesError: result.error })
+        set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
         return result.error
       }
       set((state) => ({
         sites: state.sites.filter((entry) => entry.site.id !== siteId),
         selectedSiteId: state.selectedSiteId === siteId ? null : state.selectedSiteId,
-        sitesError: null
+        sitesError: null,
+        sitesErrorCode: null
       }))
       return null
     },
@@ -136,13 +147,17 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     setSiteSecret: async (siteId, environment, kind, value) => {
       const result = await window.api.sites.setSecret({ siteId, environment, kind, value })
       if (!result.ok) {
-        set({ sitesError: result.error })
+        set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
         return result.error
       }
       // Presence flags live on the summary, so refetch this one site to reflect the change.
       const refreshed = await window.api.sites.get(siteId)
       if (refreshed.ok) {
-        set({ sites: replaceSummary(get().sites, refreshed.value), sitesError: null })
+        set({
+          sites: replaceSummary(get().sites, refreshed.value),
+          sitesError: null,
+          sitesErrorCode: null
+        })
       }
       return null
     },
@@ -162,7 +177,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     importSitesFromOcsites: async () => {
       const result = await window.api.sites.importFromOcsites()
       if (!result.ok) {
-        set({ sitesError: result.error })
+        set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
         return { error: result.error }
       }
       await get().fetchSites()
@@ -174,7 +189,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     linkSiteRepos: async () => {
       const result = await window.api.sites.linkRepos()
       if (!result.ok) {
-        set({ sitesError: result.error })
+        set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
         return { error: result.error }
       }
       await get().fetchSites()
@@ -185,7 +200,7 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
     addDiscoveredSitesToSidebar: async () => {
       const result = await window.api.sites.addDiscoveredToSidebar()
       if (!result.ok) {
-        set({ sitesError: result.error })
+        set({ sitesError: result.error, sitesErrorCode: result.code ?? null })
         return { error: result.error }
       }
       await get().fetchSites()
