@@ -86,19 +86,21 @@ export function decodeClaudeTurnLifecycle(
     return { state: 'interrupted', turnId: interruptedMessageId, timestamp }
   }
   if (record.type === 'assistant') {
+    // Why: tool_use always continues the turn. Claude Code logs REPL-run shell calls
+    // as <synthetic> tool_use rows with stop_reason 'stop_sequence', mid-turn.
+    if (assistantHasToolUse(message)) {
+      return {
+        state: 'working',
+        turnId: extractString(record.uuid) ?? extractString(message?.id) ?? fallbackId,
+        timestamp
+      }
+    }
     const stopReason = message?.stop_reason
-    // Why: capable hosts rely on explicit terminals (prose is only a backup when
-    // the latest lifecycle is not mid-generation). Emit completed for every real
-    // end marker — including historical/OpenClaude rows that omit stop_reason —
-    // while tool_use stays non-terminal so mid-turn tool loops keep working. The
-    // no-stop_reason backup also excludes rows carrying a tool_use block: a
-    // pre-tool assistant row that omits stop_reason is mid-turn, not done, so it
-    // must not settle the spinner before the tool runs.
+    // Why: capable hosts rely on explicit terminals (prose is only a backup when the
+    // latest lifecycle is not mid-generation), including rows that omit stop_reason.
     const isTerminal =
       isClaudeTerminalStopReason(stopReason) ||
-      (stopReason == null &&
-        assistantHasRenderableContent(message) &&
-        !assistantHasToolUse(message))
+      (stopReason == null && assistantHasRenderableContent(message))
     if (isTerminal) {
       return {
         state: 'completed',

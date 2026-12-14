@@ -108,7 +108,7 @@ describe('native chat transcript turn lifecycle', () => {
     ).toBeNull()
   })
 
-  it('does not treat Claude mid-turn tool_use assistant rows as completed', () => {
+  it('keeps Claude mid-turn tool_use assistant rows working', () => {
     expect(
       decodeClaudeTurnLifecycle(
         JSON.stringify({
@@ -123,7 +123,36 @@ describe('native chat transcript turn lifecycle', () => {
         }),
         'fallback'
       )
-    ).toBeNull()
+    ).toEqual({
+      state: 'working',
+      turnId: 'assistant-tool',
+      timestamp: Date.parse('2026-07-16T23:45:37.608Z')
+    })
+  })
+
+  it('keeps synthetic REPL shell rows working despite a stop_sequence stop_reason', () => {
+    // Claude Code logs shell calls made inside its REPL tool this way, mid-turn.
+    expect(
+      decodeClaudeTurnLifecycle(
+        JSON.stringify({
+          type: 'assistant',
+          uuid: 'repl-bash-1',
+          timestamp: '2026-12-10T03:24:29.742Z',
+          message: {
+            id: 'synthetic-msg-1',
+            model: '<synthetic>',
+            role: 'assistant',
+            stop_reason: 'stop_sequence',
+            content: [{ type: 'tool_use', id: 't9', name: 'Bash', input: { command: 'ls' } }]
+          }
+        }),
+        'fallback'
+      )
+    ).toEqual({
+      state: 'working',
+      turnId: 'repl-bash-1',
+      timestamp: Date.parse('2026-12-10T03:24:29.742Z')
+    })
   })
 
   it('treats Claude assistant rows with omitted stop_reason and content as completed', () => {
@@ -167,7 +196,7 @@ describe('native chat transcript turn lifecycle', () => {
     })
   })
 
-  it('does not complete a Claude assistant row that omits stop_reason but carries a tool_use block', () => {
+  it('keeps a Claude assistant row that omits stop_reason but carries a tool_use block working', () => {
     // A pre-tool row can hold prose AND a tool_use block; without stop_reason the
     // turn is still mid-flight, so it must not settle the spinner before the tool.
     for (const stopReason of [null, undefined] as const) {
@@ -188,7 +217,7 @@ describe('native chat transcript turn lifecycle', () => {
           }),
           'fallback'
         )
-      ).toBeNull()
+      ).toMatchObject({ state: 'working' })
     }
   })
 
