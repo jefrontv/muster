@@ -287,7 +287,9 @@ export function createSiteMcpContext(options: SiteMcpEngineOptions): SiteMcpCont
         host: siteRunHostOf(site.environments[request.environment]?.hostname)
       })
     },
-    openSshSession: createSiteSshSession,
+    // Labels the lock if a tool forgot to say which one it is.
+    openSshSession: (config, signal) =>
+      createSiteSshSession({ ...config, source: config.source ?? 'agent' }, signal),
     cancelRun: (runId) => runs.cancel(runId),
     shutdownRuns: async () => {
       // Snapshot the ids first: cancelAll() starts tearing the registry down as jobs settle.

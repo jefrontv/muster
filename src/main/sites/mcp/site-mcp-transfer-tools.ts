@@ -20,6 +20,7 @@ import type { Site } from '../../../shared/site-types'
 import { hashLocalFileSha256 } from '../file-sha256'
 import { quoteShellArgument, type SiteSshSession } from '../pipeline-contract'
 import { buildSiteRunConfig } from '../site-run-config'
+import { summaryLockRefusal } from '../site-environment-lock-message'
 import { buildSiteToolPlan, canStartRun } from '../site-run-plan'
 import {
   readBoolean,
@@ -122,6 +123,7 @@ async function resolveTarget(
     branch: summary.branch,
     requestedEnvironment: requested.length > 0 ? requested : null,
     hasSshSecret: (environment) => context.hasSshSecret(site.id, environment),
+    isEnvironmentLocked: (environment) => summary.locks?.[environment] !== undefined,
     pathExists: summary.pathExists
   })
   if (!canStartRun(plan, readBoolean(args, 'confirm')) || !plan.environment) {
@@ -140,7 +142,8 @@ async function resolveTarget(
           ? `No SSH password is stored for '${plan.environment ?? '(none)'}'. Set it in Muster or turn on 'Use SSH key' for this environment; confirm=true does not override it.`
           : plan.blockedBy.includes('unmatched-branch')
             ? `Branch '${summary.branch ?? '(none)'}' matches no environment, so this would target '${plan.environment}' by fallback (which may be production). Re-call with env='${plan.environment}' to target it explicitly, or confirm=true to accept the fallback.`
-            : 'This site has no environment to transfer files to.'
+            : 'This site has no environment to transfer files to.',
+        ...summaryLockRefusal(summary, plan.environment)
       }
     }
   }

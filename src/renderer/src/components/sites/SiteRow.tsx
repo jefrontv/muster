@@ -1,4 +1,4 @@
-import { GitBranch, Server } from 'lucide-react'
+import { GitBranch, Lock, Server } from 'lucide-react'
 import type React from 'react'
 import type { SiteSummary } from '../../../../shared/site-types'
 import { translate } from '@/i18n/i18n'
@@ -19,6 +19,7 @@ export function SiteRow({ summary, selected, roots, onSelect }: SiteRowProps): R
   const { site, branch, resolvedEnvironment } = summary
   const environmentCount = Object.keys(site.environments).length
   const location = formatSitePathForRow(site.path, roots)
+  const lockedCount = Object.keys(summary.locks ?? {}).length
 
   return (
     <button
@@ -40,6 +41,15 @@ export function SiteRow({ summary, selected, roots, onSelect }: SiteRowProps): R
           ) : null}
           {site.displayName}
         </span>
+        {lockedCount > 0 ? (
+          <Badge
+            variant="outline"
+            className="shrink-0 gap-1 border-status-danger-border bg-status-danger-background text-status-danger"
+          >
+            <Lock className="size-3" aria-hidden />
+            {translate('auto.components.sites.SiteRow.locked', 'SSH locked')}
+          </Badge>
+        ) : null}
         {siteLocalStackBadge(site.localStack) ? (
           <Badge variant="secondary" className="shrink-0">
             {siteLocalStackBadge(site.localStack)}

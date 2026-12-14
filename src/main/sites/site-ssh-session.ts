@@ -8,11 +8,16 @@ import { randomUUID } from 'node:crypto'
 import type { ClientChannel, SFTPWrapper } from 'ssh2'
 import { resolveSiteSshPort } from '../../shared/site-types'
 import type { SshTarget } from '../../shared/ssh-types'
+import type { SiteEnvironmentLock } from '../../shared/site-environment-lock-types'
 import { fastGetViaSftp } from '../providers/ssh-filesystem-provider-sftp'
 import { SshConnection } from '../ssh/ssh-connection'
 import { uploadFile } from '../ssh/sftp-upload'
 import { consumeSiteExecChannel } from './site-ssh-exec'
+import { classifySshConnectFailure, describeEnvironmentLock } from './site-environment-lock-message'
+import type { SiteEnvironmentLockStore } from './site-environment-lock-store'
+import { siteEnvironmentLocks } from './site-environment-locks'
 import {
+  SiteEnvironmentLockedError,
   SiteRunCancelledError,
   SiteRunStepError,
   type SiteExecOptions,
@@ -40,7 +45,8 @@ export type SiteSshTransport = {
 /** Connects to the environment with its stored password and returns a session bound to `signal`. */
 export async function createSiteSshSession(
   config: SiteRunConfig,
-  signal: AbortSignal
+  signal: AbortSignal,
+  locks: SiteEnvironmentLockStore = siteEnvironmentLocks()
 ): Promise<SiteSshSession> {
   throwIfCancelled(signal)
   const { hostname, username } = config.environment
@@ -50,13 +56,18 @@ export async function createSiteSshSession(
       `Environment "${config.environmentName}" is missing an SSH hostname or username.`
     )
   }
+  // Before any socket: a locked environment must cost the server zero login attempts.
+  const existing = locks.getLiveLock(config.site.id, config.environmentName, config.environment)
+  if (existing) {
+    throw new SiteEnvironmentLockedError(existing, describeEnvironmentLock(existing))
+  }
   const connection = new SshConnection(buildSiteSshTarget(config), { onStateChange: () => {} })
   // Why: a run has no window to prompt from, so the decrypted password must be in hand before
   // connect() — SshConnection only asks onCredentialRequest when nothing is cached.
   if (config.sshPassword) {
     connection.useStoredPassword(config.sshPassword)
   }
-  await connectWithCancellation(connection, config, signal)
+  await connectWithCancellation(connection, config, signal, locks)
   return createSessionOverTransport(connection, signal)
 }
 
@@ -127,7 +138,8 @@ function buildSiteSshTarget(config: SiteRunConfig): SshTarget {
 async function connectWithCancellation(
   connection: SshConnection,
   config: SiteRunConfig,
-  signal: AbortSignal
+  signal: AbortSignal,
+  locks: SiteEnvironmentLockStore
 ): Promise<void> {
   // Why: SshConnection.connect() retries transient failures for tens of seconds; without this the
   // run keeps burning that budget after the user has already cancelled.
@@ -143,6 +155,10 @@ async function connectWithCancellation(
     const detail = error instanceof Error ? error.message : String(error)
     // Defence in depth: nothing derived from a credential may reach the run log.
     const safeDetail = config.sshPassword ? detail.split(config.sshPassword).join('***') : detail
+    const lock = recordConnectFailure(locks, config, error, safeDetail)
+    if (lock) {
+      throw new SiteEnvironmentLockedError(lock, describeEnvironmentLock(lock))
+    }
     throw new SiteRunStepError(
       SITE_SSH_CONNECT_STEP,
       `Could not connect to ${username}@${hostname}: ${safeDetail}`
@@ -153,6 +169,39 @@ async function connectWithCancellation(
   if (signal.aborted) {
     await connection.disconnect()
     throw new SiteRunCancelledError()
+  }
+}
+
+/** One rejected login or one refused/timed-out connect locks the environment. */
+function recordConnectFailure(
+  locks: SiteEnvironmentLockStore,
+  config: SiteRunConfig,
+  error: unknown,
+  detail: string
+): SiteEnvironmentLock | null {
+  const kind = classifySshConnectFailure(error)
+  if (kind === 'other') {
+    return null
+  }
+  const attempt = {
+    siteId: config.site.id,
+    environmentName: config.environmentName,
+    environment: config.environment,
+    detail,
+    source: config.source ?? config.group
+  }
+  return safelyUpdateLocks(() =>
+    kind === 'auth' ? locks.recordAuthRejected(attempt) : locks.recordUnreachable(attempt)
+  )
+}
+
+// A lock file that cannot be written must not hide the connection error the user needs to see.
+function safelyUpdateLocks<T>(update: () => T): T | null {
+  try {
+    return update()
+  } catch (error) {
+    console.warn('[sites] could not update SSH lock file', error)
+    return null
   }
 }
 

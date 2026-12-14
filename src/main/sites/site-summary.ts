@@ -17,6 +17,7 @@ import {
 import { commandExecFileAsync } from '../git/runner'
 import { probeRepoHeadBranches } from './repo-head-branch-probe'
 import { getSiteSecretPresence } from './site-secret-store'
+import { siteEnvironmentLocks } from './site-environment-locks'
 import { resolveSiteWpDir } from './site-run-config'
 
 const BRANCH_READ_TIMEOUT_MS = 5_000
@@ -135,10 +136,20 @@ export async function buildSiteSummary(
     branch,
     resolvedEnvironment,
     secrets,
+    locks: readLiveLocks(site),
     // Custom steps are real work the run will do, so they count toward "is anything selected?" —
     // the UI gates the Import/Deploy buttons on these, and a custom-steps-only run is legitimate.
     importSelectedCount: environment ? countSelectedSteps(site, environment, 'import') : 0,
     deploySelectedCount: environment ? countSelectedSteps(site, environment, 'deploy') : 0
+  }
+}
+
+function readLiveLocks(site: Site): NonNullable<SiteSummary['locks']> {
+  try {
+    return siteEnvironmentLocks().liveLocksForSite(site)
+  } catch {
+    // The SSH chokepoint re-checks on its own; the summary only drives display.
+    return {}
   }
 }
 

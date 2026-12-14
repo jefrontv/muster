@@ -881,6 +881,13 @@ const api = {
       ipcRenderer.on('sites:changed', listener)
       return () => ipcRenderer.removeListener('sites:changed', listener)
     },
+    unlockEnvironment: (args) => ipcRenderer.invoke('sites:unlockEnvironment', args),
+    onEnvironmentLocked: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, lock: Parameters<typeof callback>[0]) =>
+        callback(lock)
+      ipcRenderer.on('sites:environmentLocked', listener)
+      return () => ipcRenderer.removeListener('sites:environmentLocked', listener)
+    },
     listBranches: (siteId) => ipcRenderer.invoke('sites:listBranches', siteId),
     pipelines: (siteId) => ipcRenderer.invoke('sites:pipelines', siteId),
     stepLibrary: {

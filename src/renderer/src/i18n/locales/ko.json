@@ -14052,7 +14052,8 @@
           "removeEnvironmentAction": "Remove",
           "agentLocalVersion": "Agent Local {{version}}",
           "agentLocalUpdate": "{{latest}} available",
-          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2"
+          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2",
+          "environmentLocked": "잠김"
         },
         "SiteEnvironmentSection": {
           "sshPassword": "SSH password",
@@ -14083,7 +14084,8 @@
         },
         "SiteRow": {
           "noEnvironment": "No environment",
-          "environmentCount": "{{count}} envs"
+          "environmentCount": "{{count}} envs",
+          "locked": "SSH 잠김"
         },
         "SitesPage": {
           "importNotFound": "No ocsites configuration found at ~/.config/ocsites.",
@@ -14125,7 +14127,8 @@
           "confirmRun": "Run anyway",
           "import": "Import",
           "deploy": "Deploy",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "locked": "{{environment}}에 대한 SSH가 잠겨 있습니다. 정보를 수정하거나 잠금을 해제하세요."
         },
         "SiteBindDialog": {
           "chooseFolder": "Where should this site live on your computer?",
@@ -14592,6 +14595,37 @@
             "local": "local",
             "server": "server"
           }
+        },
+        "SiteEnvironmentLockBanner": {
+          "meta": "{{target}} · {{time}} {{source}}에 의해 잠김",
+          "unlock": "그래도 잠금 해제",
+          "confirmTitle": "정보를 바꾸지 않고 잠금을 해제할까요?",
+          "confirmBody": "정보가 여전히 틀리면 다음 시도가 실패하고 다시 잠깁니다. 로그인 실패는 서버 차단 횟수에 포함됩니다.",
+          "cancel": "취소",
+          "confirm": "잠금 해제"
+        },
+        "SiteEnvironmentLockToast": {
+          "eyebrow": "{{site}} · {{environment}}",
+          "confirmBody": "정보를 바꾸지 않고 잠금을 해제할까요? 비밀번호가 틀리면 다시 실패하고 다시 잠깁니다.",
+          "body": "{{target}}, {{source}}의 시도. 서버가 IP를 차단하지 않도록 Muster가 이후 시도를 막았습니다.",
+          "cancel": "취소",
+          "confirm": "잠금 해제",
+          "dismiss": "닫기",
+          "unlock": "잠금 해제",
+          "fix": "정보 수정",
+          "unlocked": "{{environment}} 잠금 해제됨"
+        },
+        "SiteEnvironmentLock": {
+          "authTitle": "SSH 잠김: 서버가 로그인을 거부했습니다",
+          "unreachableTitle": "SSH 잠김: 서버가 응답하지 않습니다",
+          "authExplanation": "서버가 IP를 차단하지 않도록 Muster가 이후 시도를 막았습니다. 새 비밀번호, 사용자, 호스트, 포트 또는 키 옵션을 저장하면 잠금이 풀립니다.",
+          "unreachableExplanation": "연결에 실패해 IP가 이미 차단되었을 수 있습니다. 서버가 다시 응답하면 잠금을 해제하세요.",
+          "sourceAgentTool": "에이전트 ({{tool}})",
+          "sourceAgent": "에이전트",
+          "sourceDeploy": "배포",
+          "sourceImport": "가져오기",
+          "sourceTest": "연결 테스트",
+          "justNow": "방금"
         }
       },
       "activecollab": {

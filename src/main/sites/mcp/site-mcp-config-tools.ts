@@ -87,6 +87,33 @@ function toggleProperties(): Record<string, Record<string, unknown>> {
   )
 }
 
+// Editing these changes the lock fingerprint, which would let an agent unlock by touching a field.
+const CONNECTION_FIELDS: readonly (keyof SiteEnvironment)[] = [
+  'hostname',
+  'sshPort',
+  'username',
+  'sshUseAgent'
+]
+
+async function refuseConnectionEditWhileLocked(
+  context: SiteMcpContext,
+  site: Site,
+  environmentName: string,
+  environmentPatch: Partial<SiteEnvironment>
+): Promise<void> {
+  const touched = CONNECTION_FIELDS.filter((key) => Object.hasOwn(environmentPatch, key))
+  if (touched.length === 0) {
+    return
+  }
+  const lock = (await context.summarize(site)).locks?.[environmentName]
+  if (lock) {
+    throw new SiteMcpToolError(
+      `SSH for '${environmentName}' is locked after a failed login, so its connection fields (${touched.join(', ')}) can only be changed by the user in Muster. Nothing was saved. Ask the user to fix the details there.`,
+      { locked: true, environment: environmentName, target: lock.target }
+    )
+  }
+}
+
 async function applyEnvironmentPatch(
   context: SiteMcpContext,
   site: Site,
@@ -100,6 +127,7 @@ async function applyEnvironmentPatch(
       available_environments: Object.keys(site.environments)
     })
   }
+  await refuseConnectionEditWhileLocked(context, site, environmentName, environmentPatch)
   // A patch, not a rebuilt map: the site was read from disk, which trails the GUI's save.
   const updated = await context.updateSite(
     site.id,

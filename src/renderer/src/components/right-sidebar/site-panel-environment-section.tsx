@@ -1,6 +1,7 @@
 // The Site panel's Environment section: env chips, branch resolution, resolved-target info rows,
 // and the step toggles with their embedded Import/Deploy quick actions.
 
+import { Lock } from 'lucide-react'
 import type React from 'react'
 import type { SiteEnvironment, SiteRunGroup, SiteSummary } from '../../../../shared/site-types'
 import { translate } from '@/i18n/i18n'
@@ -45,6 +46,15 @@ export function SitePanelEnvironmentSection({
               // Outline for the rest: only the resolved target earns a filled chip, so which one a
               // run uses reads at a glance instead of four pills competing.
               <Badge key={name} variant={name === targetName ? 'default' : 'outline'}>
+                {summary.locks?.[name] ? (
+                  <Lock
+                    className="size-3 text-status-danger"
+                    aria-label={translate(
+                      'auto.components.sites.SiteDetailPanel.environmentLocked',
+                      'Locked'
+                    )}
+                  />
+                ) : null}
                 {name}
               </Badge>
             ))}

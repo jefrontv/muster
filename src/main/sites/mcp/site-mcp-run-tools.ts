@@ -8,7 +8,7 @@
 // A refusal returns the environment the run *would* have used plus the full dry-run preview, so
 // the agent can show the user a concrete plan instead of guessing what confirm=true would do.
 
-import type { SiteRunGroup } from '../../../shared/site-types'
+import type { SiteRunGroup, SiteSummary } from '../../../shared/site-types'
 import {
   readBoolean,
   readRunGroup,
@@ -28,9 +28,11 @@ import {
 } from './site-mcp-schemas'
 import { buildRunPreview, describeResolution } from './site-mcp-views'
 import { siteRunHostOf, trackSiteRunFinished } from '../site-run-telemetry'
+import { describeEnvironmentLock, summaryLockRefusal } from '../site-environment-lock-message'
 
 type PlannedRun = {
   plan: SiteRunPlan
+  summary: SiteSummary
   preview: Record<string, unknown>
   branch: string | null
   siteName: string
@@ -56,10 +58,12 @@ async function planRun(
     branch: summary.branch,
     requestedEnvironment: requested.length > 0 ? requested : null,
     hasSshSecret: (environment) => context.hasSshSecret(site.id, environment),
+    isEnvironmentLocked: (environment) => summary.locks?.[environment] !== undefined,
     pathExists: summary.pathExists
   })
   return {
     plan,
+    summary,
     preview: buildRunPreview(summary, plan),
     branch: summary.branch,
     siteName: site.displayName,
@@ -83,6 +87,12 @@ function describeBlockers(planned: PlannedRun, group: SiteRunGroup): string {
           return 'The local checkout no longer exists on disk.'
         case 'missing-ssh-credentials':
           return `No SSH password is stored for '${environment}'. Set it in Muster (it cannot be set over MCP) or set use_ssh_key=true; confirm=true does not override it.`
+        case 'environment-locked': {
+          const lock = plan.environment ? planned.summary.locks?.[plan.environment] : undefined
+          return lock
+            ? describeEnvironmentLock(lock)
+            : `SSH to '${environment}' is locked. Do not retry; ask the user to fix it in Muster.`
+        }
         case 'unmatched-branch':
           return `Branch '${branch}' matches no environment, so this would target '${environment}' by fallback (which may be production). Re-call with env='${environment}' to target it explicitly, or confirm=true to accept the fallback.`
       }
@@ -118,7 +128,10 @@ async function startGroupRun(
       resolution_reason: describeResolution(plan.resolution, planned.branch),
       blocked_by: plan.blockedBy,
       message: describeBlockers(planned, group),
-      preview: planned.preview
+      preview: planned.preview,
+      ...(plan.blockedBy.includes('environment-locked')
+        ? lockFieldsWithoutMessage(planned.summary, plan.environment)
+        : {})
     }
   }
   const run = context.startRun({
@@ -145,6 +158,21 @@ async function startGroupRun(
       'Run started. Report the run_id and status to the user and stop; poll get_job_status only if they ask you to wait.',
     preview: planned.preview
   }
+}
+
+// The run's own message already lists every blocker, the lock among them.
+function lockFieldsWithoutMessage(
+  summary: SiteSummary,
+  environment: string | null
+): Record<string, unknown> {
+  const {
+    message: _message,
+    ok: _ok,
+    blocked: _blocked,
+    environment: _env,
+    ...fields
+  } = summaryLockRefusal(summary, environment)
+  return fields
 }
 
 const RUN_SCHEMA = objectSchema({ ...SITE_PROPERTY, ...ENV_PROPERTY, ...CONFIRM_PROPERTY })

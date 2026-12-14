@@ -6,6 +6,8 @@
 // "is set" flags, matching ocsites' MCP posture where passwords are never returned.
 
 import type { SiteImportFileRule } from './site-import-file-rules'
+import type { SiteEnvironmentLock } from './site-environment-lock-types'
+import type { SiteEnvironmentResolution } from './site-environment-resolution-types'
 
 /**
  * Import steps pull the server down to local, in pipeline execution order.
@@ -189,23 +191,16 @@ export type SiteSummary = {
   resolvedEnvironment: SiteEnvironmentResolution
   /** Keyed by environment name. */
   secrets: Record<string, SiteSecretPresence>
+  /** Live SSH locks keyed by environment name. Absent or empty when nothing is locked. */
+  locks?: Record<string, SiteEnvironmentLock>
   importSelectedCount: number
   deploySelectedCount: number
 }
 
-export type SiteEnvironmentResolutionReason =
-  | 'branch-match'
-  | 'active-environment'
-  | 'default-main'
-  | 'first-environment'
-  | 'no-environments'
-
-export type SiteEnvironmentResolution = {
-  environment: string | null
-  reason: SiteEnvironmentResolutionReason
-  /** True when the branch matched nothing — a write action must be blocked or confirmed. */
-  requiresConfirmation: boolean
-}
+export type {
+  SiteEnvironmentResolution,
+  SiteEnvironmentResolutionReason
+} from './site-environment-resolution-types'
 
 /**
  * Every sites IPC handler returns this instead of throwing — an exception across the bridge

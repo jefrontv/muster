@@ -1,6 +1,6 @@
-import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, Lock, Plus, Trash2 } from 'lucide-react'
 import type React from 'react'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { SiteEnvironment, SiteSecretKind, SiteSummary } from '../../../../shared/site-types'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -19,6 +19,11 @@ import { SiteRunActionButton, SiteRunOutput, useSiteRunConsole } from './SiteRun
 import { SiteDbSnapshotsSection } from './SiteDbSnapshotsSection'
 import { SiteImportRulesSection } from './SiteImportRulesSection'
 import { SiteRunHistory } from './SiteRunHistory'
+import { SiteEnvironmentLockBanner } from './SiteEnvironmentLockBanner'
+import {
+  clearSiteEnvironmentFocus,
+  subscribeSiteEnvironmentFocus
+} from './site-environment-focus-request'
 
 type SiteDetailPanelProps = {
   summary: SiteSummary
@@ -83,6 +88,19 @@ export function SiteDetailPanel({ summary }: SiteDetailPanelProps): React.JSX.El
   const [addOpen, setAddOpen] = useState(false)
   const viewedName = selectedName && site.environments[selectedName] ? selectedName : runTargetName
   const viewedEnvironment = site.environments[viewedName]
+  const viewedLock = summary.locks?.[viewedName]
+
+  // A lock toast's "Fix details" lands here on the locked environment.
+  useEffect(
+    () =>
+      subscribeSiteEnvironmentFocus((siteId, environment) => {
+        if (siteId === site.id) {
+          setSelectedName(environment)
+          clearSiteEnvironmentFocus()
+        }
+      }),
+    [site.id]
+  )
 
   const patchEnvironment = (patch: Partial<SiteEnvironment>): void => {
     void upsertSiteEnvironment(site.id, viewedName, patch)
@@ -182,7 +200,16 @@ export function SiteDetailPanel({ summary }: SiteDetailPanelProps): React.JSX.El
             }}
           >
             {environmentNames.map((name) => (
-              <ToggleGroupItem key={name} value={name} className="px-2.5 text-xs">
+              <ToggleGroupItem key={name} value={name} className="gap-1 px-2.5 text-xs">
+                {summary.locks?.[name] ? (
+                  <Lock
+                    className="size-3 text-status-danger"
+                    aria-label={translate(
+                      'auto.components.sites.SiteDetailPanel.environmentLocked',
+                      'Locked'
+                    )}
+                  />
+                ) : null}
                 {name}
               </ToggleGroupItem>
             ))}
@@ -233,6 +260,8 @@ export function SiteDetailPanel({ summary }: SiteDetailPanelProps): React.JSX.El
             )}
           </p>
         ) : null}
+
+        {viewedLock ? <SiteEnvironmentLockBanner lock={viewedLock} /> : null}
 
         {viewedEnvironment ? (
           <SiteEnvironmentSection

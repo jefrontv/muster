@@ -7,6 +7,8 @@
 // Tool names are ocsites' names, unchanged, so agent prompts written against ocsites-mcp keep
 // working after the Python daemon is decommissioned.
 
+import { SiteEnvironmentLockedError } from '../pipeline-contract'
+import { environmentLockToolFields } from '../site-environment-lock-message'
 import { SiteMcpToolError } from './site-mcp-arguments'
 import { formatSiteMcpToolResult, type SiteMcpToolResult } from './site-mcp-response-guard'
 import { SITE_MCP_APPROVAL_TOOLS } from './site-mcp-approval-tools'
@@ -151,6 +153,10 @@ export async function dispatchSiteMcpTool(
   try {
     return formatSiteMcpToolResult(tool.name, await tool.run(context, args), false)
   } catch (error) {
+    // Raised by the SSH chokepoint: the lock was already in force, or this very call locked it.
+    if (error instanceof SiteEnvironmentLockedError) {
+      return formatSiteMcpToolResult(tool.name, environmentLockToolFields(error.lock), true)
+    }
     if (error instanceof SiteMcpToolError) {
       return formatSiteMcpToolResult(
         tool.name,

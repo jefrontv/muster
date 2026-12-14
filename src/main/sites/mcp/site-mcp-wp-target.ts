@@ -10,6 +10,7 @@ import type { RemoteLayout, SiteRunConfig, SiteSshSession } from '../pipeline-co
 import { resolveRemoteLayout } from '../remote-wordpress-layout'
 import { buildSiteRunConfig, resolveSiteWpDir } from '../site-run-config'
 import { buildSiteToolPlan, canStartRun } from '../site-run-plan'
+import { summaryLockRefusal } from '../site-environment-lock-message'
 import {
   readBoolean,
   readString,
@@ -101,6 +102,7 @@ export async function openMcpRemoteWp(
     branch: summary.branch,
     requestedEnvironment: requested.length > 0 ? requested : null,
     hasSshSecret: (environment) => context.hasSshSecret(site.id, environment),
+    isEnvironmentLocked: (environment) => summary.locks?.[environment] !== undefined,
     pathExists: summary.pathExists
   })
   if (!canStartRun(plan, readBoolean(args, 'confirm')) || !plan.environment) {
@@ -116,13 +118,17 @@ export async function openMcpRemoteWp(
         current_branch: summary.branch ?? '',
         resolved_environment: plan.environment,
         blocked_by: plan.blockedBy,
-        message: blockedMessage(plan, summary.branch)
+        message: blockedMessage(plan, summary.branch),
+        ...summaryLockRefusal(summary, plan.environment)
       }
     }
   }
   const config = await buildSiteRunConfig(site, plan.environment, 'deploy')
   const controller = new AbortController()
-  const session = await context.openSshSession(config, controller.signal)
+  const session = await context.openSshSession(
+    { ...config, source: `agent:${step.key}` },
+    controller.signal
+  )
   try {
     const layout = await resolveRemoteLayout(session, config.environment.rootPath)
     return { ok: true, target: { site, environment: plan.environment, config, session, layout } }

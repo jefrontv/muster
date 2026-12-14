@@ -18,6 +18,7 @@ import { useSiteRun } from '@/components/sites/use-site-run'
 import { RUN_STATUS_TONE } from '@/components/sites/site-run-history-format'
 import { openSiteInSitesPage } from './site-panel-open-in-sites'
 import { SiteEditDialog } from './SiteEditDialog'
+import { SiteEnvironmentLockBanner } from '../sites/SiteEnvironmentLockBanner'
 import {
   RunStatusDot,
   SectionCard,
@@ -242,8 +243,17 @@ export function SitePanelContent({
           'No environment is configured for this site.'
         )
       : null
+  const targetLock = targetName ? summary.locks?.[targetName] : undefined
+  const lockReason = targetLock
+    ? translate(
+        'auto.components.sites.SiteRunConsole.locked',
+        'SSH to {{environment}} is locked. Fix its details or unlock it.',
+        { environment: targetLock.environment }
+      )
+    : null
   const importReason =
     noEnvironmentReason ??
+    lockReason ??
     (summary.importSelectedCount === 0
       ? translate(
           'auto.components.right.sidebar.SitePanel.noImportSteps',
@@ -252,6 +262,7 @@ export function SitePanelContent({
       : null)
   const deployReason =
     noEnvironmentReason ??
+    lockReason ??
     (summary.deploySelectedCount === 0
       ? translate(
           'auto.components.right.sidebar.SitePanel.noDeploySteps',
@@ -294,6 +305,10 @@ export function SitePanelContent({
         onOpenChange={setEditOpen}
         onOpenInSites={onOpenInSites}
       />
+
+      {targetLock ? (
+        <SiteEnvironmentLockBanner lock={targetLock} compact onFix={() => setEditOpen(true)} />
+      ) : null}
 
       <SiteLocalStackCard summary={summary} compact />
 

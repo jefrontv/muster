@@ -74,6 +74,7 @@ import type {
   SiteSecretKind,
   SiteSummary
 } from '../shared/site-types'
+import type { SiteEnvironmentLock } from '../shared/site-environment-lock-types'
 import type { SiteActiveRun, SiteRun, SiteRunEvent, SiteRunLogPage } from '../shared/site-run-types'
 import type { SiteDbSnapshot } from '../shared/site-db-snapshot-types'
 import type {
@@ -983,6 +984,13 @@ export type SitesApi = {
   onSidebarSynced: (callback: (result: SiteSidebarSyncResult) => void) => () => void
   /** Fires after an agent changed a site through the MCP bridge; carries the site id. */
   onChanged: (callback: (siteId: string) => void) => () => void
+  /** Lifts an SSH lock without changing the environment's details. */
+  unlockEnvironment: (args: {
+    siteId: string
+    environment: string
+  }) => Promise<SiteResult<SiteSummary>>
+  /** Fires once per new SSH lock, from either the app or an agent's MCP call. */
+  onEnvironmentLocked: (callback: (lock: SiteEnvironmentLock) => void) => () => void
   /** Local branch names of the site's checkout — suggestions only, [] when git is absent. */
   listBranches: (siteId: string) => Promise<SiteResult<string[]>>
   /**

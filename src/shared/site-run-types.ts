@@ -73,6 +73,7 @@ export type SiteRunBlockedReason =
   | 'unmatched-branch'
   | 'missing-ssh-credentials'
   | 'missing-path'
+  | 'environment-locked'
 
 /**
  * The stage each import route emits the moment the local database starts being replaced: localwp's

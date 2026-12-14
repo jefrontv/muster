@@ -27,6 +27,7 @@ import { defaultLocalDomain } from '../../shared/site-local-domain'
 import { resolveSiteWpDir } from './site-run-config'
 import { buildSiteRunPlan, canStartRun } from './site-run-plan'
 import { getSiteSecretPresence } from './site-secret-store'
+import { siteEnvironmentLocks } from './site-environment-locks'
 import { resolveSiteSetupCloneTargets } from './site-setup-clone-targets'
 
 /** Written for the user, not the log: each one names the thing they have to go and do. */
@@ -37,7 +38,9 @@ const IMPORT_BLOCKED_REASON: Record<SiteRunBlockedReason, string> = {
     'The checked-out branch does not match an environment — confirm the target before importing.',
   'missing-ssh-credentials':
     'Add the SSH password for this environment, or turn on Use SSH key, before importing.',
-  'missing-path': 'The local checkout is not on disk yet — pick or clone the folder first.'
+  'missing-path': 'The local checkout is not on disk yet — pick or clone the folder first.',
+  'environment-locked':
+    'SSH to this environment is locked after a failed login. Fix its SSH details or unlock it in Sites.'
 }
 
 // Matches the wording localwp-migration-plan.ts refuses with, so the wizard and the migration
@@ -192,6 +195,9 @@ function buildImportReadiness(
       ? { requestedEnvironment }
       : {}),
     hasSshSecret: (environment) => getSiteSecretPresence(site.id, environment).ssh,
+    isEnvironmentLocked: (environment) =>
+      siteEnvironmentLocks().getLiveLock(site.id, environment, site.environments[environment]) !==
+      null,
     pathExists
   })
   return {

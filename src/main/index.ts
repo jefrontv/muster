@@ -31,6 +31,8 @@ import { projectPagesActiveCollab } from './project-pages/project-pages-activeco
 import { requestDiagramWork } from './project-pages/project-pages-diagram-relay'
 import { runProjectPagesToolOp } from './project-pages/project-pages-tool-ops'
 import { copySiteEnvironmentSecrets, deleteSiteEnvironmentSecrets } from './sites/site-secret-store'
+import { watchSiteEnvironmentLocks } from './sites/site-environment-lock-watcher'
+import { siteEnvironmentLocks } from './sites/site-environment-locks'
 import { sendToTrustedUIRenderer } from './ipc/ui'
 import {
   awaitPlanAnnotationResult,
@@ -894,6 +896,15 @@ function startTerminalRuntimeStartupServices(): Promise<void> {
             input
           )
         )
+        // Locks come from this process and the MCP process alike; the file is the only shared truth.
+        watchSiteEnvironmentLocks(siteEnvironmentLocks(), {
+          onLocked: (lock) => sendToTrustedUIRenderer('sites:environmentLocked', lock),
+          onSitesChanged: (siteIds) => {
+            for (const siteId of siteIds) {
+              sendToTrustedUIRenderer('sites:changed', siteId)
+            }
+          }
+        })
         try {
           await siteWriteBridgeServer.start({
             store,

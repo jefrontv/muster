@@ -33,7 +33,9 @@ const BLOCKED_EXPLANATION: Record<SiteRunBlockedReason, string> = {
     'the checked-out branch does not match an environment — confirm the target explicitly',
   'missing-ssh-credentials':
     'no SSH password is stored for this environment and Use SSH key is off',
-  'missing-path': 'the local checkout is not on disk'
+  'missing-path': 'the local checkout is not on disk',
+  'environment-locked':
+    'SSH to this environment is locked after a failed login; fix its SSH details or unlock it'
 }
 
 export async function resolveSiteToolTarget(
@@ -77,6 +79,7 @@ export function assertSiteToolAllowed(input: SiteToolGuardInput): void {
     branch: target.summary.branch,
     requestedEnvironment: input.requestedEnvironment,
     hasSshSecret: (environment) => target.summary.secrets[environment]?.ssh === true,
+    isEnvironmentLocked: (environment) => target.summary.locks?.[environment] !== undefined,
     pathExists: target.summary.pathExists,
     step: input.step
   })

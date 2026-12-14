@@ -38,6 +38,8 @@ type SiteEditableFieldProps = {
   /** Rendered before the label text — the key glyph on credential fields. */
   labelIcon?: React.ReactNode
   className?: string
+  /** Draws the field as needing attention (a locked environment's connection details). */
+  invalid?: boolean
 }
 
 function matchingSuggestions(suggestions: readonly string[], draft: string): string[] {
@@ -59,7 +61,8 @@ export function SiteEditableField({
   inputMode,
   secret = false,
   labelIcon,
-  className
+  className,
+  invalid = false
 }: SiteEditableFieldProps): React.JSX.Element {
   const fieldId = useId()
   const listId = `${fieldId}-suggestions`
@@ -198,6 +201,7 @@ export function SiteEditableField({
           aria-expanded={visibleSuggestions.length > 0 ? true : undefined}
           aria-controls={visibleSuggestions.length > 0 ? listId : undefined}
           aria-activedescendant={highlight >= 0 ? `${listId}-${highlight}` : undefined}
+          aria-invalid={invalid ? true : undefined}
           className={cn(editing ? 'pr-16' : 'pr-9 cursor-pointer text-muted-foreground')}
           value={editing ? draft : value}
           readOnly={!editing}

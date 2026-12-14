@@ -18,7 +18,12 @@ import type {
 } from '../../shared/site-tool-types'
 import { checkLocalMysqlConnection } from './local-mysql-connection'
 import { redactPassword, renderMysqlOptionFile } from './mysql-binary'
-import { quoteShellArgument, type SiteRunConfig, type SiteSshSession } from './pipeline-contract'
+import {
+  quoteShellArgument,
+  SiteEnvironmentLockedError,
+  type SiteRunConfig,
+  type SiteSshSession
+} from './pipeline-contract'
 import { normalizeLiveSiteUrl, probeLiveSite, probeTlsCertificate } from './site-http-probe'
 import { readRemoteDbCredentials, type RemoteDbCredentials } from './wp-config-reader'
 
@@ -81,6 +86,13 @@ export async function checkSiteConnection(
       config.sshPassword
     )
     checks.push({ check: 'ssh-connect', outcome: 'failed', detail })
+    if (error instanceof SiteEnvironmentLockedError) {
+      return report(
+        config.environmentName,
+        checks,
+        error.lock.reason === 'auth-rejected' ? 'auth' : 'unreachable'
+      )
+    }
     return report(config.environmentName, checks, classifySshFailure(detail))
   }
 

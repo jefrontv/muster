@@ -61,6 +61,7 @@ export type SitesSlice = {
   copySiteEnvironment: (siteId: string, from: string, to: string) => Promise<string | null>
   renameSiteEnvironment: (siteId: string, from: string, to: string) => Promise<string | null>
   removeSiteEnvironment: (siteId: string, name: string) => Promise<string | null>
+  unlockSiteEnvironment: (siteId: string, environment: string) => Promise<string | null>
   importSitesFromOcsites: () => Promise<
     (OcsitesImportApplyResult & { found: boolean; repos: SiteRepoLinkResult }) | { error: string }
   >
@@ -173,6 +174,9 @@ export const createSitesSlice: StateCreator<AppState, [], [], SitesSlice> = (set
 
     removeSiteEnvironment: (siteId, name) =>
       applyMutation(() => window.api.sites.removeEnvironment({ siteId, name })),
+
+    unlockSiteEnvironment: (siteId, environment) =>
+      applyMutation(() => window.api.sites.unlockEnvironment({ siteId, environment })),
 
     importSitesFromOcsites: async () => {
       const result = await window.api.sites.importFromOcsites()

@@ -14052,7 +14052,8 @@
           "removeEnvironmentAction": "Remove",
           "agentLocalVersion": "Agent Local {{version}}",
           "agentLocalUpdate": "{{latest}} available",
-          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2"
+          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2",
+          "environmentLocked": "Bloqueado"
         },
         "SiteEnvironmentSection": {
           "sshPassword": "SSH password",
@@ -14083,7 +14084,8 @@
         },
         "SiteRow": {
           "noEnvironment": "No environment",
-          "environmentCount": "{{count}} envs"
+          "environmentCount": "{{count}} envs",
+          "locked": "SSH bloqueado"
         },
         "SitesPage": {
           "importNotFound": "No ocsites configuration found at ~/.config/ocsites.",
@@ -14125,7 +14127,8 @@
           "confirmRun": "Run anyway",
           "import": "Import",
           "deploy": "Deploy",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "locked": "SSH a {{environment}} está bloqueado. Corrige sus datos o desbloquéalo."
         },
         "SiteBindDialog": {
           "chooseFolder": "Where should this site live on your computer?",
@@ -14592,6 +14595,37 @@
             "local": "local",
             "server": "server"
           }
+        },
+        "SiteEnvironmentLockBanner": {
+          "meta": "{{target}} · bloqueado {{time}} por {{source}}",
+          "unlock": "Desbloquear de todos modos",
+          "confirmTitle": "¿Desbloquear sin cambiar los datos?",
+          "confirmBody": "Si los datos siguen siendo incorrectos, el siguiente intento fallará y volverá a bloquearlo. Cada inicio de sesión fallido cuenta para un bloqueo del servidor.",
+          "cancel": "Cancelar",
+          "confirm": "Desbloquear"
+        },
+        "SiteEnvironmentLockToast": {
+          "eyebrow": "{{site}} · {{environment}}",
+          "confirmBody": "¿Desbloquear sin cambiar los datos? Una contraseña incorrecta volverá a fallar y a bloquearlo.",
+          "body": "{{target}}, intentado por {{source}}. Muster bloqueó más intentos para que el servidor no bloquee tu IP.",
+          "cancel": "Cancelar",
+          "confirm": "Desbloquear",
+          "dismiss": "Descartar",
+          "unlock": "Desbloquear",
+          "fix": "Corregir datos",
+          "unlocked": "{{environment}} desbloqueado"
+        },
+        "SiteEnvironmentLock": {
+          "authTitle": "SSH bloqueado: el servidor rechazó el inicio de sesión",
+          "unreachableTitle": "SSH bloqueado: el servidor dejó de responder",
+          "authExplanation": "Muster detuvo más intentos para que el servidor no bloquee tu IP. Guardar una nueva contraseña, usuario, host, puerto u opción de clave lo desbloquea.",
+          "unreachableExplanation": "La conexión falló, así que tu IP puede estar bloqueada. Desbloquéalo cuando el servidor vuelva a responder.",
+          "sourceAgentTool": "un agente ({{tool}})",
+          "sourceAgent": "un agente",
+          "sourceDeploy": "un despliegue",
+          "sourceImport": "una importación",
+          "sourceTest": "una prueba de conexión",
+          "justNow": "justo ahora"
         }
       },
       "activecollab": {

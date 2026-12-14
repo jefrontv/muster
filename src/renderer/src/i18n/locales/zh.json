@@ -14052,7 +14052,8 @@
           "removeEnvironmentAction": "Remove",
           "agentLocalVersion": "Agent Local {{version}}",
           "agentLocalUpdate": "{{latest}} available",
-          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2"
+          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2",
+          "environmentLocked": "已锁定"
         },
         "SiteEnvironmentSection": {
           "sshPassword": "SSH password",
@@ -14083,7 +14084,8 @@
         },
         "SiteRow": {
           "noEnvironment": "No environment",
-          "environmentCount": "{{count}} envs"
+          "environmentCount": "{{count}} envs",
+          "locked": "SSH 已锁定"
         },
         "SitesPage": {
           "importNotFound": "No ocsites configuration found at ~/.config/ocsites.",
@@ -14125,7 +14127,8 @@
           "confirmRun": "Run anyway",
           "import": "Import",
           "deploy": "Deploy",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "locked": "到 {{environment}} 的 SSH 已锁定。请修改信息或解锁。"
         },
         "SiteBindDialog": {
           "chooseFolder": "Where should this site live on your computer?",
@@ -14592,6 +14595,37 @@
             "local": "local",
             "server": "server"
           }
+        },
+        "SiteEnvironmentLockBanner": {
+          "meta": "{{target}} · {{time}}被{{source}}锁定",
+          "unlock": "仍然解锁",
+          "confirmTitle": "不修改信息直接解锁？",
+          "confirmBody": "如果信息仍然错误，下次尝试会失败并再次锁定。每次登录失败都会计入服务器的封禁次数。",
+          "cancel": "取消",
+          "confirm": "解锁"
+        },
+        "SiteEnvironmentLockToast": {
+          "eyebrow": "{{site}} · {{environment}}",
+          "confirmBody": "不修改信息直接解锁？密码错误会再次失败并重新锁定。",
+          "body": "{{target}}，由{{source}}发起。Muster 已阻止后续尝试，以免服务器封禁你的 IP。",
+          "cancel": "取消",
+          "confirm": "解锁",
+          "dismiss": "关闭",
+          "unlock": "解锁",
+          "fix": "修改信息",
+          "unlocked": "{{environment}} 已解锁"
+        },
+        "SiteEnvironmentLock": {
+          "authTitle": "SSH 已锁定：服务器拒绝了登录",
+          "unreachableTitle": "SSH 已锁定：服务器无响应",
+          "authExplanation": "Muster 已阻止后续尝试，以免服务器封禁你的 IP。保存新的密码、用户、主机、端口或密钥选项即可解锁。",
+          "unreachableExplanation": "连接失败，你的 IP 可能已被封禁。服务器恢复响应后再解锁。",
+          "sourceAgentTool": "代理（{{tool}}）",
+          "sourceAgent": "代理",
+          "sourceDeploy": "部署",
+          "sourceImport": "导入",
+          "sourceTest": "连接测试",
+          "justNow": "刚刚"
         }
       },
       "activecollab": {

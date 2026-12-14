@@ -3,7 +3,7 @@
 // button under the import steps and the Deploy button under the deploy steps — one console state
 // still backs both.
 
-import { CircleStop, DownloadCloud, Loader2, UploadCloud } from 'lucide-react'
+import { CircleStop, DownloadCloud, Loader2, Lock, UploadCloud } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useRef } from 'react'
 import type { SiteRunGroup, SiteSummary } from '../../../../shared/site-types'
@@ -83,16 +83,27 @@ export function SiteRunActionButton({
   const { summary, running, starting, requestRun } = consoleState
   const chrome = GROUP_CHROME[group]
   const count = chrome.count(summary)
-  const Icon = chrome.icon
+  const target = summary.resolvedEnvironment.environment
+  const locked = target !== null && summary.locks?.[target] !== undefined
+  const Icon = locked ? Lock : chrome.icon
   return (
     <Button
       variant="outline"
       size="sm"
       className="gap-1.5"
-      disabled={running || starting || count === 0}
+      disabled={running || starting || count === 0 || locked}
+      title={
+        locked
+          ? translate(
+              'auto.components.sites.SiteRunConsole.locked',
+              'SSH to {{environment}} is locked. Fix its details or unlock it.',
+              { environment: target }
+            )
+          : undefined
+      }
       onClick={() => void requestRun(group)}
     >
-      <Icon className="size-3.5" />
+      <Icon className={locked ? 'size-3.5 text-status-danger' : 'size-3.5'} />
       {chrome.label()}
       <Badge variant="secondary">{count}</Badge>
     </Button>

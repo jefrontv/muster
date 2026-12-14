@@ -14,6 +14,7 @@
 
 import type { Site } from '../../../shared/site-types'
 import { buildSiteRunConfig } from '../site-run-config'
+import { summaryLockRefusal } from '../site-environment-lock-message'
 import { buildSiteToolPlan, canStartRun } from '../site-run-plan'
 import {
   readBoolean,
@@ -93,6 +94,7 @@ async function runSshCommand(
     branch: summary.branch,
     requestedEnvironment: requested.length > 0 ? requested : null,
     hasSshSecret: (environment) => context.hasSshSecret(site.id, environment),
+    isEnvironmentLocked: (environment) => summary.locks?.[environment] !== undefined,
     pathExists: summary.pathExists
   })
   const confirmed = readBoolean(args, 'confirm')
@@ -111,14 +113,18 @@ async function runSshCommand(
         ? `No SSH password is stored for '${plan.environment ?? '(none)'}'. Set it in Muster or turn on 'Use SSH key' for this environment; confirm=true does not override it.`
         : plan.blockedBy.includes('unmatched-branch')
           ? `Branch '${summary.branch ?? '(none)'}' matches no environment, so this would run on '${plan.environment}' by fallback (which may be production). Re-call with env='${plan.environment}' to target it explicitly, or confirm=true to accept the fallback.`
-          : 'This site has no environment to run a command on.'
+          : 'This site has no environment to run a command on.',
+      ...summaryLockRefusal(summary, plan.environment)
     }
   }
 
   const config = await buildSiteRunConfig(site, plan.environment, 'deploy')
   return withProgressHeartbeat(context, 'Remote SSH command', async () => {
     const controller = new AbortController()
-    const session = await context.openSshSession(config, controller.signal)
+    const session = await context.openSshSession(
+      { ...config, source: 'agent:run_ssh_command' },
+      controller.signal
+    )
     try {
       const result = await session.exec(command, { timeoutMs: SSH_COMMAND_TIMEOUT_MS })
       const secrets = [config.sshPassword, config.dbPassword]

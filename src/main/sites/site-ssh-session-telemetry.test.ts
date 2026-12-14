@@ -1,8 +1,18 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { createEmptySiteEnvironment, type Site } from '../../shared/site-types'
 import type { SiteRunConfig } from './pipeline-contract'
 import { setSiteTelemetrySink } from './site-run-telemetry'
+import { createSiteEnvironmentLockStore } from './site-environment-lock-store'
 import { createSiteSshSession } from './site-ssh-session'
+
+const lockDir = mkdtempSync(path.join(tmpdir(), 'ssh-telemetry-locks-'))
+const locks = createSiteEnvironmentLockStore({
+  filePath: path.join(lockDir, 'locks.json'),
+  readSshSecretBytes: () => null
+})
 
 const { connect } = vi.hoisted(() => ({ connect: vi.fn() }))
 vi.mock('../ssh/ssh-connection', () => ({
@@ -31,7 +41,11 @@ function config(): SiteRunConfig {
   }
 }
 
-afterEach(() => setSiteTelemetrySink(null))
+afterEach(() => {
+  setSiteTelemetrySink(null)
+  locks.unlock('site-1', 'main')
+})
+afterAll(() => rmSync(lockDir, { recursive: true, force: true }))
 
 describe('site_ssh_connect_failed', () => {
   it('reports a refused connection from the raw error, before it is wrapped', async () => {
@@ -40,9 +54,9 @@ describe('site_ssh_connect_failed', () => {
     connect.mockRejectedValueOnce(
       Object.assign(new Error('connect ECONNREFUSED 10.0.0.1:22'), { code: 'ECONNREFUSED' })
     )
-    await expect(createSiteSshSession(config(), new AbortController().signal)).rejects.toThrow(
-      'Could not connect'
-    )
+    await expect(
+      createSiteSshSession(config(), new AbortController().signal, locks)
+    ).rejects.toThrow('is locked')
     expect(sink.mock.calls).toEqual([
       ['site_ssh_connect_failed', { failure_class: 'network', stage: 'connect' }]
     ])
@@ -56,7 +70,7 @@ describe('site_ssh_connect_failed', () => {
       controller.abort()
       throw new Error('socket closed')
     })
-    await expect(createSiteSshSession(config(), controller.signal)).rejects.toThrow()
+    await expect(createSiteSshSession(config(), controller.signal, locks)).rejects.toThrow()
     expect(sink).not.toHaveBeenCalled()
   })
 })

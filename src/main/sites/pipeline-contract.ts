@@ -6,6 +6,7 @@
 
 import type { SiteImportLargeEntry } from '../../shared/site-import-file-rules'
 import type { Site, SiteEnvironment, SiteRunGroup } from '../../shared/site-types'
+import type { SiteEnvironmentLock } from '../../shared/site-environment-lock-types'
 
 export class SiteRunCancelledError extends Error {
   constructor() {
@@ -21,6 +22,16 @@ export class SiteRunStepError extends Error {
     super(message)
     this.name = 'SiteRunStepError'
     this.step = step
+  }
+}
+
+/** The environment is locked, so no SSH connection was (or will be) attempted. */
+export class SiteEnvironmentLockedError extends SiteRunStepError {
+  readonly lock: SiteEnvironmentLock
+  constructor(lock: SiteEnvironmentLock, message: string) {
+    super('ssh-connect', message)
+    this.name = 'SiteEnvironmentLockedError'
+    this.lock = lock
   }
 }
 
@@ -104,6 +115,8 @@ export type SiteRunConfig = {
    * the LocalWP and MAMP case.
    */
   localDatabaseName?: string
+  /** Who is connecting, recorded on a lock ('agent:run_ssh_command'); defaults to the group. */
+  source?: string
 }
 
 /** Remote layout, resolved once per run: standard WordPress or Bedrock (web/ + web/app). */

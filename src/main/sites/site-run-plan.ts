@@ -59,6 +59,8 @@ export type SiteRunPlanInput = {
   /** Explicit target; skips branch inference entirely, as the MCP `env=` argument does. */
   requestedEnvironment?: string | null
   hasSshSecret: (environment: string) => boolean
+  /** True when Muster must not open SSH to this environment (see site-environment-lock-store). */
+  isEnvironmentLocked?: (environment: string) => boolean
   pathExists: boolean
 }
 
@@ -157,6 +159,10 @@ function buildPlan(
     !input.hasSshSecret(environmentName)
   ) {
     blockedBy.push('missing-ssh-credentials')
+  }
+  // Never confirmable: confirm=true and env= must not reach a host that just rejected the login.
+  if (requiresRemote && environmentName && input.isEnvironmentLocked?.(environmentName) === true) {
+    blockedBy.push('environment-locked')
   }
   // An explicit environment is a deliberate choice, so it never trips the branch guard.
   if (!input.requestedEnvironment && resolution.requiresConfirmation && environment) {

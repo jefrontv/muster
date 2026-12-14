@@ -61,6 +61,7 @@ export async function executeSiteWpCliAction(args: {
     branch: summary.branch,
     requestedEnvironment: args.environment ?? null,
     hasSshSecret: (environment) => getSiteSecretPresence(site.id, environment).ssh,
+    isEnvironmentLocked: (environment) => summary.locks?.[environment] !== undefined,
     pathExists: summary.pathExists
   })
   if (!canStartRun(plan, args.confirmed) || !plan.environment) {
@@ -69,11 +70,13 @@ export async function executeSiteWpCliAction(args: {
       blocked: true,
       needsConfirmation: plan.confirmable,
       environment: plan.environment ?? undefined,
-      message: plan.blockedBy.includes('missing-ssh-credentials')
-        ? `No SSH password is stored for '${plan.environment ?? '(none)'}'.`
-        : plan.blockedBy.includes('unmatched-branch')
-          ? `Branch '${summary.branch ?? '(none)'}' matches no environment; this would run on '${plan.environment}'.`
-          : 'This site has no environment to run against.'
+      message: plan.blockedBy.includes('environment-locked')
+        ? `SSH to '${plan.environment ?? '(none)'}' is locked after a failed login. Fix its SSH details or unlock it.`
+        : plan.blockedBy.includes('missing-ssh-credentials')
+          ? `No SSH password is stored for '${plan.environment ?? '(none)'}'.`
+          : plan.blockedBy.includes('unmatched-branch')
+            ? `Branch '${summary.branch ?? '(none)'}' matches no environment; this would run on '${plan.environment}'.`
+            : 'This site has no environment to run against.'
     }
   }
 

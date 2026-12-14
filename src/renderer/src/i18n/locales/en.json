@@ -14086,7 +14086,8 @@
           "removeEnvironmentAction": "Remove",
           "agentLocalVersion": "Agent Local {{version}}",
           "agentLocalUpdate": "{{latest}} available",
-          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2"
+          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2",
+          "environmentLocked": "Locked"
         },
         "SiteEnvironmentSection": {
           "sshPassword": "SSH password",
@@ -14117,7 +14118,8 @@
         },
         "SiteRow": {
           "noEnvironment": "No environment",
-          "environmentCount": "{{count}} envs"
+          "environmentCount": "{{count}} envs",
+          "locked": "SSH locked"
         },
         "SitesPage": {
           "importNotFound": "No ocsites configuration found at ~/.config/ocsites.",
@@ -14193,7 +14195,8 @@
           "confirmRun": "Run anyway",
           "import": "Import",
           "deploy": "Deploy",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "locked": "SSH to {{environment}} is locked. Fix its details or unlock it."
         },
         "SiteBindDialog": {
           "chooseFolder": "Where should this site live on your computer?",
@@ -14626,6 +14629,37 @@
             "local": "local",
             "server": "server"
           }
+        },
+        "SiteEnvironmentLockBanner": {
+          "meta": "{{target}} · locked {{time}} by {{source}}",
+          "unlock": "Unlock anyway",
+          "confirmTitle": "Unlock without changing details?",
+          "confirmBody": "If the details are still wrong, the next attempt fails and locks it again. Each failed login counts toward a server ban.",
+          "cancel": "Cancel",
+          "confirm": "Unlock"
+        },
+        "SiteEnvironmentLockToast": {
+          "eyebrow": "{{site}} · {{environment}}",
+          "confirmBody": "Unlock without changing details? A wrong password fails again and locks it again.",
+          "body": "{{target}}, tried by {{source}}. Muster blocked further attempts so the server does not ban your IP.",
+          "cancel": "Cancel",
+          "confirm": "Unlock",
+          "dismiss": "Dismiss",
+          "unlock": "Unlock",
+          "fix": "Fix details",
+          "unlocked": "{{environment}} unlocked"
+        },
+        "SiteEnvironmentLock": {
+          "authTitle": "SSH locked: the server rejected the login",
+          "unreachableTitle": "SSH locked: the server stopped answering",
+          "authExplanation": "Muster stopped further attempts so the server doesn't block your IP. Saving a new password, user, host, port or key option unlocks it.",
+          "unreachableExplanation": "The connection failed, so your IP may already be blocked. Unlock it once the server is reachable again.",
+          "sourceAgentTool": "an agent ({{tool}})",
+          "sourceAgent": "an agent",
+          "sourceDeploy": "a deploy",
+          "sourceImport": "an import",
+          "sourceTest": "a connection test",
+          "justNow": "just now"
         }
       },
       "activecollab": {

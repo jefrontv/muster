@@ -96,6 +96,11 @@ export function SiteEnvironmentSection({
   deployAction
 }: SiteEnvironmentSectionProps): React.JSX.Element {
   const presence = summary.secrets[environmentName] ?? { ssh: false, db: false }
+  // Only a rejected login lifts when these change, so only that lock flags them.
+  const locked = summary.locks?.[environmentName]?.reason === 'auth-rejected'
+  // Only these change the lock fingerprint, so only these are flagged.
+  const connectionField = (key: string): boolean =>
+    locked && (key === 'hostname' || key === 'username')
   const toggleLabels = getSiteToggleLabels()
 
   return (
@@ -116,6 +121,7 @@ export function SiteEnvironmentSection({
                   field.key satisfies SiteEnvironmentSuggestionField,
                   summary.site.id
                 )}
+                invalid={connectionField(field.key)}
                 onCommit={(next) => onPatch({ [field.key]: next })}
               />
               {field.key === 'hostname' ? (
@@ -128,6 +134,7 @@ export function SiteEnvironmentSection({
                   value={environment.sshPort ?? ''}
                   placeholder="22"
                   inputMode="numeric"
+                  invalid={locked}
                   onCommit={(next) => onPatch({ sshPort: next })}
                 />
               ) : null}
@@ -144,6 +151,7 @@ export function SiteEnvironmentSection({
                   )}
                   isSet={presence.ssh}
                   onSetSecret={onSetSecret}
+                  invalid={locked}
                 />
                 <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
                   <Checkbox

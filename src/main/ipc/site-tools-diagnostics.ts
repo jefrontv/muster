@@ -160,7 +160,8 @@ export function registerSiteToolDiagnosticHandlers(store: Store): void {
             ok: true,
             value: await checkSiteConnection({
               config: target.config,
-              openSession: () => createSiteSshSession(target.config, signal),
+              openSession: () =>
+                createSiteSshSession({ ...target.config, source: 'test-connection' }, signal),
               includeLiveSite,
               signal
             })

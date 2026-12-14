@@ -14052,7 +14052,8 @@
           "removeEnvironmentAction": "Remove",
           "agentLocalVersion": "Agent Local {{version}}",
           "agentLocalUpdate": "{{latest}} available",
-          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2"
+          "agentLocalOldForImport": "imports use Muster’s own tools until 0.32.2",
+          "environmentLocked": "ロック中"
         },
         "SiteEnvironmentSection": {
           "sshPassword": "SSH password",
@@ -14083,7 +14084,8 @@
         },
         "SiteRow": {
           "noEnvironment": "No environment",
-          "environmentCount": "{{count}} envs"
+          "environmentCount": "{{count}} envs",
+          "locked": "SSHロック中"
         },
         "SitesPage": {
           "importNotFound": "No ocsites configuration found at ~/.config/ocsites.",
@@ -14125,7 +14127,8 @@
           "confirmRun": "Run anyway",
           "import": "Import",
           "deploy": "Deploy",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "locked": "{{environment}}へのSSHはロックされています。情報を修正するかロックを解除してください。"
         },
         "SiteBindDialog": {
           "chooseFolder": "Where should this site live on your computer?",
@@ -14592,6 +14595,37 @@
             "local": "local",
             "server": "server"
           }
+        },
+        "SiteEnvironmentLockBanner": {
+          "meta": "{{target}} · {{time}}に{{source}}によりロック",
+          "unlock": "このままロック解除",
+          "confirmTitle": "接続情報を変更せずにロックを解除しますか？",
+          "confirmBody": "情報が間違ったままだと、次の接続も失敗して再びロックされます。ログインの失敗はサーバーのブロック回数に数えられます。",
+          "cancel": "キャンセル",
+          "confirm": "ロック解除"
+        },
+        "SiteEnvironmentLockToast": {
+          "eyebrow": "{{site}} · {{environment}}",
+          "confirmBody": "情報を変更せずにロックを解除しますか？パスワードが間違っていれば再び失敗し、ロックされます。",
+          "body": "{{target}}（{{source}}による接続）。サーバーにIPをブロックされないよう、Musterが以降の接続を止めました。",
+          "cancel": "キャンセル",
+          "confirm": "ロック解除",
+          "dismiss": "閉じる",
+          "unlock": "ロック解除",
+          "fix": "情報を修正",
+          "unlocked": "{{environment}}のロックを解除しました"
+        },
+        "SiteEnvironmentLock": {
+          "authTitle": "SSHロック中: サーバーがログインを拒否しました",
+          "unreachableTitle": "SSHロック中: サーバーが応答しません",
+          "authExplanation": "サーバーにIPをブロックされないよう、Musterが以降の接続を止めました。パスワード、ユーザー、ホスト、ポート、鍵の設定を保存するとロックが解除されます。",
+          "unreachableExplanation": "接続に失敗しました。IPがすでにブロックされている可能性があります。サーバーが応答するようになったらロックを解除してください。",
+          "sourceAgentTool": "エージェント（{{tool}}）",
+          "sourceAgent": "エージェント",
+          "sourceDeploy": "デプロイ",
+          "sourceImport": "インポート",
+          "sourceTest": "接続テスト",
+          "justNow": "たった今"
         }
       },
       "activecollab": {

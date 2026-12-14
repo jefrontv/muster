@@ -102,7 +102,7 @@ async function handleRequest(
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: SITE_MCP_SERVER_NAME, version },
         instructions:
-          'WordPress site import/deploy for the checkout you are working in. Omit `site` to target the current directory. Call preview_run before run_import_functions or run_deploy_functions; a deploy off a branch that matches no environment is refused unless you pass env= or confirm=true. Passwords are never returned and cannot be set here. Waiting on the user (collect_plan_review, collect_setup_approval, wait_for_site_setup): each call holds about 25s and answers pending while they work. Pending is normal and can last many minutes, so call again straight away and never sleep, end your turn or ask in chat instead.'
+          'WordPress site import/deploy for the checkout you are working in. Omit `site` to target the current directory. Call preview_run before run_import_functions or run_deploy_functions; a deploy off a branch that matches no environment is refused unless you pass env= or confirm=true. Passwords are never returned and cannot be set here. A result with locked: true means SSH to that environment is locked after a failed login: stop, never retry it or fall back to raw ssh/scp/rsync, and ask the user to fix or unlock it in Muster. Waiting on the user (collect_plan_review, collect_setup_approval, wait_for_site_setup): each call holds about 25s and answers pending while they work. Pending is normal and can last many minutes, so call again straight away and never sleep, end your turn or ask in chat instead.'
       })
     }
     case 'ping':

@@ -15,16 +15,19 @@ export function SiteSecretField({
   kind,
   label,
   isSet,
-  onSetSecret
+  onSetSecret,
+  invalid
 }: {
   kind: SiteSecretKind
   label: string
   isSet: boolean
   onSetSecret: (kind: SiteSecretKind, value: string) => void
+  invalid?: boolean
 }): React.JSX.Element {
   return (
     <SiteEditableField
       secret
+      invalid={invalid}
       label={label}
       labelIcon={<KeyRound className="size-3 shrink-0" />}
       // Only ever DISPLAYED, never sent: eight dots standing in for a value this process does

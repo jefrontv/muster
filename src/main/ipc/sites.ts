@@ -9,6 +9,7 @@ import type { Store } from '../persistence'
 import { importOcsitesConfig } from '../sites/ocsites-config-import'
 import { applyOcsitesImport, type OcsitesImportApplyResult } from '../sites/ocsites-import-apply'
 import { deleteSiteSecrets, setSiteSecret } from '../sites/site-secret-store'
+import { siteEnvironmentLocks } from '../sites/site-environment-locks'
 import { linkSitesToRepos, type SiteRepoLinkResult } from '../sites/site-repo-link'
 import { addDiscoveredSitesToSidebar } from '../sites/site-sidebar-sync'
 import { listCheckoutBranches } from '../sites/site-branches'
@@ -53,7 +54,8 @@ const SITE_CHANNELS = [
   'sites:linkRepos',
   'sites:addDiscoveredToSidebar',
   'sites:listBranches',
-  'sites:pipelines'
+  'sites:pipelines',
+  'sites:unlockEnvironment'
 ] as const
 
 export function registerSiteHandlers(store: Store): void {
@@ -232,6 +234,24 @@ export function registerSiteHandlers(store: Store): void {
       return failure(error)
     }
   })
+
+  // The user's override: they believe the lock is wrong. The next failed login locks it again.
+  ipcMain.handle(
+    'sites:unlockEnvironment',
+    async (_event, args: unknown): Promise<SiteResult<SiteSummary>> => {
+      try {
+        const input = args as { siteId?: unknown; environment?: unknown }
+        if (typeof input.siteId !== 'string' || !isSiteEnvironmentName(input.environment)) {
+          throw new TypeError('sites:unlockEnvironment requires { siteId, environment }')
+        }
+        const site = requireSite(store, input.siteId)
+        siteEnvironmentLocks().unlock(site.id, input.environment as string)
+        return { ok: true, value: await buildSiteSummary(site) }
+      } catch (error) {
+        return failure(error)
+      }
+    }
+  )
 
   ipcMain.handle(
     'sites:importFromOcsites',

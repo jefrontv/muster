@@ -55,7 +55,7 @@ function secretFileName(siteId: string, environment: string, kind: SiteSecretKin
   return `${Buffer.from(`${siteId}:${environment}:${kind}`, 'utf8').toString('base64url')}.enc`
 }
 
-function secretPath(siteId: string, environment: string, kind: SiteSecretKind): string {
+export function secretPath(siteId: string, environment: string, kind: SiteSecretKind): string {
   return path.join(getSiteSecretsDirectory(), secretFileName(siteId, environment, kind))
 }
 

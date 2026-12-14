@@ -96,6 +96,7 @@ import RecentTabSwitcher from './components/tab-bar/RecentTabSwitcher'
 import { useGitStatusPolling } from './components/right-sidebar/useGitStatusPolling'
 import { useNarrowWindowRightSidebarCollapse } from './components/right-sidebar/narrow-window-collapse'
 import { useAgentDraftArrivalToast } from './components/comment-drafts/use-agent-draft-arrival-toast'
+import { useSiteEnvironmentLockToast } from './components/sites/use-site-environment-lock-toast'
 import { useCommentDraftReleaseToasts } from './components/comment-drafts/use-comment-draft-release-toasts'
 import { useTaskDraftArrivalToast } from './components/task-drafts/use-task-draft-arrival-toast'
 import { useProjectToolOpenRequests } from './components/project-tools/use-project-tool-open-requests'
@@ -472,6 +473,7 @@ function App(): React.JSX.Element {
   useWebSessionTabsSync()
   useNarrowWindowRightSidebarCollapse()
   useAgentDraftArrivalToast()
+  useSiteEnvironmentLockToast()
   useCommentDraftReleaseToasts()
   useTaskDraftArrivalToast()
   useProjectToolOpenRequests()
