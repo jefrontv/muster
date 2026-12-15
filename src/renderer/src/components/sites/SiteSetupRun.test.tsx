@@ -47,6 +47,7 @@ async function renderRun(props: {
   onCancelCurrent?: () => void
   onRetry?: () => void
   onFinishLater?: () => void
+  onOpenProject?: () => void
 }): Promise<void> {
   await act(async () => {
     root?.render(
@@ -58,6 +59,7 @@ async function renderRun(props: {
           onCancelCurrent={props.onCancelCurrent ?? (() => {})}
           onRetry={props.onRetry ?? (() => {})}
           onFinishLater={props.onFinishLater ?? (() => {})}
+          onOpenProject={props.onOpenProject ?? null}
         />
       </TooltipProvider>
     )
@@ -140,6 +142,27 @@ describe('SiteSetupRun', () => {
       (button) => button.textContent === 'Cancel'
     )
     expect(cancelButton).toBeUndefined()
+  })
+
+  it('offers Open project on a failed run only once the checkout exists', async () => {
+    const failedSteps = [
+      step({ id: 'clone', state: 'done', detail: 'Cloned' }),
+      step({ id: 'register', state: 'done' }),
+      step({ id: 'import', state: 'failed', detail: 'Permission denied' })
+    ]
+    const openLabel = (): HTMLButtonElement | undefined =>
+      Array.from(container?.querySelectorAll('button') ?? []).find(
+        (button) => button.textContent === 'Open project'
+      )
+    await renderRun({ phase: 'failed', steps: failedSteps })
+    expect(openLabel()).toBeUndefined()
+
+    const onOpenProject = vi.fn()
+    await renderRun({ phase: 'failed', steps: failedSteps, onOpenProject })
+    await act(async () => {
+      openLabel()?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(onOpenProject).toHaveBeenCalledTimes(1)
   })
 
   it('renders the failed step detail, later steps as not-run, and wires both footer buttons', async () => {

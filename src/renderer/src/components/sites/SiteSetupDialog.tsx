@@ -44,6 +44,7 @@ import { useMinimizedSiteSetup } from './use-minimized-site-setup'
 import { useSiteSetupReviewData } from './use-site-setup-review-data'
 import { useServeDomainCheck } from './use-serve-domain-check'
 import { useSiteSetupRunner } from './use-site-setup-runner'
+import { useSiteSetupProjectSync } from './use-site-setup-project-sync'
 
 /** Set when an agent opened this setup: the dialog reports to it and shows who asked. */
 export type SiteSetupAgentContext = {
@@ -217,6 +218,23 @@ export function SiteSetupDialog({
 
   const running = snapshot.phase === 'running'
   const started = snapshot.phase !== 'idle'
+  // Finish setup starts with no path in the run; the site record already knows its checkout.
+  const existingSitePath = useAppStore((state) =>
+    request.kind === 'site'
+      ? (state.sites.find((entry) => entry.site.id === request.siteId)?.site.path ?? '')
+      : ''
+  )
+  const projectPath = snapshot.path || existingSitePath
+  useSiteSetupProjectSync(projectPath, started)
+  const openProject =
+    projectPath.length > 0
+      ? () =>
+          void openSiteProject(projectPath).then((opened) => {
+            if (opened) {
+              onClose('finished')
+            }
+          })
+      : null
   const refuse = (event: { preventDefault: () => void }): void => {
     event.preventDefault()
   }
@@ -381,6 +399,7 @@ export function SiteSetupDialog({
               setScreen('review')
             }}
             onFinishLater={() => onClose('finished')}
+            onOpenProject={openProject}
           />
         ) : null}
 
@@ -392,16 +411,7 @@ export function SiteSetupDialog({
             createdLocalWp={snapshot.createdLocalWp}
             databaseReplaced={snapshot.databaseReplaced}
             onClose={() => onClose('finished')}
-            onOpenProject={
-              snapshot.path.length > 0
-                ? () =>
-                    void openSiteProject(snapshot.path).then((opened) => {
-                      if (opened) {
-                        onClose('finished')
-                      }
-                    })
-                : null
-            }
+            onOpenProject={openProject}
             onAddEnvironment={
               request.kind === 'repo' && snapshot.siteId.length > 0
                 ? () => setAddEnvironmentOpen(true)

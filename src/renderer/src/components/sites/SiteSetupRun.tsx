@@ -19,6 +19,8 @@ export type SiteSetupRunProps = {
   onCancelCurrent: () => void
   onRetry: () => void
   onFinishLater: () => void
+  /** Set once the checkout exists; setup already put it in the sidebar. */
+  onOpenProject?: (() => void) | null
 }
 
 // register has no row of its own — it is the instantaneous consent write. It only earns a row
@@ -40,7 +42,8 @@ export function SiteSetupRun({
   siteLabel,
   onCancelCurrent,
   onRetry,
-  onFinishLater
+  onFinishLater,
+  onOpenProject = null
 }: SiteSetupRunProps): React.JSX.Element {
   const strings = getSiteSetupRunStrings()
   const stepById: Partial<Record<SetupRunStepId, SetupRunStep>> = {}
@@ -149,6 +152,11 @@ export function SiteSetupRun({
           <Button variant="ghost" onClick={onFinishLater}>
             {strings.finishLater}
           </Button>
+          {onOpenProject !== null ? (
+            <Button variant="outline" onClick={onOpenProject}>
+              {strings.openProject}
+            </Button>
+          ) : null}
           <Button variant="default" onClick={onRetry}>
             {strings.changeAndRetry}
           </Button>
