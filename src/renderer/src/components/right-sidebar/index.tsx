@@ -24,6 +24,11 @@ import { cn } from '@/lib/utils'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
 import type { ActivityBarPosition } from '@/store/slices/editor'
 import { hasGitFeatures } from '../../../../shared/repo-kind'
+import { getActiveGitSubpath } from '../../../../shared/source-control-root'
+import {
+  canUseNestedSourceControlRepo,
+  useNestedSourceControlRepos
+} from './source-control-nested-repo-scan'
 import { parseWorkspaceKey } from '../../../../shared/workspace-scope'
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import {
@@ -109,6 +114,13 @@ function RightSidebarInner(): React.JSX.Element {
   const isFolderWorkspace = activeWorkspaceScope?.type === 'folder'
   const isFolder = isFolderWorkspace || (activeRepo ? !hasGitFeatures(activeRepo) : false)
   const isSshRepo = Boolean(activeRepo?.connectionId)
+  const nestedRepoScan = useNestedSourceControlRepos(
+    activeRepo,
+    activeWorktree?.path ?? null,
+    !isFolderWorkspace && canUseNestedSourceControlRepo(activeRepo)
+  )
+  const nestedSourceControl =
+    getActiveGitSubpath(activeRepo) !== null || nestedRepoScan.candidates.length > 0
   const activeProjectPath = activeRepo?.path ?? null
   useSiteListRefreshOnProjectChange(activeProjectPath)
   const activeSite = useSiteForActiveProject(activeProjectPath)
@@ -215,9 +227,18 @@ function RightSidebarInner(): React.JSX.Element {
         isFolderWorkspace,
         isSshRepo,
         hasSite: activeSite !== null,
+        nestedSourceControl,
         pagesEnabled
       }),
-    [enabledActivityItems, isFolder, isFolderWorkspace, isSshRepo, activeSite, pagesEnabled]
+    [
+      enabledActivityItems,
+      isFolder,
+      isFolderWorkspace,
+      isSshRepo,
+      activeSite,
+      nestedSourceControl,
+      pagesEnabled
+    ]
   )
 
   const rememberedFolderTabByWorkspaceKeyRef = useRef<Record<string, ActiveRightSidebarTab>>({})

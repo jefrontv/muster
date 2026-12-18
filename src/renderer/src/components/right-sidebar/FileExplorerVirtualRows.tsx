@@ -39,6 +39,8 @@ type FileExplorerVirtualRowsProps = {
   onDuplicate: (node: TreeNode) => void
   onAddFolderAsProject: (node: TreeNode) => void
   canAddFolderAsProject: (node: TreeNode) => boolean
+  onUseForSourceControl?: (node: TreeNode) => void
+  canUseForSourceControl?: (node: TreeNode) => boolean
   onOpenInTerminal: (node: TreeNode) => void
   onRequestDelete: (node: TreeNode) => void
   onCollapseFolderSubtree: (node: TreeNode) => void
@@ -85,6 +87,8 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
     onDuplicate,
     onAddFolderAsProject,
     canAddFolderAsProject,
+    onUseForSourceControl,
+    canUseForSourceControl,
     onOpenInTerminal,
     onRequestDelete,
     onCollapseFolderSubtree,
@@ -193,6 +197,8 @@ export function FileExplorerVirtualRows(props: FileExplorerVirtualRowsProps): Re
               onDuplicate={onDuplicate}
               onAddFolderAsProject={() => onAddFolderAsProject(n)}
               canAddAsProject={canAddFolderAsProject(n)}
+              onUseForSourceControl={() => onUseForSourceControl?.(n)}
+              canUseForSourceControl={canUseForSourceControl?.(n) ?? false}
               onOpenInTerminal={() => onOpenInTerminal(n)}
               onRequestDelete={() => onRequestDelete(n)}
               onCollapseFolderSubtree={() => onCollapseFolderSubtree(n)}

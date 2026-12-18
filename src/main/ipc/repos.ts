@@ -30,6 +30,7 @@ import type { FolderWorkspacePathStatusRequest } from '../../shared/folder-works
 import { isFolderRepo } from '../../shared/repo-kind'
 import { DEFAULT_REPO_BADGE_COLOR } from '../../shared/constants'
 import { normalizeRepoBadgeColor } from '../../shared/repo-badge-color'
+import { normalizeGitSubpath } from '../../shared/source-control-root'
 import { sanitizeRepoIcon } from '../../shared/repo-icon'
 import { normalizeRepoSourceControlAiOverrides } from '../../shared/source-control-ai'
 import { fetchFaviconAsDataUrl } from '../favicon-fetch'
@@ -1997,6 +1998,7 @@ export function registerRepoHandlers(mainWindow: BrowserWindow, store: Store): v
             | 'importedExternalWorktreePaths'
             | 'projectGroupId'
             | 'projectGroupOrder'
+            | 'gitSubpath'
           >
         > & {
           sourceControlAi?: Repo['sourceControlAi'] | null
@@ -2008,6 +2010,14 @@ export function registerRepoHandlers(mainWindow: BrowserWindow, store: Store): v
     ) => {
       // Why: TS is erased at runtime, so a garbage preference would silently collapse to 'auto' in resolveIssueSource; strip it, keeping other fields.
       const updates = { ...args.updates }
+      if ('gitSubpath' in updates && updates.gitSubpath !== undefined) {
+        const gitSubpath = normalizeGitSubpath(updates.gitSubpath)
+        if (gitSubpath === null) {
+          delete updates.gitSubpath
+        } else {
+          updates.gitSubpath = gitSubpath
+        }
+      }
       if (
         'issueSourcePreference' in updates &&
         updates.issueSourcePreference !== undefined &&

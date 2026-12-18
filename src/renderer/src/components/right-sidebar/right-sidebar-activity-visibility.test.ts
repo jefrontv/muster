@@ -97,3 +97,26 @@ describe('comment drafts tab', () => {
     expect(getVisibleRightSidebarActivityItems([drafts], base)).toEqual([drafts])
   })
 })
+
+describe('source control for a repo inside a folder project', () => {
+  const ids = (state: Parameters<typeof getVisibleRightSidebarActivityItems>[1]) =>
+    getVisibleRightSidebarActivityItems(items, state).map((item) => item.id)
+
+  it('shows Source Control on a folder project once a nested repo is known', () => {
+    const base = { isFolder: true, isFolderWorkspace: false, isSshRepo: false, hasSite: false }
+    expect(ids(base)).not.toContain('source-control')
+    expect(ids({ ...base, nestedSourceControl: true })).toContain('source-control')
+  })
+
+  it('keeps it hidden in a folder workspace', () => {
+    expect(
+      ids({
+        isFolder: true,
+        isFolderWorkspace: true,
+        isSshRepo: false,
+        hasSite: false,
+        nestedSourceControl: true
+      })
+    ).not.toContain('source-control')
+  })
+})

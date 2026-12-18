@@ -9864,7 +9864,8 @@
             "f9d7ca753d": "Copy paths",
             "3161c4e425": "folder",
             "e887fa4b2e": "Open in terminal",
-            "1d8e182c32": "View file"
+            "1d8e182c32": "View file",
+            "use_for_source_control": "Use for Source Control"
           },
           "FileExplorerToolbar": {
             "d238264654": "Show Git ignored files",
@@ -11230,6 +11231,14 @@
             "placeholder": "Choose a remote",
             "cancel": "Cancel",
             "publish": "Publish"
+          },
+          "SourceControlNestedRepo": {
+            "change": "Change",
+            "stop": "Stop using a repo",
+            "scanning": "Looking for a git repo in this project…",
+            "none": "No git repo found in this project. Right-click a folder in Files and choose Use for Source Control.",
+            "pick": "Pick the repo Source Control should use:",
+            "not_repo": "{{value0}} is not a git repo."
           }
         }
       },

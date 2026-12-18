@@ -8,7 +8,11 @@ import { useRuntimeFileListForWorktree } from '@/components/quick-open-file-list
 import { folderRelativePathToIncludeGlob } from './file-search-include-pattern'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
-import { hasGitFeatures } from '../../../../shared/repo-kind'
+import {
+  getSourceControlPathPrefix,
+  hasSourceControl
+} from '../../../../shared/source-control-root'
+import { useNestedSourceControlFolderAction } from './source-control-nested-repo-folder-action'
 import {
   getVisibleFileExplorerWorktreePath,
   shouldResetFileExplorerForVisibleWorktree
@@ -130,7 +134,9 @@ function FileExplorerFiles(): React.JSX.Element {
     worktreePath
   })
   const repoName = activeRepo?.displayName ?? (worktreePath ? basename(worktreePath) : '')
-  const activeRepoSupportsGit = activeRepo ? hasGitFeatures(activeRepo) : false
+  const activeRepoSupportsGit = activeRepo ? hasSourceControl(activeRepo) : false
+  const gitPathPrefix = getSourceControlPathPrefix(activeRepo)
+  const nestedSourceControlAction = useNestedSourceControlFolderAction(activeRepo)
 
   const expanded = useMemo(
     () =>
@@ -266,10 +272,13 @@ function FileExplorerFiles(): React.JSX.Element {
     copyPathsForNode
   } = useFileExplorerSelection(rowProjection, isMac)
 
-  const entries = useMemo(
-    () => (activeWorktreeId ? (gitStatusByWorktree[activeWorktreeId] ?? []) : []),
-    [activeWorktreeId, gitStatusByWorktree]
-  )
+  const entries = useMemo(() => {
+    const raw = activeWorktreeId ? (gitStatusByWorktree[activeWorktreeId] ?? []) : []
+    // Status paths are relative to the git root, which may be a subfolder of this project.
+    return gitPathPrefix
+      ? raw.map((entry) => ({ ...entry, path: gitPathPrefix + entry.path }))
+      : raw
+  }, [activeWorktreeId, gitStatusByWorktree, gitPathPrefix])
   const statusByRelativePath = useMemo(() => buildStatusMap(entries), [entries])
   const folderStatusByRelativePath = useMemo(() => buildFolderStatusMap(entries), [entries])
 
@@ -771,6 +780,8 @@ function FileExplorerFiles(): React.JSX.Element {
                 onDuplicate={handleDuplicate}
                 onAddFolderAsProject={handleAddFolderAsProject}
                 canAddFolderAsProject={(node) => canShowAddAsProjectAction(node, activeRepo)}
+                onUseForSourceControl={nestedSourceControlAction.use}
+                canUseForSourceControl={nestedSourceControlAction.canUse}
                 onOpenInTerminal={handleOpenInTerminal}
                 onRequestDelete={handleContextMenuDelete}
                 onCollapseFolderSubtree={handleCollapseFolderSubtree}

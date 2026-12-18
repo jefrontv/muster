@@ -212,6 +212,7 @@ import { clampActiveCollabTaskPaneWidth } from '../shared/activecollab-task-pane
 import { clampPagesAgentPanelWidth } from '../shared/project-pages-agent-panel-width'
 import { isLegacyRepoForExternalWorktreeVisibility } from '../shared/worktree-ownership'
 import { sanitizeRepoIcon } from '../shared/repo-icon'
+import { normalizeGitSubpath } from '../shared/source-control-root'
 import { normalizeRepoBadgeColor } from '../shared/repo-badge-color'
 import {
   clearMissingProjectGroupMemberships,
@@ -1401,10 +1402,19 @@ function sanitizeRepoUpdatesForPersistence<
       | 'worktreeBasePath'
       | 'projectHostSetupMethod'
       | 'forkSyncMode'
+      | 'gitSubpath'
     >
   >
 >(updates: T): T {
   const sanitized = { ...updates }
+  if ('gitSubpath' in sanitized && sanitized.gitSubpath !== undefined) {
+    const gitSubpath = normalizeGitSubpath(sanitized.gitSubpath)
+    if (gitSubpath === null) {
+      delete sanitized.gitSubpath
+    } else {
+      sanitized.gitSubpath = gitSubpath
+    }
+  }
   if ('badgeColor' in sanitized) {
     const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
     if (!badgeColor) {
@@ -4613,6 +4623,7 @@ export class Store {
         | 'path'
         | 'kind'
         | 'gitBacked'
+        | 'gitSubpath'
         | 'executionHostId'
         | 'symlinkPaths'
         | 'issueSourcePreference'

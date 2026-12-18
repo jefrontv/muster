@@ -9841,7 +9841,8 @@
             "f9d7ca753d": "경로 복사",
             "3161c4e425": "폴더",
             "e887fa4b2e": "터미널에서 열기",
-            "1d8e182c32": "파일 보기"
+            "1d8e182c32": "파일 보기",
+            "use_for_source_control": "Use for Source Control"
           },
           "FileExplorerToolbar": {
             "d238264654": "Git이 무시한 파일 표시",
@@ -11207,6 +11208,14 @@
             "placeholder": "원격 선택",
             "cancel": "취소",
             "publish": "게시"
+          },
+          "SourceControlNestedRepo": {
+            "change": "Change",
+            "stop": "Stop using a repo",
+            "scanning": "Looking for a git repo in this project…",
+            "none": "No git repo found in this project. Right-click a folder in Files and choose Use for Source Control.",
+            "pick": "Pick the repo Source Control should use:",
+            "not_repo": "{{value0}} is not a git repo."
           }
         }
       },

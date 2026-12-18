@@ -41,6 +41,7 @@ import {
 import { isGitRepoKind } from '../../../../shared/repo-kind'
 import { sanitizeRepoIcon } from '../../../../shared/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repo-badge-color'
+import { normalizeGitSubpath } from '../../../../shared/source-control-root'
 import { applyManualRepoOrder, getManualRepoOrder } from '../../../../shared/manual-repo-order'
 import { getProjectGroupSubtreeIds } from '../../../../shared/project-groups'
 import { isPathInsideOrEqual } from '../../../../shared/cross-platform-path'
@@ -122,6 +123,7 @@ export type RepoUpdate = Partial<
     | 'importedExternalWorktreePaths'
     | 'projectGroupId'
     | 'projectGroupOrder'
+    | 'gitSubpath'
   >
 > & {
   sourceControlAi?: Repo['sourceControlAi'] | null
@@ -224,6 +226,14 @@ function normalizeNestedRepoScanResult(scan: NestedRepoScanResult): NestedRepoSc
 
 function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   const sanitized = { ...updates }
+  if ('gitSubpath' in sanitized && sanitized.gitSubpath !== undefined) {
+    const gitSubpath = normalizeGitSubpath(sanitized.gitSubpath)
+    if (gitSubpath === null) {
+      delete sanitized.gitSubpath
+    } else {
+      sanitized.gitSubpath = gitSubpath
+    }
+  }
   if ('badgeColor' in sanitized) {
     const badgeColor = normalizeRepoBadgeColor(sanitized.badgeColor)
     if (!badgeColor) {

@@ -14,6 +14,7 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  GitBranch,
   Globe,
   ListCollapse,
   Link,
@@ -289,6 +290,8 @@ type FileExplorerRowProps = {
   onDuplicate: (node: TreeNode) => void
   onAddFolderAsProject: () => void
   canAddAsProject: boolean
+  onUseForSourceControl: () => void
+  canUseForSourceControl: boolean
   onOpenInTerminal: () => void
   onRequestDelete: () => void
   onCollapseFolderSubtree: () => void
@@ -460,6 +463,8 @@ export function FileExplorerRow({
   onDuplicate,
   onAddFolderAsProject,
   canAddAsProject,
+  onUseForSourceControl,
+  canUseForSourceControl,
   onOpenInTerminal,
   onRequestDelete,
   onCollapseFolderSubtree,
@@ -736,6 +741,15 @@ export function FileExplorerRow({
             {translate(
               'auto.components.right.sidebar.FileExplorerRow.1bb9be455c',
               'Add as project…'
+            )}
+          </ContextMenuItem>
+        )}
+        {canUseForSourceControl && (
+          <ContextMenuItem onSelect={onUseForSourceControl}>
+            <GitBranch />
+            {translate(
+              'auto.components.right.sidebar.FileExplorerRow.use_for_source_control',
+              'Use for Source Control'
             )}
           </ContextMenuItem>
         )}

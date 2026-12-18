@@ -3,6 +3,7 @@ import { OptionalFiniteNumber, OptionalString } from '../schemas'
 import { sanitizeRepoIcon } from '../../../../shared/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repo-badge-color'
 import { normalizeRepoSourceControlAiOverrides } from '../../../../shared/source-control-ai'
+import { normalizeGitSubpath } from '../../../../shared/source-control-root'
 
 export const RepoSourceControlAiOverrides = z
   .unknown()
@@ -57,6 +58,12 @@ export function createRepoUpdateSchema<T extends z.ZodRawShape>(
       externalWorktreeDiscoverySuppressedAt: z.number().finite().nullable().optional(),
       projectGroupId: OptionalString.nullable().optional(),
       projectGroupOrder: OptionalFiniteNumber,
+      gitSubpath: z
+        .unknown()
+        .optional()
+        .transform((value) =>
+          value === undefined ? undefined : (normalizeGitSubpath(value) ?? undefined)
+        ),
       sourceControlAi: RepoSourceControlAiOverrides
     })
   }) as z.ZodObject<T & { updates: z.ZodObject<z.ZodRawShape> }>

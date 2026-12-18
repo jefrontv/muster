@@ -252,6 +252,8 @@ export type Repo = {
   kind?: RepoKind
   /** Folder project whose folder is its own git root: folder workspaces, git panels. */
   gitBacked?: boolean
+  /** Folder project only: repo inside it that Source Control uses. '' = none, don't scan. */
+  gitSubpath?: string
   gitUsername?: string
   worktreeBaseRef?: string
   /** Optional repo-scoped workspace root override. Relative paths resolve from `path`. */

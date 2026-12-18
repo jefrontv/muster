@@ -4,6 +4,7 @@ import { listWorktrees } from './git/worktree'
 import { isFolderRepo } from '../shared/repo-kind'
 import { getSshGitProvider } from './providers/ssh-git-dispatch'
 import { areWorktreePathsEqual } from './ipc/worktree-logic'
+import { getActiveGitSubpath, getSourceControlRoot } from '../shared/source-control-root'
 
 type LocalRepoWorktreeListOptions = {
   wslDistro?: string
@@ -22,7 +23,12 @@ function hasLocalRepoWorktreeListOptions(options: LocalRepoWorktreeListOptions |
 
 export function isRepoRoot(repos: Repo[], resolvedTarget: string): boolean {
   return repos.some(
-    (repo) => !repo.connectionId && areWorktreePathsEqual(repo.path, resolvedTarget)
+    (repo) =>
+      !repo.connectionId &&
+      (areWorktreePathsEqual(repo.path, resolvedTarget) ||
+        // A folder project's chosen nested repo is git's root for Source Control.
+        (getActiveGitSubpath(repo) !== null &&
+          areWorktreePathsEqual(getSourceControlRoot(repo, repo.path) ?? '', resolvedTarget)))
   )
 }
 

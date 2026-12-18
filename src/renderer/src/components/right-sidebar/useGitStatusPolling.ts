@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useAppStore } from '@/store'
 import { useAllWorktrees, useRepoById, useRepoMap, useWorktreeById } from '@/store/selectors'
-import { hasGitFeatures } from '../../../../shared/repo-kind'
+import { getSourceControlRoot, hasSourceControl } from '../../../../shared/source-control-root'
 import { getConnectionId } from '@/lib/connection-context'
 import { getExecutionHostIdForWorktree } from '@/lib/worktree-runtime-owner'
 import { refreshGitStatusForWorktree } from './git-status-refresh'
@@ -55,11 +55,12 @@ export function useGitStatusPolling(options: { enabled?: boolean } = {}): void {
   const openFiles = useAppStore((s) => s.openFiles)
   const repoMap = useRepoMap()
 
-  const worktreePath = activeWorktree?.path ?? null
   const activePushTarget = activeWorktree?.pushTarget
   const activeRepoId = activeWorktree?.repoId ?? null
   const activeRepo = useRepoById(activeRepoId)
-  const activeRepoSupportsGit = activeRepo ? hasGitFeatures(activeRepo) : false
+  // A folder project may point Source Control at a repo inside it.
+  const worktreePath = getSourceControlRoot(activeRepo, activeWorktree?.path ?? null)
+  const activeRepoSupportsGit = activeRepo ? hasSourceControl(activeRepo) : false
   const activeConnectionId = activeRepo?.connectionId ?? null
   const isConnectionReady = useCallback(
     (connectionId: string | null | undefined): boolean =>

@@ -5,6 +5,8 @@ type RightSidebarActivityVisibilityState = {
   isFolderWorkspace: boolean
   isSshRepo: boolean
   hasSite: boolean
+  /** A folder project with a repo inside it that Source Control can use. */
+  nestedSourceControl?: boolean
   /** The experimental Pages setting is on. */
   pagesEnabled?: boolean
 }
@@ -16,12 +18,13 @@ export function getVisibleRightSidebarActivityItems(
     isFolderWorkspace,
     isSshRepo,
     hasSite,
+    nestedSourceControl = false,
     pagesEnabled = false
   }: RightSidebarActivityVisibilityState
 ): ActivityBarItem[] {
   return items.filter((item) => {
     if (item.gitOnly && isFolder) {
-      return false
+      return item.id === 'source-control' && nestedSourceControl && !isFolderWorkspace
     }
     if (item.folderOnly && !isFolderWorkspace) {
       return false

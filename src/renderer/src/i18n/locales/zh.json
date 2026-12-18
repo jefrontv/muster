@@ -9841,7 +9841,8 @@
             "f9d7ca753d": "复制路径",
             "3161c4e425": "文件夹",
             "e887fa4b2e": "在终端中打开",
-            "1d8e182c32": "查看文件"
+            "1d8e182c32": "查看文件",
+            "use_for_source_control": "Use for Source Control"
           },
           "FileExplorerToolbar": {
             "d238264654": "显示 Git 忽略的文件",
@@ -11207,6 +11208,14 @@
             "placeholder": "选择远程仓库",
             "cancel": "取消",
             "publish": "发布"
+          },
+          "SourceControlNestedRepo": {
+            "change": "Change",
+            "stop": "Stop using a repo",
+            "scanning": "Looking for a git repo in this project…",
+            "none": "No git repo found in this project. Right-click a folder in Files and choose Use for Source Control.",
+            "pick": "Pick the repo Source Control should use:",
+            "not_repo": "{{value0}} is not a git repo."
           }
         }
       },

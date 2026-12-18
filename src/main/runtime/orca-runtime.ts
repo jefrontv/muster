@@ -16131,6 +16131,7 @@ export class OrcaRuntimeService {
         | 'importedExternalWorktreePaths'
         | 'projectGroupId'
         | 'projectGroupOrder'
+        | 'gitSubpath'
       >
     > & {
       sourceControlAi?: Repo['sourceControlAi'] | null

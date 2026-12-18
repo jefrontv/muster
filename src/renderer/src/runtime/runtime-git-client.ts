@@ -92,10 +92,21 @@ export type RuntimeGitContext = {
 // `worktree.path`. Every local Git op runs `worktreePath` as a subprocess cwd,
 // so resolve the real filesystem path here or Git spawns against a nonexistent
 // directory (ENOENT). Ordinary worktrees keep their parsed path unchanged.
-function resolveLocalWorktreePath(context: RuntimeGitContext): string {
-  return context.worktreeId
-    ? (splitWorktreeIdForFilesystem(context.worktreeId)?.worktreePath ?? context.worktreePath)
-    : context.worktreePath
+export function resolveLocalWorktreePath(context: RuntimeGitContext): string {
+  const idPath = context.worktreeId
+    ? splitWorktreeIdForFilesystem(context.worktreeId)?.worktreePath
+    : undefined
+  if (!idPath) {
+    return context.worktreePath
+  }
+  // Keep a nested repo the caller chose inside this worktree (folder project Source Control).
+  const prefix = idPath.replace(/[\\/]+$/, '')
+  const rest = context.worktreePath.startsWith(prefix)
+    ? context.worktreePath.slice(prefix.length)
+    : ''
+  return /^[\\/][^\\/]/.test(rest) && !/(^|[\\/])\.\.([\\/]|$)/.test(rest)
+    ? context.worktreePath
+    : idPath
 }
 
 export type RuntimeGenerateCommitMessageOverrides = {

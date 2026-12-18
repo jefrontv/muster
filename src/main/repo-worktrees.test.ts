@@ -92,4 +92,28 @@ describe('repo-worktrees', () => {
 
     expect(isRepoRoot(repos, String.raw`c:\repo`)).toBe(true)
   })
+
+  it("treats a folder project's chosen nested repo as a root, and nothing else inside it", () => {
+    const repo = {
+      id: 'repo-1',
+      path: '/sites/hub/app/public',
+      displayName: 'hub',
+      badgeColor: '#000',
+      addedAt: 0,
+      kind: 'folder' as const,
+      gitSubpath: 'wp-content/themes/efront'
+    }
+
+    expect(isRepoRoot([repo], '/sites/hub/app/public/wp-content/themes/efront')).toBe(true)
+    expect(isRepoRoot([repo], '/sites/hub/app/public/wp-content/themes/other')).toBe(false)
+    expect(
+      isRepoRoot([{ ...repo, gitSubpath: '' }], '/sites/hub/app/public/wp-content/themes/efront')
+    ).toBe(false)
+    expect(
+      isRepoRoot(
+        [{ ...repo, connectionId: 'ssh-1' }],
+        '/sites/hub/app/public/wp-content/themes/efront'
+      )
+    ).toBe(false)
+  })
 })
