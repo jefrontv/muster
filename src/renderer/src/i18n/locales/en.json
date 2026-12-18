@@ -14923,6 +14923,15 @@
           "retry": "Try again",
           "empty": "You're all caught up.",
           "view_all": "View all my updates"
+        },
+        "reconnect": {
+          "prompt": {
+            "title": "ActiveCollab signed you out",
+            "description": "Muster has stopped contacting ActiveCollab until you sign in again.",
+            "action": "Re-authenticate",
+            "locked_title": "ActiveCollab is blocking this network",
+            "locked_description": "Too many failed sign-ins. Muster will try again at {{value0}}."
+          }
         }
       },
       "TaskPageActiveCollabPanel": {

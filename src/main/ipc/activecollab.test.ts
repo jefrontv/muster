@@ -59,6 +59,13 @@ vi.mock('../activecollab/credential-store', () => ({
 
 vi.mock('../activecollab/auth', () => ({ connectActiveCollab: connectMock }))
 
+// Stubbed so registering never writes a gate file into the real user-data folder.
+vi.mock('./activecollab-auth-block', () => ({
+  acAuthBlockStatus: vi.fn(() => null),
+  broadcastAcAuthBlock: vi.fn(),
+  enableAcAuthBlockGate: vi.fn()
+}))
+
 vi.mock('./preflight', () => ({ _resetPreflightCache: resetPreflightMock }))
 
 // The notifier is proved in activecollab-write-echo.test.ts. Stubbed here so this file's module
@@ -126,7 +133,8 @@ const CHANNELS = [
   // Unread is credential-free: the counts are a file this machine's poller maintains, so these
   // two are deliberately absent from CREDENTIALLED_CHANNELS below.
   'activecollab:unread',
-  'activecollab:markTaskRead'
+  'activecollab:markTaskRead',
+  'activecollab:authBlock'
 ]
 
 /** Every channel that needs a stored credential, so one loop can prove the whole surface. */

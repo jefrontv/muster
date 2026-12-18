@@ -54,7 +54,7 @@ export function buildNotificationOptions(
   if (args.source === 'activecollab-auth') {
     return {
       title: 'ActiveCollab needs to reconnect',
-      body: 'The instance rejected the saved sign-in, so task notifications are paused. Reconnect from the Tasks page.'
+      body: 'The instance rejected the saved sign-in, so Muster has stopped contacting it. Open Muster and choose Re-authenticate.'
     }
   }
 

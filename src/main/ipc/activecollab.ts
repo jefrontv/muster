@@ -98,6 +98,11 @@ import { acListProjectMembers, acListUsers } from './activecollab-people'
 import { acDownloadAttachment } from './activecollab-attachment-download'
 import { acMarkTaskRead, acTaskUnread } from './activecollab-unread'
 import {
+  acAuthBlockStatus,
+  broadcastAcAuthBlock,
+  enableAcAuthBlockGate
+} from './activecollab-auth-block'
+import {
   acDescribeCommentAttachments,
   acPickCommentAttachments,
   acUploadCommentAttachments
@@ -134,7 +139,8 @@ const ACTIVECOLLAB_CHANNELS = [
   'activecollab:listProjectMembers',
   'activecollab:listUpdates',
   'activecollab:unread',
-  'activecollab:markTaskRead'
+  'activecollab:markTaskRead',
+  'activecollab:authBlock'
 ] as const
 
 export function acStatus(): Promise<ActiveCollabResult<ActiveCollabConnectionStatus>> {
@@ -197,6 +203,7 @@ export function acDisconnect(): Promise<ActiveCollabResult<ActiveCollabConnectio
     // The tasks of a credential the user just removed are not ours to keep, and nothing left to poll.
     acClearTaskSnapshot()
     refreshAcTaskNotifications()
+    broadcastAcAuthBlock()
     return getActiveCollabConnectionStatus()
   })
 }
@@ -205,6 +212,8 @@ export function registerActiveCollabHandlers(store: Store): void {
   for (const channel of ACTIVECOLLAB_CHANNELS) {
     ipcMain.removeHandler(channel)
   }
+  // Before the poller starts, so a token rejected last session is never sent again.
+  enableAcAuthBlockGate()
 
   ipcMain.handle('activecollab:status', async () => acStatus())
   ipcMain.handle('activecollab:connect', async (_event, args: unknown) => acConnect(args, store))
@@ -269,6 +278,7 @@ export function registerActiveCollabHandlers(store: Store): void {
   ipcMain.handle('activecollab:listUpdates', async (_event, args?: unknown) => acListUpdates(args))
   ipcMain.handle('activecollab:unread', async () => acTaskUnread())
   ipcMain.handle('activecollab:markTaskRead', async (_event, args: unknown) => acMarkTaskRead(args))
+  ipcMain.handle('activecollab:authBlock', async () => acAuthBlockStatus())
 
   // Polls only while connected and something can surface the result; the service's refresh() decides
   // that, so registering is cheap for the vast majority who never connect ActiveCollab.

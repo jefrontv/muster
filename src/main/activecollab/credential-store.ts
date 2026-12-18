@@ -19,9 +19,11 @@ import {
 import { getCanonicalUserDataPath } from '../persistence'
 import { writeSecureFile } from '../../shared/secure-file'
 import type {
+  ActiveCollabAuthBlock,
   ActiveCollabConnection,
   ActiveCollabConnectionStatus
 } from '../../shared/activecollab-types'
+import { acAuthBlock } from './auth-gate'
 
 export class ActiveCollabSecretUnavailableError extends Error {
   constructor() {
@@ -126,6 +128,17 @@ export function setActiveCollabCredential(record: ActiveCollabCredentialRecord):
   mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 })
   // Base64 because writeSecureFile takes text while safeStorage returns raw bytes.
   writeSecureFile(target, safeStorage.encryptString(JSON.stringify(normalised)).toString('base64'))
+}
+
+/** What the auth gate holds against the stored token; a lockout applies even with none stored. */
+export function getActiveCollabStoredAuthBlock(): ActiveCollabAuthBlock | null {
+  let token: string | null = null
+  try {
+    token = getActiveCollabCredential()?.token ?? null
+  } catch {
+    token = null
+  }
+  return acAuthBlock(token)
 }
 
 export function clearActiveCollabCredential(): void {

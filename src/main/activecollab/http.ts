@@ -1,4 +1,6 @@
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
+import { ActiveCollabApiError } from './api-error'
+import { acAssertNotBlocked, acNoteRefusal } from './auth-gate'
 import { acIsRecord, acMimeEssence } from './codecs'
 import { acMultipartBody, type AcMultipartPart } from './multipart'
 
@@ -98,19 +100,7 @@ const AC_RETRYABLE_STATUS: Record<number, true | undefined> = {
   504: true
 }
 
-export class ActiveCollabApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly isAuthError: boolean,
-    /** Body `message`/`type` verbatim (redacted), for callers branching on them. */
-    readonly apiMessage: string | null = null,
-    readonly apiType: string | null = null
-  ) {
-    super(message)
-    this.name = 'ActiveCollabApiError'
-  }
-}
+export { ActiveCollabApiError }
 
 /**
  * Replace a token wherever it appears in a string.
@@ -217,6 +207,10 @@ function acBodyField(body: unknown, key: string): string | null {
 }
 
 function acError(status: number, body: unknown, token: string | null): ActiveCollabApiError {
+  const lockout = acNoteRefusal(status, body === null, token)
+  if (lockout !== null) {
+    return lockout
+  }
   const apiMessage = acBodyField(body, 'message')
   const apiType = acBodyField(body, 'type')
   const isAuthError =
@@ -327,6 +321,7 @@ export function createAcHttp(args: AcHttpArgs): AcHttpClient {
   const now = args.nowImpl ?? Date.now
 
   async function request<T>(path: string, options: AcRequestOptions = {}): Promise<AcResponse<T>> {
+    acAssertNotBlocked(token)
     const url = acUrl(baseUrl, path, options.query)
     const init = acRequestInit(token, options)
     let attempt = 0
@@ -372,6 +367,7 @@ export function createAcHttp(args: AcHttpArgs): AcHttpClient {
   /** The authenticated GET both binary paths start from, with a non-2xx already turned into a
    * mapped, redacted `ActiveCollabApiError` so neither caller repeats that decision. */
   async function fetchAuthorizedBinary(path: string, signal?: AbortSignal): Promise<Response> {
+    acAssertNotBlocked(token)
     const headers: Record<string, string> = { Accept: '*/*' }
     if (token) {
       headers['X-Angie-AuthApiToken'] = token

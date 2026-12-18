@@ -10,6 +10,7 @@
 //     several sources before it gives up.
 
 import type { ActiveCollabConnection } from '../../shared/activecollab-types'
+import { acClearAuthBlocks } from './auth-gate'
 import { acIsRecord, acNullableId } from './codecs'
 import { normaliseActiveCollabInstanceUrl, setActiveCollabCredential } from './credential-store'
 import { createAcHttp, type AcHttpClient } from './http'
@@ -205,6 +206,7 @@ export async function connectActiveCollab(args: {
       userEmail: identity.email
     }
     setActiveCollabCredential({ ...connection, token: issued.token })
+    acClearAuthBlocks()
     return { ok: true, connection }
   } catch (error) {
     return { ok: false, message: failureMessage(error) }

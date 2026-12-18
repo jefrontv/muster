@@ -6,6 +6,7 @@
 // multi-site fan-out Jira threads through all nineteen of its operations has nothing to select.
 
 import type {
+  ActiveCollabAuthBlock,
   ActiveCollabComment,
   ActiveCollabConnection,
   ActiveCollabConnectionStatus,
@@ -286,4 +287,7 @@ export type ActiveCollabApi = {
   markTaskRead: (args: { taskId: number }) => Promise<ActiveCollabResult<ActiveCollabUnread>>
   /** Main pushes the new counts whenever a poll or a read moves them. Answers its unsubscribe. */
   onUnreadChanged: (callback: (unread: ActiveCollabUnread) => void) => () => void
+  /** Why every request is being held back, or null. LOCAL ONLY, like {@link unread}. */
+  authBlock: () => Promise<ActiveCollabAuthBlock | null>
+  onAuthBlockChanged: (callback: (block: ActiveCollabAuthBlock | null) => void) => () => void
 }

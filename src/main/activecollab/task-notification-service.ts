@@ -31,7 +31,7 @@ import {
   acDueBucketPhrase,
   acDueBucketRank
 } from './task-due-bucket'
-import { getActiveCollabCredential } from './credential-store'
+import { getActiveCollabCredential, getActiveCollabStoredAuthBlock } from './credential-store'
 import type { AcTaskCommentsFetch } from './self-comment-filter'
 import { createAcTaskPoller, type AcTaskPoller } from './task-notification-poller'
 import {
@@ -181,7 +181,10 @@ export function startAcTaskNotifications(args: {
   acPoller = createAcTaskPoller({
     now: Date.now,
     snapshotKey: acCurrentTaskSnapshotKey,
-    shouldPoll: () => acShouldPollAcTasks(store.getSettings()),
+    // A rejected token stays stopped across settings saves, wakes and restarts until a reconnect.
+    shouldPoll: () =>
+      acShouldPollAcTasks(store.getSettings()) &&
+      getActiveCollabStoredAuthBlock()?.kind !== 'rejected',
     intervalMs: () => store.getSettings().activeCollabPollIntervalMs,
     notifyKinds: () => acEnabledChangeKinds(store.getSettings().notifications),
     fetchPage,

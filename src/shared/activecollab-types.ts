@@ -17,6 +17,9 @@ export type ActiveCollabConnection = {
   userEmail: string
 }
 
+/** Why Muster is holding back every ActiveCollab request: a dead token, or an IP lockout until `until`. */
+export type ActiveCollabAuthBlock = { kind: 'rejected' } | { kind: 'locked'; until: number }
+
 export type ActiveCollabConnectionStatus = {
   configured: boolean
   connection: ActiveCollabConnection | null

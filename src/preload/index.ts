@@ -93,6 +93,7 @@ import type {
 import type { WhatsNewGetResult } from '../shared/whats-new'
 import type { PtyModelRestoreNeededEvent } from '../shared/pty-model-restore-marker'
 import type { ActiveCollabUnread } from '../shared/activecollab-api-types'
+import type { ActiveCollabAuthBlock } from '../shared/activecollab-types'
 import type {
   PtyRendererDeliveryHealthReply,
   PtyRendererDeliveryStateReport
@@ -2490,6 +2491,15 @@ const api = {
         callback(unread)
       ipcRenderer.on('activecollab:unreadChanged', listener)
       return () => ipcRenderer.removeListener('activecollab:unreadChanged', listener)
+    },
+    authBlock: () => ipcRenderer.invoke('activecollab:authBlock'),
+    onAuthBlockChanged: (callback) => {
+      const listener = (
+        _event: Electron.IpcRendererEvent,
+        block: ActiveCollabAuthBlock | null
+      ): void => callback(block)
+      ipcRenderer.on('activecollab:authBlockChanged', listener)
+      return () => ipcRenderer.removeListener('activecollab:authBlockChanged', listener)
     }
   } satisfies PreloadApi['activecollab'],
 

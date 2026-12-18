@@ -42,6 +42,7 @@ import { shouldShowWorktreeCreationSurface } from '@/lib/worktree-creation-surfa
 import { buildAppFontFamily } from '@/lib/app-font-family'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
+import { ActiveCollabReconnectPrompt } from '@/components/activecollab-reconnect-prompt'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   ContextMenu,
@@ -2811,6 +2812,8 @@ function App(): React.JSX.Element {
         <SiteSetupApprovalDialog />
         {/* App-wide: an import paused on large files must reach the user on any view. */}
         <SiteImportLargeFilesHost />
+        {/* App-wide: a rejected ActiveCollab token must reach the user on any view. */}
+        <ActiveCollabReconnectPrompt />
       </TooltipProvider>
       <Toaster closeButton toastOptions={{ className: 'font-sans text-sm' }} />
       <PinnedTabCloseDialog />
