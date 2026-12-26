@@ -37,6 +37,8 @@ export type WordPressLoginAutofillConfig = {
   username: string
   password: string
   autoLogin: boolean
+  /** Where it may fill: `host`, or `https://host` when only TLS will do. Empty fills nowhere. */
+  hosts: string[]
 }
 
 /** Password presence only — the secret itself never crosses IPC back to the renderer. */

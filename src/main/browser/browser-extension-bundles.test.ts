@@ -27,9 +27,12 @@ const {
   getInstalledBundledExtensionDir,
   installBundledExtension,
   isBundledExtensionInstalled,
+  isInstalledBundledExtensionCurrent,
   uninstallBundledExtension,
   writeWordPressLoginConfig
 } = await import('./browser-extension-bundles')
+
+const LOGIN = { username: 'admin', password: 'pw', autoLogin: false, hosts: ['acme.local'] }
 
 function seedBundledSource(): void {
   const dir = path.join(resourcesDir, 'resources', 'browser-extensions', 'wordpress-login-autofill')
@@ -73,9 +76,8 @@ describe('bundled browser extensions', () => {
   it('writes credentials the content script can read', () => {
     installBundledExtension('wordpress-login-autofill')
 
-    expect(writeWordPressLoginConfig({ username: 'admin', password: 'pw', autoLogin: true })).toBe(
-      true
-    )
+    expect(writeWordPressLoginConfig({ ...LOGIN, autoLogin: true })).toBe('written')
+    expect(writeWordPressLoginConfig({ ...LOGIN, autoLogin: true })).toBe('unchanged')
 
     const config = readFileSync(
       path.join(getInstalledBundledExtensionDir('wordpress-login-autofill'), 'config.js'),
@@ -84,6 +86,7 @@ describe('bundled browser extensions', () => {
     expect(config).toContain('__MUSTER_WP_LOGIN__')
     expect(config).toContain('"username":"admin"')
     expect(config).toContain('"autoLogin":true')
+    expect(config).toContain('"hosts":["acme.local"]')
   })
 
   it('escapes a password that would otherwise break out of the literal', () => {
@@ -91,7 +94,8 @@ describe('bundled browser extensions', () => {
     writeWordPressLoginConfig({
       username: 'admin',
       password: 'quote"newline\n};alert(1)//',
-      autoLogin: false
+      autoLogin: false,
+      hosts: []
     })
 
     const configPath = path.join(
@@ -106,9 +110,7 @@ describe('bundled browser extensions', () => {
   })
 
   it('refuses to write config for an extension that is not installed', () => {
-    expect(writeWordPressLoginConfig({ username: 'admin', password: 'pw', autoLogin: false })).toBe(
-      false
-    )
+    expect(writeWordPressLoginConfig(LOGIN)).toBe('failed')
   })
 
   it('replaces the installed copy instead of merging stale files', () => {
@@ -119,6 +121,16 @@ describe('bundled browser extensions', () => {
     installBundledExtension('wordpress-login-autofill')
 
     expect(existsSync(path.join(installDir, 'stale.js'))).toBe(false)
+  })
+
+  it('spots a copy from another build, but not a rewritten config', () => {
+    installBundledExtension('wordpress-login-autofill')
+    writeWordPressLoginConfig(LOGIN)
+    expect(isInstalledBundledExtensionCurrent('wordpress-login-autofill')).toBe(true)
+
+    const installDir = getInstalledBundledExtensionDir('wordpress-login-autofill')
+    writeFileSync(path.join(installDir, 'content.js'), '// older, no host check')
+    expect(isInstalledBundledExtensionCurrent('wordpress-login-autofill')).toBe(false)
   })
 
   it('removes the installed copy on uninstall', () => {

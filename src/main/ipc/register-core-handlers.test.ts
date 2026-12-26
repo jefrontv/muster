@@ -357,6 +357,10 @@ vi.mock('../window/clipboard-ipc-handlers', () => ({
   setTrustedClipboardRendererWebContentsId: setTrustedClipboardRendererWebContentsIdMock
 }))
 
+vi.mock('../browser/wordpress-login-host-sync', () => ({
+  registerWordPressLoginSettings: vi.fn()
+}))
+
 vi.mock('./browser', () => ({
   registerBrowserHandlers: registerBrowserHandlersMock,
   setTrustedBrowserRendererWebContentsId: setTrustedBrowserRendererWebContentsIdMock,

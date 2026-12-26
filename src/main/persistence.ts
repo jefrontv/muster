@@ -2682,6 +2682,7 @@ export class Store {
       originWebContentsId?: number
     ) => void
   >()
+  private sitesChangeListeners = new Set<() => void>()
   private uiChangeListeners = new Set<
     (ui: PersistedState['ui'], originWebContentsId?: number) => void
   >()
@@ -4942,6 +4943,7 @@ export class Store {
     this.state.sites =
       index === -1 ? [...sites, site] : sites.map((e, i) => (i === index ? site : e))
     this.scheduleSave()
+    this.notifySitesChanged()
     return site
   }
 
@@ -4956,6 +4958,20 @@ export class Store {
   removeSite(siteId: string): void {
     this.state.sites = (this.state.sites ?? []).filter((site) => site.id !== siteId)
     this.scheduleSave()
+    this.notifySitesChanged()
+  }
+
+  onSitesChanged(listener: () => void): () => void {
+    this.sitesChangeListeners.add(listener)
+    return () => {
+      this.sitesChangeListeners.delete(listener)
+    }
+  }
+
+  private notifySitesChanged(): void {
+    for (const listener of this.sitesChangeListeners) {
+      listener()
+    }
   }
 
   // ── Automations ───────────────────────────────────────────────────

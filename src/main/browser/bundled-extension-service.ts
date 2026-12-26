@@ -16,6 +16,7 @@ import {
   getInstalledBundledExtensionDir,
   installBundledExtension,
   isBundledExtensionInstalled,
+  isInstalledBundledExtensionCurrent,
   uninstallBundledExtension,
   writeWordPressLoginConfig
 } from './browser-extension-bundles'
@@ -33,6 +34,7 @@ import {
 } from './browser-extension-service'
 
 const WORDPRESS_SECRET_KEY = 'wordpress-login-autofill.password'
+const WORDPRESS_EXTENSION_ID = 'wordpress-login-autofill'
 
 export function listBundledExtensions(): BundledExtensionInfo[] {
   const activePaths = getBrowserExtensionSettings()?.getPaths() ?? []
@@ -70,14 +72,8 @@ export async function installAndEnableBundledExtension(
   }
   // Why: restore any previously configured credentials so re-installing (or a Muster upgrade
   // replacing the files) does not silently leave the extension inert.
-  const password = readExtensionSecret(WORDPRESS_SECRET_KEY)
-  if (id === 'wordpress-login-autofill' && password) {
-    const existing = getWordPressLoginStatus()
-    writeWordPressLoginConfig({
-      username: existing.username,
-      password,
-      autoLogin: existing.autoLogin
-    })
+  if (id === WORDPRESS_EXTENSION_ID && hasExtensionSecret(WORDPRESS_SECRET_KEY)) {
+    writeWordPressLoginConfig(currentWordPressLoginConfig())
   }
 
   const added = await addBrowserExtensionPath(installed.path, definition.name, '1.0.0')
@@ -104,7 +100,7 @@ export async function uninstallBundledExtensionCompletely(
 ): Promise<BundledExtensionActionResult> {
   await disableBundledExtension(id)
   uninstallBundledExtension(id)
-  if (id === 'wordpress-login-autofill') {
+  if (id === WORDPRESS_EXTENSION_ID) {
     clearExtensionSecret(WORDPRESS_SECRET_KEY)
   }
   const info = findInfo(id)
@@ -114,6 +110,8 @@ export async function uninstallBundledExtensionCompletely(
 type WordPressSettingsBridge = {
   getUsername: () => string
   getAutoLogin: () => boolean
+  /** Hosts of the sites set up in Muster, the only places credentials may be filled. */
+  getHosts: () => string[]
   setConfig: (config: { username: string; autoLogin: boolean }) => void
 }
 
@@ -128,6 +126,36 @@ export function getWordPressLoginStatus(): WordPressLoginAutofillStatus {
     username: wordPressSettingsBridge?.getUsername() ?? '',
     autoLogin: wordPressSettingsBridge?.getAutoLogin() ?? false,
     hasPassword: hasExtensionSecret(WORDPRESS_SECRET_KEY)
+  }
+}
+
+function currentWordPressLoginConfig(): WordPressLoginAutofillConfig {
+  return {
+    username: wordPressSettingsBridge?.getUsername() ?? '',
+    password: readExtensionSecret(WORDPRESS_SECRET_KEY) ?? '',
+    autoLogin: wordPressSettingsBridge?.getAutoLogin() ?? false,
+    hosts: wordPressSettingsBridge?.getHosts() ?? []
+  }
+}
+
+/**
+ * Brings an installed copy up to date with this build and the current sites. Called at launch, so
+ * a copy installed before the host check existed is replaced, and whenever a site changes.
+ */
+export async function syncInstalledWordPressLogin(): Promise<void> {
+  if (!isBundledExtensionInstalled(WORDPRESS_EXTENSION_ID)) {
+    return
+  }
+  const replaced = !isInstalledBundledExtensionCurrent(WORDPRESS_EXTENSION_ID)
+  if (replaced) {
+    const result = installBundledExtension(WORDPRESS_EXTENSION_ID)
+    if (!result.ok) {
+      console.warn('[browser-extensions] could not update WordPress autofill:', result.message)
+      return
+    }
+  }
+  if (writeWordPressLoginConfig(currentWordPressLoginConfig()) === 'written' || replaced) {
+    await reloadInstalledExtensions()
   }
 }
 
@@ -153,14 +181,9 @@ export async function setWordPressLoginConfig(input: {
 
   wordPressSettingsBridge?.setConfig({ username, autoLogin: input.autoLogin })
 
-  const password = readExtensionSecret(WORDPRESS_SECRET_KEY)
-  if (isBundledExtensionInstalled('wordpress-login-autofill')) {
-    const config: WordPressLoginAutofillConfig = {
-      username,
-      password: password ?? '',
-      autoLogin: input.autoLogin
-    }
-    if (!writeWordPressLoginConfig(config)) {
+  if (isBundledExtensionInstalled(WORDPRESS_EXTENSION_ID)) {
+    const config = { ...currentWordPressLoginConfig(), username, autoLogin: input.autoLogin }
+    if (writeWordPressLoginConfig(config) === 'failed') {
       return { ok: false, message: 'Could not write the extension configuration file.' }
     }
     await reloadInstalledExtensions()
@@ -170,13 +193,8 @@ export async function setWordPressLoginConfig(input: {
 
 export async function clearWordPressLoginPassword(): Promise<WordPressLoginAutofillStatus> {
   clearExtensionSecret(WORDPRESS_SECRET_KEY)
-  if (isBundledExtensionInstalled('wordpress-login-autofill')) {
-    const status = getWordPressLoginStatus()
-    writeWordPressLoginConfig({
-      username: status.username,
-      password: '',
-      autoLogin: status.autoLogin
-    })
+  if (isBundledExtensionInstalled(WORDPRESS_EXTENSION_ID)) {
+    writeWordPressLoginConfig({ ...currentWordPressLoginConfig(), password: '' })
     await reloadInstalledExtensions()
   }
   return getWordPressLoginStatus()

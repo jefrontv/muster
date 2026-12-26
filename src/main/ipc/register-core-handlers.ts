@@ -82,7 +82,7 @@ import { registerTelemetryHandlers } from './telemetry'
 import { registerBrowserHandlers } from './browser'
 import { browserSessionRegistry } from '../browser/browser-session-registry'
 import { registerBrowserExtensionSettingsBridge } from '../browser/browser-extension-service'
-import { registerWordPressLoginSettingsBridge } from '../browser/bundled-extension-service'
+import { registerWordPressLoginSettings } from '../browser/wordpress-login-host-sync'
 import { registerShellHandlers } from './shell'
 import { registerPetHandlers } from './pet'
 import { registerUIHandlers, setTrustedUIRendererWebContentsId } from './ui'
@@ -242,16 +242,7 @@ export function registerCoreHandlers(
     },
     listPartitions: () => browserSessionRegistry.listConfiguredPartitions()
   })
-  registerWordPressLoginSettingsBridge({
-    getUsername: () => store.getSettings().wordPressAutofillUsername ?? '',
-    getAutoLogin: () => store.getSettings().wordPressAutofillAutoLogin === true,
-    setConfig: ({ username, autoLogin }) => {
-      store.updateSettings({
-        wordPressAutofillUsername: username,
-        wordPressAutofillAutoLogin: autoLogin
-      })
-    }
-  })
+  registerWordPressLoginSettings(store)
   registerBrowserHandlers()
   registerShellHandlers(store)
   registerPetHandlers()

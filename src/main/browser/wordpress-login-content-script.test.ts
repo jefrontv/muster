@@ -16,10 +16,12 @@ const CONTENT_SCRIPT = readFileSync(
   'utf8'
 )
 
-function renderLoginPage(options: { withError?: boolean; prefilled?: boolean } = {}): void {
+function renderLoginPage(
+  options: { withError?: boolean; prefilled?: boolean; action?: string } = {}
+): void {
   document.body.innerHTML = `
     ${options.withError ? '<div id="login_error">Invalid password</div>' : ''}
-    <form id="loginform">
+    <form id="loginform" action="${options.action ?? ''}">
       <input id="user_login" value="${options.prefilled ? 'someone' : ''}" />
       <input id="user_pass" value="" type="password" />
     </form>
@@ -49,7 +51,8 @@ describe('wordpress login autofill content script', () => {
     ;(globalThis as Record<string, unknown>).__MUSTER_WP_LOGIN__ = {
       username: 'admin',
       password: 'secret',
-      autoLogin: false
+      autoLogin: false,
+      hosts: ['localhost']
     }
   })
 
@@ -69,7 +72,8 @@ describe('wordpress login autofill content script', () => {
     ;(globalThis as Record<string, unknown>).__MUSTER_WP_LOGIN__ = {
       username: 'admin',
       password: 'secret',
-      autoLogin: true
+      autoLogin: true,
+      hosts: ['localhost']
     }
     renderLoginPage()
     const submit = vi.fn()
@@ -84,7 +88,8 @@ describe('wordpress login autofill content script', () => {
     ;(globalThis as Record<string, unknown>).__MUSTER_WP_LOGIN__ = {
       username: 'admin',
       password: 'secret',
-      autoLogin: true
+      autoLogin: true,
+      hosts: ['localhost']
     }
     renderLoginPage({ withError: true })
     const submit = vi.fn()
@@ -128,7 +133,8 @@ describe('wordpress login autofill content script', () => {
     ;(globalThis as Record<string, unknown>).__MUSTER_WP_LOGIN__ = {
       username: '',
       password: '',
-      autoLogin: true
+      autoLogin: true,
+      hosts: ['localhost']
     }
     renderLoginPage()
     const submit = vi.fn()
@@ -138,5 +144,56 @@ describe('wordpress login autofill content script', () => {
 
     expect(fields().username.value).toBe('')
     expect(submit).not.toHaveBeenCalled()
+  })
+
+  describe('where it fills', () => {
+    const configure = (hosts: unknown): void => {
+      ;(globalThis as Record<string, unknown>).__MUSTER_WP_LOGIN__ = {
+        username: 'admin',
+        password: 'secret',
+        autoLogin: true,
+        hosts
+      }
+    }
+    const attempt = (action?: string): { filled: boolean; submitted: boolean } => {
+      renderLoginPage({ action })
+      const submit = vi.fn()
+      ;(document.getElementById('loginform') as HTMLFormElement).submit = submit
+      runContentScript()
+      return { filled: fields().password.value !== '', submitted: submit.mock.calls.length > 0 }
+    }
+    const nothing = { filled: false, submitted: false }
+    const both = { filled: true, submitted: true }
+
+    it.each([[[]], [undefined], [['evil.test']], [['ocalhost']], [['localhost.evil.test']]])(
+      'gives nothing to a page outside the known sites: %j',
+      (hosts) => {
+        configure(hosts)
+        expect(attempt()).toEqual(nothing)
+      }
+    )
+
+    it('gives nothing to an http copy of a site that is served over https', () => {
+      configure([`https://${window.location.host}`])
+      expect(attempt()).toEqual(nothing)
+    })
+
+    it('matches a host with its port', () => {
+      configure([window.location.host])
+      expect(attempt()).toEqual(both)
+    })
+
+    it.each(['https://evil.test/wp-login.php', '//evil.test/', 'javascript:alert(1)', 'http://['])(
+      'gives nothing to a form that posts to %s',
+      (action) => {
+        configure(['localhost'])
+        expect(attempt(action)).toEqual(nothing)
+      }
+    )
+
+    it.each(['', '/wp-login.php', 'wp-login.php'])('fills a form that posts to %j', (action) => {
+      configure(['localhost'])
+      expect(attempt(action)).toEqual(both)
+    })
   })
 })
