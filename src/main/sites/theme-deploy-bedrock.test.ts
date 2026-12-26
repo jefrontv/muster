@@ -97,12 +97,12 @@ describe('resolveThemeDeployPaths remote layout', () => {
 
   it('falls back to the default remote layout for an absolute override', () => {
     const paths = resolveThemeDeployPaths(
-      config({ themeDistPath: '/tmp/prebuilt/dist' }),
+      config({ themeDistPath: `${config().site.path}/prebuilt/dist` }),
       THEME,
       BEDROCK_UNDER_WEB
     )
 
-    expect(paths.localDistPath).toBe('/tmp/prebuilt/dist')
+    expect(paths.localDistPath).toBe(`${config().site.path}/prebuilt/dist`)
     expect(paths.remoteDistParent).toBe(`public_html/web/app/themes/${THEME}/assets`)
   })
 

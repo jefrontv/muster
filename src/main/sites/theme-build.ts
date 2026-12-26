@@ -80,6 +80,8 @@ async function directoryExists(target: string): Promise<boolean> {
  *
  * An absolute override cannot be mirrored onto the server, so the remote side then keeps the
  * default `<webroot>/<contentDir>/themes/<theme>/assets/dist` layout.
+ *
+ * Both dist folders get deleted and replaced, so neither may resolve outside the site.
  */
 export function resolveThemeDeployPaths(
   config: SiteRunConfig,
@@ -92,6 +94,7 @@ export function resolveThemeDeployPaths(
   const defaultRemoteParent = path.posix.join(layout.webroot, path.posix.dirname(remoteRelative))
   const remoteZipName = `${activeTheme}_dist.zip`
   const shared = { localZipPath: path.join(config.wpDir, remoteZipName), remoteZipName }
+  assertThemeSlug(activeTheme)
   const override = themeDistPath.replaceAll('<theme>', activeTheme).replace(/\/+$/, '')
 
   if (!override) {
@@ -103,6 +106,9 @@ export function resolveThemeDeployPaths(
     }
   }
   if (path.isAbsolute(override)) {
+    if (!isStrictlyInside(path, config.site.path, override)) {
+      throw themePathOutsideSite(themeDistPath)
+    }
     return {
       localDistPath: override,
       remoteDistParent: defaultRemoteParent,
@@ -114,12 +120,44 @@ export function resolveThemeDeployPaths(
   const remoteOverride = override.startsWith('wp-content/')
     ? path.posix.join(layout.contentDir, override.slice('wp-content/'.length))
     : override
+  const localDistPath = path.join(config.wpDir, override)
+  const remoteDistPath = path.posix.join(layout.webroot, remoteOverride)
+  if (
+    !isStrictlyInside(path, config.wpDir, localDistPath) ||
+    !isStrictlyInside(path.posix, layout.webroot, remoteDistPath)
+  ) {
+    throw themePathOutsideSite(themeDistPath)
+  }
   return {
-    localDistPath: path.join(config.wpDir, override),
-    remoteDistParent: path.posix.join(layout.webroot, path.posix.dirname(remoteOverride)),
-    distBasename: path.posix.basename(override) || 'dist',
+    localDistPath,
+    remoteDistParent: path.posix.dirname(remoteDistPath),
+    distBasename: path.posix.basename(remoteDistPath),
     ...shared
   }
+}
+
+/** The parent itself does not count: a dist path equal to the site root would delete the site. */
+function isStrictlyInside(flavour: typeof path.posix, parent: string, child: string): boolean {
+  const relative = flavour.relative(parent, child)
+  return relative !== '' && !/^\.\.(?:[\\/]|$)/.test(relative) && !flavour.isAbsolute(relative)
+}
+
+/** The name comes from the remote database and lands in both paths and the zip name. */
+function assertThemeSlug(theme: string): void {
+  if (
+    theme.startsWith('/') ||
+    theme.includes('\\') ||
+    theme.split('/').some((part) => /^\.*$/.test(part))
+  ) {
+    throw new SiteRunStepError(STEP, `The server reports an unusable theme name: '${theme}'.`)
+  }
+}
+
+function themePathOutsideSite(themeDistPath: string): SiteRunStepError {
+  return new SiteRunStepError(
+    STEP,
+    `Theme dist path '${themeDistPath}' points outside the site folder. Set it to a folder inside the site. Nothing was built or uploaded.`
+  )
 }
 
 /**

@@ -152,14 +152,65 @@ describe('resolveThemeDeployPaths', () => {
     expect(paths.distBasename).toBe('build')
   })
 
+  it.each([
+    '../../../../someone',
+    'assets/../..',
+    'assets/..',
+    '.',
+    'wp-content/../../other-site/dist',
+    '/',
+    '/sites/acme',
+    '/sites/acme-other/dist',
+    '/home/someone/.ssh',
+    '<theme>/../../..'
+  ])('refuses a dist path outside the site: %s', (themeDistPath) => {
+    const resolve = (): unknown =>
+      resolveThemeDeployPaths(
+        createConfig('/sites/acme', { themeDistPath }),
+        THEME,
+        STANDARD_LAYOUT
+      )
+    // Only slashes means unset, which keeps the default folder.
+    if (themeDistPath === '/') {
+      expect(resolve).not.toThrow()
+      return
+    }
+    expect(resolve).toThrow(/points outside the site folder/)
+  })
+
+  it('refuses a path that is inside the local site but climbs out of the remote web root', () => {
+    expect(() =>
+      resolveThemeDeployPaths(
+        createConfig('/sites/acme', { themeDistPath: 'wp-content/../dist' }),
+        THEME,
+        { webroot: 'public_html', contentDir: '.' }
+      )
+    ).toThrow(/points outside the site folder/)
+  })
+
+  it.each(['../../someone', '..', '', '/etc'])('refuses the theme name %j', (theme) => {
+    expect(() =>
+      resolveThemeDeployPaths(createConfig('/sites/acme'), theme, STANDARD_LAYOUT)
+    ).toThrow(/unusable theme name/)
+  })
+
+  it('works when the web root is the login folder itself', () => {
+    const paths = resolveThemeDeployPaths(
+      createConfig('/sites/acme', { themeDistPath: 'assets/build' }),
+      THEME,
+      { webroot: '.', contentDir: 'wp-content' }
+    )
+    expect(paths.remoteDistParent).toBe('assets')
+  })
+
   it('keeps the default remote layout for an absolute override, which cannot be mirrored', () => {
     const paths = resolveThemeDeployPaths(
-      createConfig('/sites/acme', { themeDistPath: '/Volumes/build/<theme>/dist' }),
+      createConfig('/sites/acme', { themeDistPath: '/sites/acme/build/<theme>/dist' }),
       THEME,
       STANDARD_LAYOUT
     )
 
-    expect(paths.localDistPath).toBe(`/Volumes/build/${THEME}/dist`)
+    expect(paths.localDistPath).toBe(`/sites/acme/build/${THEME}/dist`)
     expect(paths.remoteDistParent).toBe(`public_html/wp-content/themes/${THEME}/assets`)
     expect(paths.distBasename).toBe('dist')
   })
