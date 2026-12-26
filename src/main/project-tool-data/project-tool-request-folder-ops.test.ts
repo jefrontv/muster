@@ -160,4 +160,37 @@ describe('request folders for agents', () => {
     expect(JSON.stringify(result)).not.toContain('hunter2')
     expect(result.from_env_file).toEqual(['webKey', 'host'])
   })
+
+  it('refuses to unmask a saved secret, alone or among other changes', async () => {
+    await run('set_request_environment', {
+      name: 'Live',
+      variables: { webKey: 'hunter2' },
+      secret_names: ['webKey']
+    })
+    await expect(
+      run('set_request_environment', {
+        name: 'Live',
+        variables: { host: 'x.test' },
+        plain_names: ['webKey', 'host']
+      })
+    ).rejects.toThrow(/webKey is a saved secret/)
+    const listed = await run('list_requests', {})
+    expect(JSON.stringify(listed)).not.toContain('hunter2')
+    expect(JSON.stringify(listed)).not.toContain('x.test')
+  })
+
+  it('lets a secret turn plain when the agent supplies the new value', async () => {
+    await run('set_request_environment', {
+      name: 'Live',
+      variables: { host: 'old-secret' },
+      secret_names: ['host']
+    })
+    const result = await run('set_request_environment', {
+      name: 'Live',
+      variables: { host: 'x.test' },
+      plain_names: ['host']
+    })
+    expect(JSON.stringify(result)).toContain('x.test')
+    expect(JSON.stringify(result)).not.toContain('old-secret')
+  })
 })

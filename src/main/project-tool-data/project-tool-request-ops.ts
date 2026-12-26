@@ -266,6 +266,19 @@ export function setRequestEnvironment(ctx: AgentContext, args: AgentArgs): unkno
     delete variables[name]
   }
   const secrets = secretVariableNames(existing?.secretNames)
+  // Why: plain values are readable by the agent, so a stored secret stays masked unless replaced.
+  const unmasked = update.notSecret.filter(
+    (name) =>
+      secrets.has(name) &&
+      Object.hasOwn(variables, name) &&
+      !Object.hasOwn(update.variables, name) &&
+      !Object.hasOwn(update.fileValues, name)
+  )
+  if (unmasked.length > 0) {
+    throw new ProjectToolAgentInputError(
+      `${unmasked.join(', ')} is a saved secret, so it stays masked. Send a new value for it in the same call, or ask the user to unmask it in Requests. Nothing was changed.`
+    )
+  }
   for (const name of update.secret) {
     secrets.add(name)
   }

@@ -81,7 +81,7 @@ export const SITE_MCP_REQUEST_TOOLS: readonly SiteMcpTool[] = [
   {
     name: 'set_request_environment',
     description:
-      'Create or update a Requests environment by name. variables merge in; secret_names are masked and encrypted. from_env_file reads values from a .env file in cwd without showing them (secret unless in plain_names).',
+      'Create or update a Requests environment by name. variables merge in; secret_names are masked and encrypted. from_env_file reads values from a .env file in cwd without showing them (secret unless in plain_names). A saved secret stays masked unless you send a new value.',
     inputSchema: objectSchema(
       {
         name: { type: 'string' },
