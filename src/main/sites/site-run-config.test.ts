@@ -9,7 +9,9 @@ vi.mock('./ddev-site-control', () => ({}))
 vi.mock('./local-stack-provider', () => ({ providerFor: vi.fn() }))
 vi.mock('./site-secret-store', () => ({ getSiteSecret: vi.fn() }))
 
-const { resolveSiteWpDir } = await import('./site-run-config')
+const { buildSiteRunConfig, resolveSiteWpDir } = await import('./site-run-config')
+const { getSiteSecret } = await import('./site-secret-store')
+const { providerFor } = await import('./local-stack-provider')
 
 let root: string
 
@@ -51,5 +53,27 @@ describe('resolveSiteWpDir', () => {
   it('keeps the saved subpath when no WordPress exists yet', () => {
     expect(resolveSiteWpDir(site('app/public'))).toBe(path.join(root, 'app', 'public'))
     expect(resolveSiteWpDir(site(''))).toBe(root)
+  })
+})
+
+describe('buildSiteRunConfig stored SSH password', () => {
+  const build = () => {
+    vi.mocked(providerFor).mockReturnValue({
+      credentials: async () => null
+    } as unknown as ReturnType<typeof providerFor>)
+    return buildSiteRunConfig(
+      { ...site(''), id: 's1', environments: { main: {} } } as unknown as Site,
+      'main',
+      'deploy'
+    )
+  }
+
+  it('marks a password that cannot be decrypted, unlike one that was never saved', async () => {
+    vi.mocked(getSiteSecret).mockImplementation(() => {
+      throw new Error('keychain denied')
+    })
+    expect(await build()).toMatchObject({ sshPassword: '', sshPasswordUnreadable: true })
+    vi.mocked(getSiteSecret).mockImplementation(() => null)
+    expect(await build()).not.toHaveProperty('sshPasswordUnreadable')
   })
 })

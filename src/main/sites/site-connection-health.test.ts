@@ -155,6 +155,18 @@ describe('checkSiteConnection failure classification', () => {
     expect(checkNames(report.checks)).not.toContain('remote-db-credentials')
   })
 
+  it('does not open a connection when the stored SSH password cannot be decrypted', async () => {
+    const openSession = vi.fn()
+    const report = await checkSiteConnection({
+      config: { ...createToolConfig(wpDir), sshPassword: '', sshPasswordUnreadable: true },
+      openSession,
+      includeLiveSite: false,
+      checkLocalDatabase: async () => undefined
+    })
+    expect(openSession).not.toHaveBeenCalled()
+    expect(report).toMatchObject({ ok: false, failure: 'missing-credentials' })
+  })
+
   it('does not open a connection at all when the environment has no host', async () => {
     let opened = false
     const config = createToolConfig(wpDir, { environment: { hostname: '', username: '' } })

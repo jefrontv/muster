@@ -42,6 +42,18 @@ export type SiteSshTransport = {
   disconnect: () => Promise<void>
 }
 
+/** Why: logging in without it would offer the agent's keys, and the rejection locks the environment. */
+export function refusesUnreadableSshPassword(config: SiteRunConfig): boolean {
+  return config.sshPasswordUnreadable === true && config.environment.sshUseAgent !== true
+}
+
+export function unreadableSshPasswordMessage(environmentName: string): string {
+  return (
+    `Muster could not decrypt the SSH password stored for "${environmentName}", so it did not try to log in. ` +
+    'Restart Muster and allow keychain access, or enter the password again.'
+  )
+}
+
 /** Connects to the environment with its stored password and returns a session bound to `signal`. */
 export async function createSiteSshSession(
   config: SiteRunConfig,
@@ -54,6 +66,12 @@ export async function createSiteSshSession(
     throw new SiteRunStepError(
       SITE_SSH_CONNECT_STEP,
       `Environment "${config.environmentName}" is missing an SSH hostname or username.`
+    )
+  }
+  if (refusesUnreadableSshPassword(config)) {
+    throw new SiteRunStepError(
+      SITE_SSH_CONNECT_STEP,
+      unreadableSshPasswordMessage(config.environmentName)
     )
   }
   // Before any socket: a locked environment must cost the server zero login attempts.

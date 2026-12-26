@@ -108,6 +108,8 @@ export type SiteRunConfig = {
   /** Absolute path to the WordPress root: site.path joined with site.localWpRoot. */
   wpDir: string
   sshPassword: string
+  /** A password is stored but could not be decrypted, so `sshPassword` is empty. */
+  sshPasswordUnreadable?: true
   dbPassword: string
   /**
    * The schema the local stack owns for this site, when the stack names it rather than

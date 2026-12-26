@@ -110,3 +110,31 @@ describe('createSiteSshSession lock gate', () => {
     await session.close()
   })
 })
+
+describe('createSiteSshSession with an unreadable password', () => {
+  const openWith = (sshUseAgent: boolean) => {
+    const base = config()
+    return createSiteSshSession(
+      {
+        ...base,
+        environment: { ...base.environment, sshUseAgent },
+        sshPassword: '',
+        sshPasswordUnreadable: true
+      },
+      new AbortController().signal,
+      locks
+    )
+  }
+
+  it('refuses before any connection and records no lock', async () => {
+    await expect(openWith(false)).rejects.toThrow(/could not decrypt the SSH password/)
+    expect(constructed).not.toHaveBeenCalled()
+    expect(locks.getLiveLock('site-1', 'production', config().environment)).toBeNull()
+  })
+
+  it('still connects when the environment signs in with the SSH agent', async () => {
+    connect.mockResolvedValueOnce(undefined)
+    await openWith(true)
+    expect(connect).toHaveBeenCalledTimes(1)
+  })
+})

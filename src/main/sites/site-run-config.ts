@@ -56,6 +56,7 @@ export async function buildSiteRunConfig(
       `Site '${site.displayName}' has no environment named '${environmentName}'.`
     )
   }
+  const ssh = readSecret(site.id, environmentName, 'ssh')
   const config: SiteRunConfig = {
     site,
     environmentName,
@@ -64,8 +65,9 @@ export async function buildSiteRunConfig(
     wpDir: resolveSiteWpDir(site),
     // A missing secret is not an error here: a local-only run needs neither, and the pipeline
     // fails with a precise message at the step that actually needs one.
-    sshPassword: readSecret(site.id, environmentName, 'ssh'),
-    dbPassword: readSecret(site.id, environmentName, 'db')
+    sshPassword: ssh.value,
+    ...(ssh.unreadable ? { sshPasswordUnreadable: true as const } : {}),
+    dbPassword: readSecret(site.id, environmentName, 'db').value
   }
   return applyStackCredentials(config)
 }
@@ -104,12 +106,14 @@ async function applyStackCredentials(config: SiteRunConfig): Promise<SiteRunConf
   }
 }
 
-function readSecret(siteId: string, environmentName: string, kind: 'ssh' | 'db'): string {
+type StoredSecret = { value: string; unreadable: boolean }
+
+function readSecret(siteId: string, environmentName: string, kind: 'ssh' | 'db'): StoredSecret {
   try {
-    return getSiteSecret(siteId, environmentName, kind) ?? ''
+    return { value: getSiteSecret(siteId, environmentName, kind) ?? '', unreadable: false }
   } catch {
     // A decrypt failure (denied keychain prompt, app re-signed) must not abort config building;
-    // the run reports it as a missing credential where it is used.
-    return ''
+    // a local-only run needs no SSH, and a login is refused in createSiteSshSession.
+    return { value: '', unreadable: true }
   }
 }

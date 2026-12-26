@@ -24,6 +24,7 @@ import {
   type SiteRunConfig,
   type SiteSshSession
 } from './pipeline-contract'
+import { refusesUnreadableSshPassword, unreadableSshPasswordMessage } from './site-ssh-session'
 import { normalizeLiveSiteUrl, probeLiveSite, probeTlsCertificate } from './site-http-probe'
 import { readRemoteDbCredentials, type RemoteDbCredentials } from './wp-config-reader'
 
@@ -68,6 +69,15 @@ export async function checkSiteConnection(
       check: 'ssh-connect',
       outcome: 'failed',
       detail: `Environment "${config.environmentName}" has no SSH hostname or username.`
+    })
+    return report(config.environmentName, checks, 'missing-credentials')
+  }
+
+  if (refusesUnreadableSshPassword(config)) {
+    checks.push({
+      check: 'ssh-connect',
+      outcome: 'failed',
+      detail: unreadableSshPasswordMessage(config.environmentName)
     })
     return report(config.environmentName, checks, 'missing-credentials')
   }
