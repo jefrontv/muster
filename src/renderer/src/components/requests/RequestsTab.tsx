@@ -125,6 +125,7 @@ export default function RequestsTab({
     savedLoaded: savedRequests.loaded,
     variables,
     historyVariables,
+    unreadableSecrets: environment?.unreadableSecrets,
     onResponse: applyCaptures
   })
   const { draft, setDraft } = tab

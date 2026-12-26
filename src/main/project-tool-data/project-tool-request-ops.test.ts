@@ -170,3 +170,21 @@ describe('list_requests', () => {
     expect(one.body).toEqual({ raw: 'hi', content_type: 'text/plain' })
   })
 })
+
+describe('unreadable secrets', () => {
+  it('refuses to send a request that needs one, and sends one that does not', async () => {
+    data.save(PROJECT, 'request-environments', {
+      projectId: PROJECT,
+      name: 'Local',
+      variables: { token: '' },
+      secretNames: ['token'],
+      unreadableSecrets: ['token']
+    })
+    const base = { method: 'GET', environment: 'Local', send: true }
+    const refused = await run('open_request', { ...base, url: 'https://site.test/?t={{token}}' })
+    expect(refused.send_error).toContain('could not decrypt token')
+    expect(sends).toHaveLength(0)
+    await run('open_request', { ...base, url: 'https://site.test/' })
+    expect(sends).toHaveLength(1)
+  })
+})

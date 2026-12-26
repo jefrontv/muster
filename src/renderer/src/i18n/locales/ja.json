@@ -15811,6 +15811,9 @@
           "header": "ヘッダー",
           "capture": "キャプチャ"
         },
+        "useRequestTab": {
+          "unreadableSecrets": "送信していません: Muster は {{value0}} を復号できませんでした。Muster を再起動してキーチェーンへのアクセスを許可するか、値を入力し直してください。"
+        },
         "RequestEnvironmentPicker": {
           "untitled": "環境",
           "label": "環境",

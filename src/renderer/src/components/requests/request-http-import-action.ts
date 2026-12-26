@@ -30,7 +30,7 @@ async function importVariables(
   const current = environment?.variables ?? {}
   const next = { ...current }
   for (const [name, value] of filled) {
-    if (!next[name]) {
+    if (!next[name] && !environment?.unreadableSecrets?.includes(name)) {
       next[name] = value
     }
   }

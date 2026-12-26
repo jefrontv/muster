@@ -9,39 +9,75 @@ export type StringCipher = {
 
 const PREFIX = 'enc:v1:'
 
-function mapSecrets(
-  environment: RequestEnvironment,
-  map: (value: string) => string
-): RequestEnvironment {
-  if (!environment.secretNames?.length || !environment.variables) {
-    return environment
-  }
-  const variables = { ...environment.variables }
-  for (const name of environment.secretNames) {
-    if (typeof variables[name] === 'string' && variables[name] !== '') {
-      variables[name] = map(variables[name])
+export function createRequestEnvironmentCodec(cipher: StringCipher) {
+  // Why: sticky until relaunch, so a save after the keychain recovers can't store the blank it was shown.
+  const unreadable = new Set<string>()
+
+  function decrypt(stored: string): string | null {
+    if (unreadable.has(stored)) {
+      return null
+    }
+    try {
+      return cipher.decrypt(Buffer.from(stored.slice(PREFIX.length), 'base64'))
+    } catch {
+      unreadable.add(stored)
+      return null
     }
   }
-  return { ...environment, variables }
-}
 
-export function createRequestEnvironmentCodec(cipher: StringCipher) {
   return {
-    // Why: without a keychain (some Linux setups) values stay plaintext rather than being lost.
-    encode: (environment: RequestEnvironment): RequestEnvironment =>
-      cipher.available()
-        ? mapSecrets(environment, (value) => PREFIX + cipher.encrypt(value).toString('base64'))
-        : environment,
-    decode: (environment: RequestEnvironment): RequestEnvironment =>
-      mapSecrets(environment, (value) => {
-        if (!value.startsWith(PREFIX)) {
-          return value
+    /** `stored` is the record on disk; its unreadable ciphertext outlives a blank value. */
+    encode: (environment: RequestEnvironment, stored?: RequestEnvironment): RequestEnvironment => {
+      const { unreadableSecrets: _, ...record } = environment
+      if (!record.variables) {
+        return record
+      }
+      const variables = { ...record.variables }
+      const secretNames = new Set(record.secretNames ?? [])
+      // Why: without a keychain (some Linux setups) values stay plaintext rather than being lost.
+      const available = secretNames.size > 0 && cipher.available()
+      for (const [name, value] of Object.entries(variables)) {
+        const previous = stored?.variables?.[name]
+        if (
+          value === '' &&
+          stored?.secretNames?.includes(name) &&
+          previous?.startsWith(PREFIX) &&
+          decrypt(previous) === null
+        ) {
+          variables[name] = previous
+          secretNames.add(name)
+        } else if (available && value !== '' && secretNames.has(name)) {
+          variables[name] = PREFIX + cipher.encrypt(value).toString('base64')
         }
-        try {
-          return cipher.decrypt(Buffer.from(value.slice(PREFIX.length), 'base64'))
-        } catch {
-          return ''
+      }
+      return {
+        ...record,
+        variables,
+        ...(secretNames.size > 0 ? { secretNames: [...secretNames] } : {})
+      }
+    },
+    decode: (environment: RequestEnvironment): RequestEnvironment => {
+      if (!environment.secretNames?.length || !environment.variables) {
+        return environment
+      }
+      const variables = { ...environment.variables }
+      const unreadableSecrets: string[] = []
+      for (const name of environment.secretNames) {
+        const value = variables[name]
+        if (typeof value !== 'string' || !value.startsWith(PREFIX)) {
+          continue
         }
-      })
+        const plain = decrypt(value)
+        variables[name] = plain ?? ''
+        if (plain === null) {
+          unreadableSecrets.push(name)
+        }
+      }
+      return {
+        ...environment,
+        variables,
+        ...(unreadableSecrets.length > 0 ? { unreadableSecrets } : {})
+      }
+    }
   }
 }

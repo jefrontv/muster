@@ -2,7 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { translate } from '@/i18n/i18n'
 import { buildRequestMessage } from '../../../../shared/request-message'
+import { unreadableSecretsUsed } from '../../../../shared/request-secret-variables'
 import { applyRequestVariables } from '../../../../shared/request-variables'
 import type { RequestSendResult, SavedRequest } from '../../../../shared/requests-types'
 import {
@@ -29,6 +31,7 @@ type Args = {
   variables: Readonly<Record<string, string>>
   /** The variables without secrets, so history keeps their placeholders. */
   historyVariables: Readonly<Record<string, string>>
+  unreadableSecrets?: readonly string[]
   /** Runs after every send, e.g. to apply the request's captures. */
   onResponse?: (result: RequestSendResult, draft: RequestDraft) => void
 }
@@ -64,6 +67,8 @@ export function useRequestTab(args: Args) {
   draftRef.current = draft
   const variablesRef = useRef(args.variables)
   variablesRef.current = args.variables
+  const unreadableSecretsRef = useRef(args.unreadableSecrets)
+  unreadableSecretsRef.current = args.unreadableSecrets
   const historyVariablesRef = useRef(args.historyVariables)
   historyVariablesRef.current = args.historyVariables
   const onResponseRef = useRef(args.onResponse)
@@ -123,6 +128,16 @@ export function useRequestTab(args: Args) {
     setSending(true)
     let result: RequestSendResult
     try {
+      const unreadable = unreadableSecretsUsed(draftParts(current), unreadableSecretsRef.current)
+      if (unreadable.length > 0) {
+        throw new Error(
+          translate(
+            'auto.components.requests.useRequestTab.unreadableSecrets',
+            'Not sent: Muster could not decrypt {{value0}}. Restart Muster and allow keychain access, or enter the value again.',
+            { value0: unreadable.join(', ') }
+          )
+        )
+      }
       result = await window.api.requests.send({
         sendId,
         worktreeId,

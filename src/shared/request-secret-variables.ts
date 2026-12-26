@@ -1,4 +1,6 @@
 // Secret environment values stay out of the UI, history and exports; only the send uses them.
+import { requestVariableNames, type RequestVariableParts } from './request-variables'
+
 export const SECRET_VARIABLE_MASK = '••••••'
 
 export function secretVariableNames(secretNames: readonly string[] | undefined): Set<string> {
@@ -20,4 +22,14 @@ export function hideSecretVariables(
     }
   }
   return result
+}
+
+/** Unreadable secrets this request would send as blanks. */
+export function unreadableSecretsUsed(
+  request: RequestVariableParts,
+  unreadable: readonly string[] | undefined
+): string[] {
+  return unreadable?.length
+    ? requestVariableNames(request).filter((name) => unreadable.includes(name))
+    : []
 }

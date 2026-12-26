@@ -3,13 +3,18 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mocks = vi.hoisted(() => ({ dir: '', encryption: true }))
+const mocks = vi.hoisted(() => ({ dir: '', encryption: true, locked: false }))
 
 vi.mock('electron', () => ({
   safeStorage: {
     isEncryptionAvailable: () => mocks.encryption,
     encryptString: (value: string) => Buffer.from(`enc:${value}`),
-    decryptString: (value: Buffer) => value.toString().replace(/^enc:/, '')
+    decryptString: (value: Buffer) => {
+      if (mocks.locked) {
+        throw new Error('locked')
+      }
+      return value.toString().replace(/^enc:/, '')
+    }
   }
 }))
 vi.mock('../persistence', () => ({ getCanonicalUserDataPath: () => mocks.dir }))
@@ -27,6 +32,7 @@ const file = (): string =>
 beforeEach(() => {
   mocks.dir = mkdtempSync(path.join(tmpdir(), 'bots-credentials-'))
   mocks.encryption = true
+  mocks.locked = false
 })
 
 afterEach(() => {
@@ -62,5 +68,16 @@ describe('bots credentials', () => {
     mocks.encryption = false
     expect(() => writeBotsCredentialEnv({ COMPOSIO_API_KEY: 'ak_1' })).toThrow(/Secure storage/)
     expect(existsSync(file())).toBe(false)
+  })
+
+  it('refuses to save over keys it cannot read', () => {
+    writeBotsCredentialEnv({ COMPOSIO_API_KEY: 'ak_1', OMB_GROQ_API_KEY: 'gsk_2' })
+    const before = readFileSync(file(), 'utf8')
+    mocks.locked = true
+    expect(readBotsCredentialEnv()).toEqual({})
+    expect(() => writeBotsCredentialEnv({ COMPOSIO_API_KEY: 'ak_new' })).toThrow(/could not read/)
+    expect(readFileSync(file(), 'utf8')).toBe(before)
+    mocks.locked = false
+    expect(readBotsCredentialEnv()).toEqual({ COMPOSIO_API_KEY: 'ak_1', OMB_GROQ_API_KEY: 'gsk_2' })
   })
 })

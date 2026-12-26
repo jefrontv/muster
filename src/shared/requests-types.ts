@@ -85,6 +85,8 @@ export type RequestEnvironment = {
   variables: Record<string, string>
   /** Variables whose values are masked in the UI, kept out of history and encrypted on disk. */
   secretNames?: string[]
+  /** Set on read, never stored: secrets the keychain would not decrypt. Their value reads as ''. */
+  unreadableSecrets?: string[]
 }
 
 export type RequestSendResult = {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ProjectToolDataChange } from '../../shared/project-tool-data-types'
 import type { LighthouseNote } from '../../shared/lighthouse-types'
 import type { RequestHistoryEntry } from '../../shared/requests-types'
+import { createRequestEnvironmentCodec } from '../requests/request-environment-secrets'
 import { createProjectToolDataStore, ProjectToolDataError } from './project-tool-data-store'
 
 const PROJECT = 'repo:repo-1'
@@ -165,6 +166,56 @@ describe('project tool data store codecs', () => {
       expect(onDisk).toContain('stored')
       expect(onDisk).not.toContain('plain')
       expect(store.get(PROJECT, 'request-environments', 'env-1')?.variables.TOKEN).toBe('plain')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('keeps unreadable secrets of every environment when one is saved', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ptd-locked-'))
+    let locked = false
+    const open = () =>
+      createProjectToolDataStore({
+        rootDir: dir,
+        codecs: {
+          'request-environments': createRequestEnvironmentCodec({
+            available: () => true,
+            encrypt: (text) => Buffer.from(`c:${text}`),
+            decrypt: (data) => {
+              if (locked) {
+                throw new Error('locked')
+              }
+              return data.toString().slice(2)
+            }
+          })
+        }
+      })
+    const env = (id: string) => ({
+      id,
+      projectId: PROJECT,
+      name: id,
+      variables: { TOKEN: `secret-${id}` },
+      secretNames: ['TOKEN']
+    })
+    try {
+      open().save(PROJECT, 'request-environments', env('a'))
+      open().save(PROJECT, 'request-environments', env('b'))
+      locked = true
+      const store = open()
+      const [a] = store.list(PROJECT, 'request-environments')
+      store.save(PROJECT, 'request-environments', { ...a, name: 'renamed' })
+      const projectDir = readdirSync(dir)[0]
+      const onDisk = readFileSync(join(dir, projectDir, 'request-environments.json'), 'utf-8')
+      expect(onDisk).not.toContain('unreadableSecrets')
+      locked = false
+      expect(
+        open()
+          .list(PROJECT, 'request-environments')
+          .map((e) => [e.name, e.variables.TOKEN])
+      ).toEqual([
+        ['renamed', 'secret-a'],
+        ['b', 'secret-b']
+      ])
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

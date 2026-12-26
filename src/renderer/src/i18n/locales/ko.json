@@ -15811,6 +15811,9 @@
           "header": "헤더",
           "capture": "캡처"
         },
+        "useRequestTab": {
+          "unreadableSecrets": "전송하지 않음: Muster가 {{value0}}을(를) 복호화하지 못했습니다. Muster를 다시 시작하고 키체인 접근을 허용하거나 값을 다시 입력하세요."
+        },
         "RequestEnvironmentPicker": {
           "untitled": "환경",
           "label": "환경",

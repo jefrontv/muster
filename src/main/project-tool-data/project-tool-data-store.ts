@@ -28,7 +28,11 @@ type CollectionFile<C extends ProjectToolDataCollection> = {
 }
 
 type Codec<C extends ProjectToolDataCollection> = {
-  encode: (record: ProjectToolDataRecordMap[C]) => ProjectToolDataRecordMap[C]
+  /** `stored` is the same record as it is on disk now, if there is one. */
+  encode: (
+    record: ProjectToolDataRecordMap[C],
+    stored?: ProjectToolDataRecordMap[C]
+  ) => ProjectToolDataRecordMap[C]
   decode: (record: ProjectToolDataRecordMap[C]) => ProjectToolDataRecordMap[C]
 }
 
@@ -87,7 +91,7 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs
     return join(projectDir(projectId), `${collection}.json`)
   }
 
-  function readRecords<C extends ProjectToolDataCollection>(
+  function readStoredRecords<C extends ProjectToolDataCollection>(
     projectId: string,
     collection: C
   ): ProjectToolDataRecordMap[C][] {
@@ -95,11 +99,8 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs
       const parsed = JSON.parse(
         readFileSync(collectionFile(projectId, collection), 'utf-8')
       ) as CollectionFile<C>
-      const codec = codecs[collection] as Codec<C> | undefined
       return Array.isArray(parsed?.records)
-        ? parsed.records
-            .filter((record) => isProjectToolDataRecordId(record?.id))
-            .map((record) => (codec ? codec.decode(record) : record))
+        ? parsed.records.filter((record) => isProjectToolDataRecordId(record?.id))
         : []
     } catch (error) {
       if (error instanceof ProjectToolDataError) {
@@ -109,6 +110,15 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs
     }
   }
 
+  function readRecords<C extends ProjectToolDataCollection>(
+    projectId: string,
+    collection: C
+  ): ProjectToolDataRecordMap[C][] {
+    const codec = codecs[collection] as Codec<C> | undefined
+    const stored = readStoredRecords(projectId, collection)
+    return codec ? stored.map((record) => codec.decode(record)) : stored
+  }
+
   function writeRecords<C extends ProjectToolDataCollection>(
     projectId: string,
     collection: C,
@@ -116,6 +126,9 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs
   ): void {
     const dir = projectDir(projectId)
     const codec = codecs[collection] as Codec<C> | undefined
+    const stored = new Map(
+      codec ? readStoredRecords(projectId, collection).map((record) => [record.id, record]) : []
+    )
     // The key file lets a person map a hashed folder back to its project.
     writeAtomic(join(dir, 'project.json'), JSON.stringify({ projectId }, null, 2))
     writeAtomic(
@@ -123,7 +136,9 @@ export function createProjectToolDataStore({ rootDir, newId = randomUUID, codecs
       JSON.stringify(
         {
           version: 1,
-          records: codec ? records.map((record) => codec.encode(record)) : records
+          records: codec
+            ? records.map((record) => codec.encode(record, stored.get(record.id)))
+            : records
         } satisfies CollectionFile<C>,
         null,
         2

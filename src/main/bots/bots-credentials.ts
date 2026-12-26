@@ -20,6 +20,16 @@ export class BotsCredentialStoreUnavailableError extends Error {
   }
 }
 
+export class BotsCredentialsUnreadableError extends Error {
+  constructor(file: string) {
+    super(
+      'Muster could not read the saved Bots keys, so nothing was changed. Restart Muster and allow ' +
+        `keychain access. If that does not help, delete ${file} and enter every key again.`
+    )
+    this.name = 'BotsCredentialsUnreadableError'
+  }
+}
+
 function credentialPath(): string {
   return path.join(getCanonicalUserDataPath(), 'integration-secrets', FILE_NAME)
 }
@@ -28,18 +38,32 @@ export function isBotsCredentialEnvName(name: string): boolean {
   return CREDENTIAL_ENV_NAME.test(name)
 }
 
-/** The stored keys as env; empty when nothing is saved or the keychain refuses the file. */
+/** The stored keys as env; empty when none are saved, or (logged) when they cannot be read. */
 export function readBotsCredentialEnv(): Record<string, string> {
+  try {
+    return loadBotsCredentialEnv()
+  } catch (error) {
+    console.warn('[bots] stored keys could not be read:', error)
+    return {}
+  }
+}
+
+/** Throws BotsCredentialsUnreadableError when keys are saved but cannot be read. */
+function loadBotsCredentialEnv(): Record<string, string> {
+  const file = credentialPath()
   let stored: Buffer
   try {
-    stored = Buffer.from(readFileSync(credentialPath(), 'utf8'), 'base64')
-  } catch {
-    return {}
+    stored = Buffer.from(readFileSync(file, 'utf8'), 'base64')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return {}
+    }
+    throw new BotsCredentialsUnreadableError(file)
   }
   try {
     const parsed: unknown = JSON.parse(safeStorage.decryptString(stored))
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return {}
+      throw new Error('unexpected contents')
     }
     return Object.fromEntries(
       Object.entries(parsed).filter(
@@ -47,15 +71,14 @@ export function readBotsCredentialEnv(): Record<string, string> {
           isBotsCredentialEnvName(entry[0]) && typeof entry[1] === 'string' && entry[1].length > 0
       )
     )
-  } catch (error) {
-    console.warn('[bots] stored keys could not be read:', error)
-    return {}
+  } catch {
+    throw new BotsCredentialsUnreadableError(file)
   }
 }
 
 /** Merges updates in; an empty value removes that key. Unknown names are ignored. */
 export function writeBotsCredentialEnv(updates: Record<string, string>): void {
-  const next = readBotsCredentialEnv()
+  const next = loadBotsCredentialEnv()
   let changed = false
   for (const [name, raw] of Object.entries(updates)) {
     if (!isBotsCredentialEnvName(name) || typeof raw !== 'string') {

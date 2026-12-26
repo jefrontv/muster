@@ -15811,6 +15811,9 @@
           "header": "请求头",
           "capture": "捕获"
         },
+        "useRequestTab": {
+          "unreadableSecrets": "未发送：Muster 无法解密 {{value0}}。请重启 Muster 并允许访问钥匙串，或重新输入该值。"
+        },
         "RequestEnvironmentPicker": {
           "untitled": "环境",
           "label": "环境",

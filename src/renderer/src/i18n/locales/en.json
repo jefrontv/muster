@@ -15834,6 +15834,9 @@
           "header": "Header",
           "capture": "Capture"
         },
+        "useRequestTab": {
+          "unreadableSecrets": "Not sent: Muster could not decrypt {{value0}}. Restart Muster and allow keychain access, or enter the value again."
+        },
         "RequestEnvironmentPicker": {
           "untitled": "Environment",
           "label": "Environment",

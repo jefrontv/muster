@@ -8,7 +8,8 @@ import {
 import {
   hideSecretVariables,
   SECRET_VARIABLE_MASK,
-  secretVariableNames
+  secretVariableNames,
+  unreadableSecretsUsed
 } from '../../shared/request-secret-variables'
 import { applyRequestVariables, unresolvedRequestVariables } from '../../shared/request-variables'
 import type {
@@ -78,7 +79,8 @@ function describeEnvironment(environment: RequestEnvironment): Record<string, un
     environment_id: environment.id,
     name: environment.name,
     variables: hideSecretVariables(environment.variables, secrets, SECRET_VARIABLE_MASK),
-    secret: [...secrets]
+    secret: [...secrets],
+    ...(environment.unreadableSecrets ? { unreadable: environment.unreadableSecrets } : {})
   }
 }
 
@@ -128,6 +130,12 @@ async function sendForAgent(
     headers: draft.headers,
     queryParams: draft.queryParams,
     body: draft.body
+  }
+  const unreadable = unreadableSecretsUsed(parts, environment?.unreadableSecrets)
+  if (unreadable.length > 0) {
+    return {
+      error: `Not sent: Muster could not decrypt ${unreadable.join(', ')}. Restart Muster and allow keychain access, or set the value again.`
+    }
   }
   const publicVariables = hideSecretVariables(
     variables,

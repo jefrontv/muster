@@ -15811,6 +15811,9 @@
           "header": "Encabezado",
           "capture": "Capturar"
         },
+        "useRequestTab": {
+          "unreadableSecrets": "No enviada: Muster no pudo descifrar {{value0}}. Reinicia Muster y permite el acceso al llavero, o vuelve a introducir el valor."
+        },
         "RequestEnvironmentPicker": {
           "untitled": "Entorno",
           "label": "Entorno",
