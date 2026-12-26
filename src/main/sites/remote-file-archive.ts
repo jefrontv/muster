@@ -16,6 +16,7 @@ import {
   SiteRunStepError,
   type SiteSshSession
 } from './pipeline-contract'
+import { withRemotePrivateDirectory } from './remote-private-directory'
 
 export const BASE_ARCHIVE_NAME = 'base.zip'
 
@@ -98,15 +99,20 @@ export function findPrunedFiles(
  * huge uploads/ costs essentially nothing. `zip -@` reads the surviving file list from stdin.
  *
  * `pruneDirs` must be non-empty: `find . \( \) -prune` is a syntax error.
+ *
+ * The output folder is resolved before the `cd`, since it is usually relative to the login folder.
  */
 export function buildPruneZipCommand(
   workDir: string,
-  zipName: string,
+  output: { directory: string; name: string },
   pruneDirs: string[],
   excludeGlobs: string[]
 ): string {
   const select = `${findPrunedFiles(pruneDirs, excludeGlobs)} -print`
-  return `cd ${quoteShellArgument(workDir)} && ${select} | zip -q ${quoteShellArgument(zipName)} -@`
+  return (
+    `muster_out=$(cd ${quoteShellArgument(output.directory)} && pwd) && ` +
+    `cd ${quoteShellArgument(workDir)} && ${select} | zip -q "$muster_out"/${quoteShellArgument(output.name)} -@`
+  )
 }
 
 export type PulledSiteArchives = {
@@ -120,8 +126,9 @@ export type PulledSiteArchives = {
 type ArchivePull = {
   step: string
   label: string
-  /** Also where the zip is written, so the remote path is workDir/archiveName. */
   workDir: string
+  /** Decides where the private folder may go; the zip holds wp-config.php, so never in the web root. */
+  siteRoot: string
   archiveName: string
   localArchivePath: string
   pruneDirs: string[]
@@ -141,8 +148,10 @@ export async function pullRemoteFileArchives(
   const baseArchivePath = path.join(config.wpDir, BASE_ARCHIVE_NAME)
   const contentArchivePath = path.join(config.wpDir, contentArchiveName)
 
+  const siteRoot = layout.webroot
   await createAndDownloadArchive(context, session, {
     step: 'pull-base-archive',
+    siteRoot,
     label: BASE_ARCHIVE_NAME,
     workDir: trees.base.workDir,
     archiveName: BASE_ARCHIVE_NAME,
@@ -155,6 +164,7 @@ export async function pullRemoteFileArchives(
 
   await createAndDownloadArchive(context, session, {
     step: 'pull-content-archive',
+    siteRoot,
     label: contentArchiveName,
     workDir: trees.content.workDir,
     archiveName: contentArchiveName,
@@ -171,30 +181,32 @@ async function createAndDownloadArchive(
   session: SiteSshSession,
   pull: ArchivePull
 ): Promise<void> {
-  const remoteArchivePath = `${pull.workDir}/${pull.archiveName}`
   context.status(`Creating ${pull.label}…`)
-  const command = buildPruneZipCommand(
-    pull.workDir,
-    pull.archiveName,
-    pull.pruneDirs,
-    pull.excludeGlobs
+  await withRemotePrivateDirectory(
+    session,
+    { siteRoot: pull.siteRoot, step: pull.step, files: [pull.archiveName] },
+    async (directory) => {
+      const command = buildPruneZipCommand(
+        pull.workDir,
+        { directory, name: pull.archiveName },
+        pull.pruneDirs,
+        pull.excludeGlobs
+      )
+      const created = await session.exec(command, { timeoutMs: REMOTE_ZIP_TIMEOUT_MS })
+      if (created.code !== 0) {
+        throw new SiteRunStepError(
+          pull.step,
+          `Error creating ${pull.label}: ${created.stderr.trim() || `zip exited ${created.code}`}`
+        )
+      }
+      context.status(`Downloading ${pull.label}…`)
+      await session.download(
+        `${directory}/${pull.archiveName}`,
+        pull.localArchivePath,
+        (transferred, total) => {
+          context.progress({ label: `Downloading ${pull.label}`, transferred, total })
+        }
+      )
+    }
   )
-  const created = await session.exec(command, { timeoutMs: REMOTE_ZIP_TIMEOUT_MS })
-  if (created.code !== 0) {
-    throw new SiteRunStepError(
-      pull.step,
-      `Error creating ${pull.label}: ${created.stderr.trim() || `zip exited ${created.code}`}`
-    )
-  }
-
-  // The remote zip goes away even when the download fails or is cancelled — otherwise a broken
-  // run leaves a multi-hundred-MB file sitting in the customer's webroot.
-  try {
-    context.status(`Downloading ${pull.label}…`)
-    await session.download(remoteArchivePath, pull.localArchivePath, (transferred, total) => {
-      context.progress({ label: `Downloading ${pull.label}`, transferred, total })
-    })
-  } finally {
-    await session.removeRemoteFile(remoteArchivePath)
-  }
 }

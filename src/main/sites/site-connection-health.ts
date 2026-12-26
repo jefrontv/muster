@@ -24,12 +24,13 @@ import {
   type SiteRunConfig,
   type SiteSshSession
 } from './pipeline-contract'
+import { withRemotePrivateDirectory } from './remote-private-directory'
 import { refusesUnreadableSshPassword, unreadableSshPasswordMessage } from './site-ssh-session'
 import { normalizeLiveSiteUrl, probeLiveSite, probeTlsCertificate } from './site-http-probe'
 import { readRemoteDbCredentials, type RemoteDbCredentials } from './wp-config-reader'
 
 const PROBE_TIMEOUT_MS = 15_000
-const REMOTE_OPTION_FILENAME = '.muster-healthcheck.cnf'
+const REMOTE_OPTION_FILENAME = 'mysql.cnf'
 /** Above this, the server is close enough to full that the next deploy is at risk. */
 const DISK_FULL_PERCENT = 95
 
@@ -188,18 +189,24 @@ async function checkRemoteDatabase(
     detail: `DB=${credentials.name} user=${credentials.user}`
   })
 
-  const optionFile = `${root}/${REMOTE_OPTION_FILENAME}`
   let pinged: { code: number; stdout: string; stderr: string }
   try {
-    await session.writeSecureRemoteFile(
-      optionFile,
-      renderMysqlOptionFile({ user: credentials.user, password: credentials.password })
-    )
-    pinged = await session.exec(
-      `mysql --defaults-extra-file=${quoteShellArgument(optionFile)} ` +
-        `--database=${quoteShellArgument(credentials.name)} --batch --skip-column-names ` +
-        `-e ${quoteShellArgument('SELECT 1;')}`,
-      { timeoutMs: PROBE_TIMEOUT_MS }
+    pinged = await withRemotePrivateDirectory(
+      session,
+      { siteRoot: root, step: 'remote-db-ping', files: [REMOTE_OPTION_FILENAME] },
+      async (directory) => {
+        const optionFile = `${directory}/${REMOTE_OPTION_FILENAME}`
+        await session.writeSecureRemoteFile(
+          optionFile,
+          renderMysqlOptionFile({ user: credentials.user, password: credentials.password })
+        )
+        return session.exec(
+          `mysql --defaults-extra-file=${quoteShellArgument(optionFile)} ` +
+            `--database=${quoteShellArgument(credentials.name)} --batch --skip-column-names ` +
+            `-e ${quoteShellArgument('SELECT 1;')}`,
+          { timeoutMs: PROBE_TIMEOUT_MS }
+        )
+      }
     )
   } catch (error) {
     const detail = redactPassword(
@@ -208,8 +215,6 @@ async function checkRemoteDatabase(
     )
     checks.push({ check: 'remote-db-ping', outcome: 'failed', detail })
     return
-  } finally {
-    await session.removeRemoteFile(optionFile)
   }
   const failure = redactPassword(
     pinged.stderr.trim() || pinged.stdout.trim() || `mysql exited ${pinged.code}`,

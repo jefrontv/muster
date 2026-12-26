@@ -243,7 +243,8 @@ describe('checkSiteConnection success path', () => {
     expect(fake.secureFiles).toHaveLength(1)
     expect(fake.secureFiles[0].contents).toContain(REMOTE_DB_PASSWORD)
     // The credentials file is always cleaned up, and the password never reaches a command line.
-    expect(fake.removed).toEqual([fake.secureFiles[0].path])
+    expect(fake.secureFiles[0].path).toBe('./.muster-tmp.test/mysql.cnf')
+    expect(fake.removed).toEqual(['./.muster-tmp.test/mysql.cnf', './.muster-tmp.test'])
     for (const command of fake.commands) {
       expect(command).not.toContain(REMOTE_DB_PASSWORD)
     }

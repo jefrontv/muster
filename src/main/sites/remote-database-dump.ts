@@ -13,12 +13,13 @@ import {
   type SiteRunContext,
   type SiteSshSession
 } from './pipeline-contract'
+import { withRemotePrivateDirectory } from './remote-private-directory'
 import type { MysqlCredentials } from './wp-config-reader'
 
 /** Shared with the import pipeline's cleanup so the two cannot drift apart. */
 export const LOCAL_DUMP_FILENAME = 'db_backup.sql.gz'
 
-const REMOTE_OPTION_FILENAME = '.muster-dump.cnf'
+const REMOTE_OPTION_FILENAME = 'mysql.cnf'
 const DUMP_STEP = 'database-dump'
 
 export type RemoteDatabaseDump = {
@@ -39,7 +40,7 @@ export function buildRemoteDumpCommand(
   remoteDumpPath: string
 ): string {
   const pipeline =
-    'set -o pipefail; ' +
+    'umask 077; set -o pipefail; ' +
     // --single-transaction: one consistent snapshot without locking a live site's tables.
     // --quick streams rows instead of buffering whole tables; --no-tablespaces avoids the PROCESS
     // privilege MySQL 8.0.21+ demands, which shared hosts rarely grant.
@@ -108,23 +109,26 @@ export async function dumpAndDownloadRemoteDatabase(
       'Could not retrieve database credentials from wp-config.php.'
     )
   }
-  const rootPath = config.environment.rootPath
-  const optionFilePath = `${rootPath}/${REMOTE_OPTION_FILENAME}`
-  const remoteDumpPath = `${rootPath}/${LOCAL_DUMP_FILENAME}`
   const localDumpPath = join(config.wpDir, LOCAL_DUMP_FILENAME)
 
-  try {
-    await createRemoteDump(context, session, credentials, { optionFilePath, remoteDumpPath })
-    context.throwIfCancelled()
-    context.status('Downloading database backup')
-    await session.download(remoteDumpPath, localDumpPath, (transferred, total) => {
-      context.progress({ label: 'Downloading database', transferred, total })
-    })
-  } finally {
-    // Neither the credentials nor a multi-GB dump may survive a failure or a cancel.
-    await session.removeRemoteFile(optionFilePath)
-    await session.removeRemoteFile(remoteDumpPath)
-  }
+  await withRemotePrivateDirectory(
+    session,
+    {
+      siteRoot: config.environment.rootPath,
+      step: DUMP_STEP,
+      files: [REMOTE_OPTION_FILENAME, LOCAL_DUMP_FILENAME]
+    },
+    async (directory) => {
+      const optionFilePath = `${directory}/${REMOTE_OPTION_FILENAME}`
+      const remoteDumpPath = `${directory}/${LOCAL_DUMP_FILENAME}`
+      await createRemoteDump(context, session, credentials, { optionFilePath, remoteDumpPath })
+      context.throwIfCancelled()
+      context.status('Downloading database backup')
+      await session.download(remoteDumpPath, localDumpPath, (transferred, total) => {
+        context.progress({ label: 'Downloading database', transferred, total })
+      })
+    }
+  )
 
   await assertDumpIsNotEmpty(localDumpPath)
   context.log(`Downloaded database dump for '${credentials.name}'.`)

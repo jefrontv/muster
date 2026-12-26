@@ -18,6 +18,7 @@ import {
   pullRemoteFileArchives,
   SITE_TEMP_ARCHIVE_NAMES
 } from './remote-file-archive'
+import { answerPrivateDirectory, FAKE_PRIVATE_DIRECTORY } from './remote-private-directory-fixture'
 
 type TestContext = {
   context: SiteRunContext
@@ -63,6 +64,10 @@ function createFakeSession(overrides: Partial<SiteSshSession> = {}): FakeSession
     downloads,
     removed,
     exec: async (command) => {
+      const directory = answerPrivateDirectory(command)
+      if (directory) {
+        return directory
+      }
       commands.push(command)
       return { code: 0, stdout: '', stderr: '' }
     },
@@ -126,7 +131,7 @@ describe('buildPruneZipCommand', () => {
   it('prunes rather than excludes, so a huge uploads tree is never walked', () => {
     const command = buildPruneZipCommand(
       'public_html/wp-content',
-      'wp-content.zip',
+      { directory: './.muster-tmp.x', name: 'wp-content.zip' },
       ['themes', 'cache', 'uploads', 'webp-express', 'upgrade-temp-backup'],
       ['*.zip', '*.tar.gz', 'debug.log']
     )
@@ -138,14 +143,24 @@ describe('buildPruneZipCommand', () => {
   })
 
   it('reads the surviving file list from stdin and quotes every interpolated value', () => {
-    const command = buildPruneZipCommand("we'ird/dir", 'base.zip', ['.git'], ['*.zip'])
+    const command = buildPruneZipCommand(
+      "we'ird/dir",
+      { directory: './.muster-tmp.x', name: 'base.zip' },
+      ['.git'],
+      ['*.zip']
+    )
     expect(command).toBe(
-      String.raw`cd 'we'\''ird/dir' && find . \( -path './.git' \) -prune -o -type f ! -name '*.zip' -print | zip -q 'base.zip' -@`
+      String.raw`muster_out=$(cd './.muster-tmp.x' && pwd) && cd 'we'\''ird/dir' && find . \( -path './.git' \) -prune -o -type f ! -name '*.zip' -print | zip -q "$muster_out"/'base.zip' -@`
     )
   })
 
   it('excludes the globs by name so zip never adds a nested archive to itself', () => {
-    const command = buildPruneZipCommand('root', 'base.zip', ['.git'], ['*.zip', '.gitignore'])
+    const command = buildPruneZipCommand(
+      'root',
+      { directory: './.muster-tmp.x', name: 'base.zip' },
+      ['.git'],
+      ['*.zip', '.gitignore']
+    )
     expect(command).toContain(String.raw`! -name '*.zip' ! -name '.gitignore'`)
   })
 })
@@ -166,9 +181,9 @@ describe('pullRemoteFileArchives', () => {
     expect(session.commands[1]).toContain(String.raw`-path './uploads'`)
 
     expect(session.downloads).toEqual([
-      { remotePath: 'public_html/base.zip', localPath: path.join(wpDir, 'base.zip') },
+      { remotePath: `${FAKE_PRIVATE_DIRECTORY}/base.zip`, localPath: path.join(wpDir, 'base.zip') },
       {
-        remotePath: 'public_html/wp-content/wp-content.zip',
+        remotePath: `${FAKE_PRIVATE_DIRECTORY}/wp-content.zip`,
         localPath: path.join(wpDir, 'wp-content.zip')
       }
     ])
@@ -196,8 +211,8 @@ describe('pullRemoteFileArchives', () => {
     })
 
     expect(session.commands[1]).toContain("cd 'bedrock/web/app'")
-    expect(session.commands[1]).toContain("zip -q 'app.zip' -@")
-    expect(session.downloads[1]?.remotePath).toBe('bedrock/web/app/app.zip')
+    expect(session.commands[1]).toContain(`zip -q "$muster_out"/'app.zip' -@`)
+    expect(session.downloads[1]?.remotePath).toBe(`${FAKE_PRIVATE_DIRECTORY}/app.zip`)
     expect(result.contentDirectoryName).toBe('app')
     // 'app.zip' is why the temp-artifact list carries the Bedrock name too.
     expect(SITE_TEMP_ARCHIVE_NAMES).toContain('app.zip')
@@ -206,7 +221,12 @@ describe('pullRemoteFileArchives', () => {
   it('fails the step with the remote stderr when zip cannot be created', async () => {
     const { context } = createTestContext()
     const session = createFakeSession({
-      exec: async () => ({ code: 12, stdout: '', stderr: 'zip error: Nothing to do!\n' })
+      exec: async (command) =>
+        answerPrivateDirectory(command) ?? {
+          code: 12,
+          stdout: '',
+          stderr: 'zip error: Nothing to do!\n'
+        }
     })
 
     await expect(
@@ -230,7 +250,7 @@ describe('pullRemoteFileArchives', () => {
       pullRemoteFileArchives(context, createConfig(), session, STANDARD_LAYOUT)
     ).rejects.toThrow('sftp died')
     // Otherwise a failed run orphans a multi-hundred-MB zip in the customer's webroot.
-    expect(session.removed).toEqual(['public_html/base.zip'])
+    expect(session.removed).toEqual([`${FAKE_PRIVATE_DIRECTORY}/base.zip`, FAKE_PRIVATE_DIRECTORY])
   })
 
   it('deletes both remote zips on the success path', async () => {
@@ -240,8 +260,10 @@ describe('pullRemoteFileArchives', () => {
     await pullRemoteFileArchives(context, createConfig(), session, STANDARD_LAYOUT)
 
     expect(session.removed).toEqual([
-      'public_html/base.zip',
-      'public_html/wp-content/wp-content.zip'
+      `${FAKE_PRIVATE_DIRECTORY}/base.zip`,
+      FAKE_PRIVATE_DIRECTORY,
+      `${FAKE_PRIVATE_DIRECTORY}/wp-content.zip`,
+      FAKE_PRIVATE_DIRECTORY
     ])
   })
 

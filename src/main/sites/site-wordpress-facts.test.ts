@@ -142,7 +142,7 @@ describe('readRemoteActiveTheme', () => {
     // The DB password goes into a 0600 option file, never onto a command line.
     expect(query).not.toContain(REMOTE_DB_PASSWORD)
     expect(fake.secureFiles[0].contents).toContain(REMOTE_DB_PASSWORD)
-    expect(fake.removed).toEqual([fake.secureFiles[0].path])
+    expect(fake.removed).toEqual(['./.muster-tmp.test/mysql.cnf', './.muster-tmp.test'])
   })
 
   it('reports a step error when neither path can answer', async () => {

@@ -9,11 +9,12 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { renderMysqlOptionFile } from './mysql-binary'
 import { quoteShellArgument, SiteRunStepError, type SiteSshSession } from './pipeline-contract'
+import { withRemotePrivateDirectory } from './remote-private-directory'
 
 export const DEFAULT_TABLE_PREFIX = 'wp_'
 
 const ACTIVE_THEME_STEP = 'active-theme'
-const REMOTE_THEME_OPTION_FILENAME = '.muster-theme.cnf'
+const REMOTE_THEME_OPTION_FILENAME = 'mysql.cnf'
 
 /** The minimum a mysql/mysqldump invocation needs. Widened so callers may pass extra fields. */
 export type MysqlCredentials = {
@@ -235,24 +236,24 @@ export async function getActiveThemeViaSsh(
   }
   const prefix = normalizeTablePrefix(credentials.prefix)
   const sql = `SELECT option_value FROM ${prefix}options WHERE option_name = 'template';`
-  const optionFilePath = `${rootPath}/${REMOTE_THEME_OPTION_FILENAME}`
-  await session.writeSecureRemoteFile(
-    optionFilePath,
-    renderMysqlOptionFile({ user: credentials.user, password: credentials.password })
+  const result = await withRemotePrivateDirectory(
+    session,
+    { siteRoot: rootPath, step: ACTIVE_THEME_STEP, files: [REMOTE_THEME_OPTION_FILENAME] },
+    async (directory) => {
+      const optionFilePath = `${directory}/${REMOTE_THEME_OPTION_FILENAME}`
+      await session.writeSecureRemoteFile(
+        optionFilePath,
+        renderMysqlOptionFile({ user: credentials.user, password: credentials.password })
+      )
+      return session.exec(
+        `mysql --defaults-extra-file=${quoteShellArgument(optionFilePath)} ` +
+          `--database=${quoteShellArgument(credentials.name)} --batch --skip-column-names ` +
+          `-e ${quoteShellArgument(sql)}`
+      )
+    }
   )
-  let stdout = ''
-  let stderr = ''
-  try {
-    const result = await session.exec(
-      `mysql --defaults-extra-file=${quoteShellArgument(optionFilePath)} ` +
-        `--database=${quoteShellArgument(credentials.name)} --batch --skip-column-names ` +
-        `-e ${quoteShellArgument(sql)}`
-    )
-    stdout = result.stdout.trim()
-    stderr = result.stderr.trim()
-  } finally {
-    await session.removeRemoteFile(optionFilePath)
-  }
+  const stdout = result.stdout.trim()
+  const stderr = result.stderr.trim()
   if (stdout.length === 0) {
     throw new SiteRunStepError(
       ACTIVE_THEME_STEP,

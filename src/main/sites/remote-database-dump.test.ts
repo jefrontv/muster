@@ -28,6 +28,7 @@ import {
   dumpAndDownloadRemoteDatabase,
   LOCAL_DUMP_FILENAME
 } from './remote-database-dump'
+import { answerPrivateDirectory, FAKE_PRIVATE_DIRECTORY } from './remote-private-directory-fixture'
 
 const CREDENTIALS = { name: 'acme_live', user: 'acme_user', password: 'acme_pass' }
 
@@ -109,6 +110,10 @@ function createFakeSession(behaviour: FakeSessionBehaviour = {}): FakeSession {
     removed: [],
     session: {
       exec: async (command, options) => {
+        const directory = answerPrivateDirectory(command)
+        if (directory) {
+          return directory
+        }
         fake.commands.push({ command, options })
         return { code: 0, stdout: '', stderr: '', ...behaviour.exec }
       },
@@ -157,6 +162,10 @@ describe('buildRemoteDumpCommand', () => {
     const command = buildRemoteDumpCommand('/r/.cnf', 'acme', '/r/db.sql.gz')
     expect(command).toContain('--defaults-extra-file=')
     expect(command).not.toContain('--password')
+  })
+
+  it('creates the dump readable by its owner only', () => {
+    expect(buildRemoteDumpCommand('/r/.cnf', 'acme', '/r/db.sql.gz')).toContain('umask 077')
   })
 
   it('pipes through gzip into the dump path', () => {
@@ -245,7 +254,7 @@ describe('dumpAndDownloadRemoteDatabase', () => {
     await dumpAndDownloadRemoteDatabase(context, createConfig(), fake.session, CREDENTIALS)
     expect(fake.written).toEqual([
       {
-        path: 'public_html/.muster-dump.cnf',
+        path: `${FAKE_PRIVATE_DIRECTORY}/mysql.cnf`,
         contents: '[client]\nuser="acme_user"\npassword="acme_pass"\n'
       }
     ])
@@ -264,8 +273,9 @@ describe('dumpAndDownloadRemoteDatabase', () => {
     const fake = createFakeSession()
     await dumpAndDownloadRemoteDatabase(context, createConfig(), fake.session, CREDENTIALS)
     expect(fake.removed).toEqual([
-      'public_html/.muster-dump.cnf',
-      `public_html/${LOCAL_DUMP_FILENAME}`
+      `${FAKE_PRIVATE_DIRECTORY}/mysql.cnf`,
+      `${FAKE_PRIVATE_DIRECTORY}/${LOCAL_DUMP_FILENAME}`,
+      FAKE_PRIVATE_DIRECTORY
     ])
   })
 
@@ -291,7 +301,7 @@ describe('dumpAndDownloadRemoteDatabase', () => {
     await expect(
       dumpAndDownloadRemoteDatabase(context, createConfig(), fake.session, CREDENTIALS)
     ).rejects.toThrow(SiteRunStepError)
-    expect(fake.removed).toContain('public_html/.muster-dump.cnf')
+    expect(fake.removed).toContain(`${FAKE_PRIVATE_DIRECTORY}/mysql.cnf`)
   })
 
   it('falls back to the exit code when the remote said nothing', async () => {
@@ -316,7 +326,7 @@ describe('dumpAndDownloadRemoteDatabase', () => {
     await expect(
       dumpAndDownloadRemoteDatabase(context, createConfig(), fake.session, CREDENTIALS)
     ).rejects.toThrow(SiteRunStepError)
-    expect(fake.removed).toHaveLength(2)
+    expect(fake.removed).toHaveLength(3)
   })
 
   it('reports a dump that never arrived', async () => {
@@ -350,6 +360,6 @@ describe('dumpAndDownloadRemoteDatabase', () => {
       dumpAndDownloadRemoteDatabase(context, createConfig(), fake.session, CREDENTIALS)
     ).rejects.toBeInstanceOf(SiteRunCancelledError)
     expect(fake.commands).toEqual([])
-    expect(fake.removed).toHaveLength(2)
+    expect(fake.removed).toHaveLength(3)
   })
 })

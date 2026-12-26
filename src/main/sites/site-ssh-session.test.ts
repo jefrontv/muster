@@ -66,6 +66,7 @@ type FakeSftpState = {
   writes: { path: string; contents: string; mode: number | undefined }[]
   chmods: { path: string; mode: number }[]
   unlinked: string[]
+  removedFolders: string[]
   endCalls: number
 }
 
@@ -86,6 +87,7 @@ function createFakeSftp(options: FakeSftpOptions = {}): {
     writes: [],
     chmods: [],
     unlinked: [],
+    removedFolders: [],
     endCalls: 0
   }
   let heldDownload: SftpCallback | undefined
@@ -129,6 +131,10 @@ function createFakeSftp(options: FakeSftpOptions = {}): {
     unlink: (path: string, callback: (error?: Error | null) => void): void => {
       state.unlinked.push(path)
       callback(options.unlinkError ?? null)
+    },
+    rmdir: (path: string, callback: (error?: Error | null) => void): void => {
+      state.removedFolders.push(path)
+      callback(null)
     },
     createWriteStream: () =>
       new Writable({
@@ -422,6 +428,8 @@ describe('site SSH session remote files', () => {
 
     await expect(session.removeRemoteFile('/srv/.my.cnf')).resolves.toBeUndefined()
     expect(state.unlinked).toEqual(['/srv/.my.cnf'])
+    // unlink cannot remove a folder, so the same call falls through to rmdir.
+    expect(state.removedFolders).toEqual(['/srv/.my.cnf'])
     expect(state.endCalls).toBe(1)
   })
 

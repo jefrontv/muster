@@ -18,6 +18,7 @@ import {
   type SiteSshSession,
   type SiteTransferProgress
 } from './pipeline-contract'
+import { answerPrivateDirectory } from './remote-private-directory-fixture'
 
 export type ToolTestContext = {
   context: SiteRunContext
@@ -134,7 +135,7 @@ export function createFakeSshSession(
     session: {
       exec: async (command, options) => {
         fake.commands.push(command)
-        const scripted = handler(command, options) ?? {}
+        const scripted = handler(command, options) ?? answerPrivateDirectory(command) ?? {}
         return {
           code: scripted.code ?? 0,
           stdout: scripted.stdout ?? '',
@@ -263,7 +264,10 @@ export function createFakeSiteMcpContext(options: FakeMcpContextOptions = {}): S
         if (command.includes('wp-config.php')) {
           return { code: 0, stdout: 'yes\n', stderr: '' }
         }
-        return options.exec?.(command) ?? { code: 0, stdout: 'ok', stderr: '' }
+        return (
+          options.exec?.(command) ??
+          answerPrivateDirectory(command) ?? { code: 0, stdout: 'ok', stderr: '' }
+        )
       },
       download: async (remotePath: string, localPath: string) => {
         options.download?.(remotePath, localPath)

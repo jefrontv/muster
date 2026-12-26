@@ -13,6 +13,7 @@ import {
   readWpConfigDefine,
   sanitizeWpConfig
 } from './wp-config-reader'
+import { answerPrivateDirectory } from './remote-private-directory-fixture'
 
 type FakeSession = {
   session: SiteSshSession
@@ -28,6 +29,10 @@ function createFakeSession(respond: (command: string) => Partial<SiteExecResult>
     removed: [],
     session: {
       exec: async (command) => {
+        const directory = answerPrivateDirectory(command)
+        if (directory) {
+          return directory
+        }
         fake.commands.push(command)
         return { code: 0, stdout: '', stderr: '', ...respond(command) }
       },
@@ -281,13 +286,13 @@ describe('getActiveThemeViaSsh', () => {
       'acme-theme'
     )
     expect(fake.written).toEqual([
-      { path: 'public_html/.muster-theme.cnf', contents: '[client]\nuser="u"\npassword="p"\n' }
+      { path: './.muster-tmp.test/mysql.cnf', contents: '[client]\nuser="u"\npassword="p"\n' }
     ])
-    expect(fake.commands[0]).toContain("--defaults-extra-file='public_html/.muster-theme.cnf'")
+    expect(fake.commands[0]).toContain("--defaults-extra-file='./.muster-tmp.test/mysql.cnf'")
     expect(fake.commands[0]).toContain(
       "-e 'SELECT option_value FROM acme_options WHERE option_name = '\\''template'\\'';'"
     )
-    expect(fake.removed).toEqual(['public_html/.muster-theme.cnf'])
+    expect(fake.removed).toEqual(['./.muster-tmp.test/mysql.cnf', './.muster-tmp.test'])
   })
 
   it('never puts the password in the command — the remote process table is shared', async () => {
@@ -309,7 +314,7 @@ describe('getActiveThemeViaSsh', () => {
     await expect(getActiveThemeViaSsh(fake.session, credentials, 'public_html')).rejects.toThrow(
       /ERROR 1045 access denied/
     )
-    expect(fake.removed).toEqual(['public_html/.muster-theme.cnf'])
+    expect(fake.removed).toEqual(['./.muster-tmp.test/mysql.cnf', './.muster-tmp.test'])
   })
 
   it('says the result was empty when there is no stderr either', async () => {

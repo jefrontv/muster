@@ -365,6 +365,7 @@ async function removeTempArtifacts(
     return
   }
   const rootPath = config.environment.rootPath
+  // Runs now use a private folder; this sweeps what older builds left in the web root.
   // Fall back to the configured root when the layout was never resolved, so a connection that
   // failed mid-handshake still cleans up whatever an earlier attempt left behind.
   const webroot = layout?.webroot ?? rootPath

@@ -94,7 +94,7 @@ export type SiteSshSession = {
   ) => Promise<void>
   /** Writes a small file (mode 0600) — used for the mysqldump option file. */
   writeSecureRemoteFile: (remotePath: string, contents: string) => Promise<void>
-  /** Best-effort delete; never throws. */
+  /** Best-effort delete of a file or an empty folder; never throws. */
   removeRemoteFile: (remotePath: string) => Promise<void>
   close: () => Promise<void>
 }

@@ -118,7 +118,10 @@ export function createSessionOverTransport(
         const sftp = await transport.sftp()
         try {
           const { promise, resolve } = Promise.withResolvers<void>()
-          sftp.unlink(remotePath, () => resolve())
+          // unlink refuses a folder, and rmdir refuses one that still holds something.
+          sftp.unlink(remotePath, (error) =>
+            error ? sftp.rmdir(remotePath, () => resolve()) : resolve()
+          )
           await promise
         } finally {
           sftp.end()
