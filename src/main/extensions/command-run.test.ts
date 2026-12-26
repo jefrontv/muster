@@ -97,3 +97,44 @@ describe('runExtensionCommandForEntry required tools', () => {
     expect(finished().missingTool).toBeUndefined()
   })
 })
+
+describe('runExtensionCommandForEntry approval', () => {
+  const changed = { ...entry, install: { method: 'command', command: { update: 'new-command' } } }
+  const updateSettings = vi.fn()
+  const settingsStore = {
+    getSettings: () => ({ extensionApprovedCommands: { other: 'kept' } }),
+    updateSettings
+  } as unknown as Store
+
+  beforeEach(() => {
+    updateSettings.mockReset()
+    probeMock.mockReturnValue({ found: true, path: '/x' })
+    streamMock.mockResolvedValue({ code: 0, stdout: '', stderr: '', timedOut: false })
+    inventoryMock.mockResolvedValue({
+      entries: [{ entry: changed, state: { installed: true, status: 'outdated' } }]
+    })
+  })
+
+  const run = (shown?: string) =>
+    runExtensionCommandForEntry(settingsStore, 'activecollab-mcp', 'install', shown)
+
+  it('trusts a command once the user has seen and run it', async () => {
+    await run('new-command')
+    expect(updateSettings).toHaveBeenCalledWith({
+      extensionApprovedCommands: { other: 'kept', 'activecollab-mcp': 'new-command' }
+    })
+  })
+
+  it('refuses when the command is not the one on screen', async () => {
+    await expect(run('old-command')).rejects.toThrow(/command changed/)
+    expect(streamMock).not.toHaveBeenCalled()
+    expect(updateSettings).not.toHaveBeenCalled()
+  })
+
+  it('trusts nothing when the command was not shown, or when it failed', async () => {
+    await run()
+    streamMock.mockResolvedValue({ code: 1, stdout: '', stderr: '', timedOut: false })
+    await run('new-command')
+    expect(updateSettings).not.toHaveBeenCalled()
+  })
+})

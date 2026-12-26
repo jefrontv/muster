@@ -9495,7 +9495,9 @@
             "planReviewTabTitle": "Open plan reviews in a project tab",
             "planReviewTabDescription": "A plan an agent sends for review opens as a tab in its project instead of over your work. Off opens it full screen.",
             "planReviewPagesTitle": "Save plan reviews to Pages",
-            "planReviewPagesDescription": "A plan review is saved as a page in the project's Plans folder and reviewed there. Off uses the plan review tab."
+            "planReviewPagesDescription": "A plan review is saved as a page in the project's Plans folder and reviewed there. Off uses the plan review tab.",
+            "allSiteToolsTitle": "Show agents every site tool",
+            "allSiteToolsDescription": "Off, agents start with the everyday tools and open the rest when needed, which saves context. Turn on if your agent cannot find a tool. Applies to new sessions."
           }
         },
         "confirmations": {
@@ -15186,7 +15188,8 @@
           "check_again": "Check again"
         },
         "agent_rule": "添加到智能体规则",
-        "agent_rule_hint": "在全局 CLAUDE.md 和 AGENTS.md 中保留以下内容："
+        "agent_rule_hint": "在全局 CLAUDE.md 和 AGENTS.md 中保留以下内容：",
+        "command_changed": "The update command changed, so it did not run by itself. Check it, then press Update to allow it from now on."
       },
       "BitbucketReconnectDialog": {
         "refreshRejected": "Bitbucket 拒绝续订已保存的登录。访问权限可能已被撤销，或登录已过期。",

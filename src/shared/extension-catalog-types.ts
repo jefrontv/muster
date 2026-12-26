@@ -7,8 +7,9 @@
 //
 // What that does NOT buy, and must not be mistaken for: the install, update, uninstall and setup
 // fields are free-form shell commands. Validation bounds their length and rejects a malformed
-// entry; it cannot tell a safe command from a hostile one. Whoever can publish the catalog can run
-// code on every machine that fetches it.
+// entry; it cannot tell a safe command from a hostile one. A changed update command therefore never
+// runs unattended (extension-command-approval.ts), but whoever can publish the catalog can still
+// put a command behind the Install and Update buttons.
 //
 // That is acceptable for exactly one reason: the catalog is published to the same GitHub release as
 // the app binary, so anyone able to change it could already ship arbitrary code inside Muster

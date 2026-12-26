@@ -20,6 +20,7 @@ import {
   extensionUninstallCommand,
   resolveExtensionCommand
 } from '../../shared/extension-command-resolution'
+import { unattendedUpdateCommand } from '../../shared/extension-command-approval'
 import type { ExtensionCommandRunEvent } from '../../shared/extension-run-types'
 import {
   commandProgram,
@@ -66,7 +67,9 @@ export type ExtensionRunMode = 'install' | 'uninstall' | 'setup'
 export async function runExtensionCommandForEntry(
   store: Store,
   id: string,
-  mode: ExtensionRunMode = 'install'
+  mode: ExtensionRunMode = 'install',
+  /** The command the user was looking at. Running it marks it as trusted for unattended updates. */
+  shownCommand?: string
 ): Promise<{ command: string; code: number }> {
   if (activeRun) {
     throw new Error('Another extension is already being installed. Wait for it to finish.')
@@ -86,6 +89,9 @@ export async function runExtensionCommandForEntry(
         : (resolved?.command ?? null)
   if (!command) {
     throw new Error('There is no command to run for this extension.')
+  }
+  if (shownCommand !== undefined && shownCommand !== command) {
+    throw new Error('The command changed while this was open. Close it and check the new one.')
   }
 
   // Checked before running so a missing pipx reads as "install pipx", not "exited with code 127".
@@ -147,6 +153,18 @@ export async function runExtensionCommandForEntry(
     // Why setup registers nothing: it configures software that is already installed and already
     // wired, so re-running the write would only churn files the user may have edited since.
     const shouldRegister = mode === 'install' && installed && result.code === 0
+    if (
+      result.code === 0 &&
+      shownCommand === command &&
+      command === unattendedUpdateCommand(item.entry)
+    ) {
+      store.updateSettings({
+        extensionApprovedCommands: {
+          ...store.getSettings().extensionApprovedCommands,
+          [id]: command
+        }
+      })
+    }
     if (shouldRegister && spec?.claudeMarketplace && item.state.autoUpdateSupported) {
       setClaudeMarketplaceAutoUpdate(spec.claudeMarketplace, item.state.autoUpdateEnabled)
     }

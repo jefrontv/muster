@@ -9,12 +9,13 @@
 //     as long as the process lives, invisibly, because nobody is watching this terminal.
 //  4. A failure switches that entry back to manual. Retrying a broken command on every launch is
 //     how a small problem becomes a daily one.
-//  5. Every applied update leaves a record. "Unattended" must never mean "unrecorded" — the user
+//  5. Only a command the user has already trusted. One the fetched catalog changed is not eligible.
+//  6. Every applied update leaves a record. "Unattended" must never mean "unrecorded" — the user
 //     has to be able to find out what changed under them.
 
 import type { Store } from '../persistence'
 import { streamCommand } from '../lib/stream-command'
-import { extensionCommandSpec } from '../../shared/extension-command-resolution'
+import { unattendedUpdateCommand } from '../../shared/extension-command-approval'
 import {
   readExtensionAutoUpdate,
   setExtensionAutoUpdateEntry
@@ -45,19 +46,22 @@ export type AutoUpdateRunnerEnv = {
 function defaultRunCommand(
   command: string
 ): Promise<{ code: number; stderr: string; timedOut: boolean }> {
-  return streamCommand(process.platform === 'win32' ? 'cmd' : 'sh',
-    process.platform === 'win32' ? ['/c', command] : ['-c', command], {
-    timeoutMs: PER_ENTRY_TIMEOUT_MS,
-    maxBytes: MAX_OUTPUT_BYTES,
-    // Why these three: with no TTY and no prompts allowed, a command that wants a human fails fast
-    // and visibly instead of hanging until the timeout with nothing to show for it.
-    env: {
-      ...process.env,
-      CI: '1',
-      GIT_TERMINAL_PROMPT: '0',
-      DEBIAN_FRONTEND: 'noninteractive'
+  return streamCommand(
+    process.platform === 'win32' ? 'cmd' : 'sh',
+    process.platform === 'win32' ? ['/c', command] : ['-c', command],
+    {
+      timeoutMs: PER_ENTRY_TIMEOUT_MS,
+      maxBytes: MAX_OUTPUT_BYTES,
+      // Why these three: with no TTY and no prompts allowed, a command that wants a human fails fast
+      // and visibly instead of hanging until the timeout with nothing to show for it.
+      env: {
+        ...process.env,
+        CI: '1',
+        GIT_TERMINAL_PROMPT: '0',
+        DEBIAN_FRONTEND: 'noninteractive'
+      }
     }
-  }).then((result) => ({ code: result.code, stderr: result.stderr, timedOut: result.timedOut }))
+  ).then((result) => ({ code: result.code, stderr: result.stderr, timedOut: result.timedOut }))
 }
 
 export function createDefaultAutoUpdateRunnerEnv(store: Store): AutoUpdateRunnerEnv {
@@ -87,11 +91,6 @@ export function createDefaultAutoUpdateRunnerEnv(store: Store): AutoUpdateRunner
   }
 }
 
-function updateCommandFor(item: ExtensionInventoryEntry): string | null {
-  const spec = extensionCommandSpec(item.entry)
-  return spec?.update ?? spec?.install ?? null
-}
-
 async function applyOne(
   item: ExtensionInventoryEntry,
   env: AutoUpdateRunnerEnv
@@ -102,7 +101,7 @@ async function applyOne(
     from: item.state.installedVersion,
     to: item.state.latestVersion
   }
-  const command = updateCommandFor(item)
+  const command = unattendedUpdateCommand(item.entry)
   if (command === null) {
     // Why disable rather than skip quietly: an entry marked auto-updatable with nothing to run is a
     // catalog mistake, and silently retrying it every launch hides that.

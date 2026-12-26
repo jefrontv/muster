@@ -137,6 +137,13 @@ async function loadFloor(
   }
 }
 
+/** The copy in this build, which a published catalog cannot alter. Empty when it is unreadable. */
+export async function loadShippedExtensionEntries(
+  env: Pick<ExtensionCatalogEnv, 'bundledPath'> = createDefaultExtensionCatalogEnv()
+): Promise<ExtensionCatalog['entries']> {
+  return (await readCatalogFile(env.bundledPath))?.entries ?? []
+}
+
 /**
  * `force` skips the TTL, not the fallbacks: a manual refresh that fails still answers with the best
  * catalog on hand rather than emptying the pane the user is looking at.

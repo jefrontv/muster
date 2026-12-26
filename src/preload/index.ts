@@ -2956,6 +2956,7 @@ const api = {
     runCommand: (args: {
       id: string
       mode?: 'install' | 'setup'
+      shownCommand?: string
     }): Promise<SiteResult<{ command: string; code: number }>> =>
       ipcRenderer.invoke('extensions:runCommand', args),
     cancelCommand: (): Promise<SiteResult<null>> => ipcRenderer.invoke('extensions:cancelCommand'),

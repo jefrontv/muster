@@ -22,11 +22,12 @@ import {
   declaredSettingValues,
   readExtensionSettingValues
 } from '../../shared/extension-setting-values'
-import { loadExtensionCatalog } from './catalog-source'
+import { loadExtensionCatalog, loadShippedExtensionEntries } from './catalog-source'
 import { probeBinary } from './binary-probe'
 import { probeExtensionAccess } from './extension-access'
 import { probeLatestVersion } from './version-probe'
 import { inventoryExtensions } from './extension-inventory'
+import { isUpdateCommandChanged } from '../../shared/extension-command-approval'
 import { extensionCommandSpec } from '../../shared/extension-command-resolution'
 import { readExtensionMcpHarnessStates, installExtensionMcpHarness } from './mcp-entry-adapters'
 import { inventorySkillFreshness } from '../skills/skill-freshness-inventory'
@@ -122,11 +123,17 @@ async function scan(store: Store, force: boolean): Promise<ExtensionInventory> {
     autoUpdate: readExtensionAutoUpdate(settings)
   })
 
-  const withRules = entries.map((item) =>
-    item.entry.agentRule
-      ? { ...item, state: { ...item.state, agentRuleActive: isAgentRuleActive(item.entry.id) } }
-      : item
-  )
+  const shipped = await loadShippedExtensionEntries()
+  const withRules = entries.map((item) => ({
+    ...item,
+    state: {
+      ...item.state,
+      ...(item.entry.agentRule ? { agentRuleActive: isAgentRuleActive(item.entry.id) } : {}),
+      ...(isUpdateCommandChanged(item.entry, shipped, settings.extensionApprovedCommands)
+        ? { updateCommandChanged: true }
+        : {})
+    }
+  }))
 
   return {
     schemaVersion: 1,

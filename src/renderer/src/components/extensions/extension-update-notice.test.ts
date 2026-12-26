@@ -57,8 +57,17 @@ describe('pendingExtensionUpdates', () => {
     expect(pendingExtensionUpdates(inventoryOf(item('acme')), [])).toHaveLength(1)
   })
 
+  it('asks about an automatic update that is waiting on a changed command', () => {
+    const held = item('acme', { autoUpdateEnabled: true })
+    expect(pendingExtensionUpdates(inventoryOf(held), [])).toHaveLength(0)
+    held.state.updateCommandChanged = true
+    expect(pendingExtensionUpdates(inventoryOf(held), [])).toHaveLength(1)
+  })
+
   it('ignores an entry that is up to date', () => {
-    expect(pendingExtensionUpdates(inventoryOf(item('acme', { status: 'current' })), [])).toEqual([])
+    expect(pendingExtensionUpdates(inventoryOf(item('acme', { status: 'current' })), [])).toEqual(
+      []
+    )
   })
 
   it('stays quiet about an entry that updates itself', () => {

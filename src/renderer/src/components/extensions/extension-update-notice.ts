@@ -20,7 +20,9 @@ export function pendingExtensionUpdates(
 ): ExtensionInventoryEntry[] {
   const dismissed = new Set(dismissals)
   return (inventory?.entries ?? []).filter((item) => {
-    if (item.state.status !== 'outdated' || item.state.autoUpdateEnabled) {
+    // An automatic update held back by a changed command does need the user.
+    const handled = item.state.autoUpdateEnabled && item.state.updateCommandChanged !== true
+    if (item.state.status !== 'outdated' || handled) {
       return false
     }
     const key = extensionDismissalKey(item)

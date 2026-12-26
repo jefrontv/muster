@@ -3290,6 +3290,8 @@ export type PreloadApi = {
       id: string
       /** 'setup' runs the catalog's one-off configuration pass instead of install or update. */
       mode?: 'install' | 'setup'
+      /** The command on screen. Main refuses to run a different one, and trusts it afterwards. */
+      shownCommand?: string
     }) => Promise<SiteResult<{ command: string; code: number }>>
     cancelCommand: () => Promise<SiteResult<null>>
     /** Copies the hub's auto-update switch to Claude Code for these entries; no ids means the master switch. */

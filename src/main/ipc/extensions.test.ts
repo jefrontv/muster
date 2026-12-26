@@ -117,13 +117,13 @@ describe('extensions IPC', () => {
   it('runs an install when no mode is given', async () => {
     registerExtensionHandlers(createStore() as never)
     expect(await invoke('extensions:runCommand', { id: 'acme-mcp' })).toMatchObject({ ok: true })
-    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'install')
+    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'install', undefined)
   })
 
   it('runs the setup pass when asked for it', async () => {
     registerExtensionHandlers(createStore() as never)
     await invoke('extensions:runCommand', { id: 'acme-mcp', mode: 'setup' })
-    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'setup')
+    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'setup', undefined)
   })
 
   it('refuses a mode the renderer is not allowed to pick', async () => {
@@ -131,7 +131,7 @@ describe('extensions IPC', () => {
     // Uninstall has its own channel, because it clears the config entries first and that order is
     // not the renderer's to choose. Anything unrecognised falls back to install.
     await invoke('extensions:runCommand', { id: 'acme-mcp', mode: 'uninstall' })
-    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'install')
+    expect(runCommandMock).toHaveBeenCalledWith(expect.anything(), 'acme-mcp', 'install', undefined)
   })
 
   it('refreshes only the harnesses that already have an entry', async () => {
@@ -155,8 +155,9 @@ describe('extensions IPC', () => {
 
   it('rejects an unknown harness id', async () => {
     registerExtensionHandlers(createStore() as never)
-    expect(await invoke('extensions:installHarness', { id: 'acme-mcp', harnessId: 'notepad' }))
-      .toMatchObject({ ok: false })
+    expect(
+      await invoke('extensions:installHarness', { id: 'acme-mcp', harnessId: 'notepad' })
+    ).toMatchObject({ ok: false })
   })
 
   it('rejects an entry that registers no MCP server', async () => {
@@ -164,8 +165,9 @@ describe('extensions IPC', () => {
       entries: [{ entry: { id: 'acme', install: { method: 'command', command: {} } }, state: {} }]
     })
     registerExtensionHandlers(createStore() as never)
-    expect(await invoke('extensions:installHarness', { id: 'acme', harnessId: 'codex' }))
-      .toMatchObject({ ok: false })
+    expect(
+      await invoke('extensions:installHarness', { id: 'acme', harnessId: 'codex' })
+    ).toMatchObject({ ok: false })
   })
 
   it('uninstalls a harness entry', async () => {
@@ -176,5 +178,4 @@ describe('extensions IPC', () => {
       'claude-code'
     )
   })
-
 })

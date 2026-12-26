@@ -133,12 +133,14 @@ export function registerExtensionHandlers(store: Store): void {
     'extensions:runCommand',
     async (_event, args?: unknown): Promise<SiteResult<{ command: string; code: number }>> => {
       try {
-        const input = (args ?? {}) as { id?: unknown; mode?: unknown }
+        const input = (args ?? {}) as { id?: unknown; mode?: unknown; shownCommand?: unknown }
         const id = readId(input.id)
         // Only the two the renderer is allowed to start. Uninstall has its own channel, because it
         // clears the config entries first and that order is not the renderer's to choose.
         const mode: ExtensionRunMode = input.mode === 'setup' ? 'setup' : 'install'
-        return { ok: true, value: await runExtensionCommandForEntry(store, id, mode) }
+        // Never what runs, only what to compare against: main refuses when the two differ.
+        const shown = typeof input.shownCommand === 'string' ? input.shownCommand : undefined
+        return { ok: true, value: await runExtensionCommandForEntry(store, id, mode, shown) }
       } catch (error) {
         return failure(error)
       }

@@ -9495,7 +9495,9 @@
             "planReviewTabTitle": "Open plan reviews in a project tab",
             "planReviewTabDescription": "A plan an agent sends for review opens as a tab in its project instead of over your work. Off opens it full screen.",
             "planReviewPagesTitle": "Save plan reviews to Pages",
-            "planReviewPagesDescription": "A plan review is saved as a page in the project's Plans folder and reviewed there. Off uses the plan review tab."
+            "planReviewPagesDescription": "A plan review is saved as a page in the project's Plans folder and reviewed there. Off uses the plan review tab.",
+            "allSiteToolsTitle": "Show agents every site tool",
+            "allSiteToolsDescription": "Off, agents start with the everyday tools and open the rest when needed, which saves context. Turn on if your agent cannot find a tool. Applies to new sessions."
           }
         },
         "confirmations": {
@@ -15186,7 +15188,8 @@
           "check_again": "Check again"
         },
         "agent_rule": "Añadir a las reglas del agente",
-        "agent_rule_hint": "Lo mantiene en tus CLAUDE.md y AGENTS.md globales:"
+        "agent_rule_hint": "Lo mantiene en tus CLAUDE.md y AGENTS.md globales:",
+        "command_changed": "The update command changed, so it did not run by itself. Check it, then press Update to allow it from now on."
       },
       "BitbucketReconnectDialog": {
         "refreshRejected": "Bitbucket rechazó renovar el inicio de sesión guardado. Es posible que se haya revocado el acceso o que el inicio de sesión haya caducado.",

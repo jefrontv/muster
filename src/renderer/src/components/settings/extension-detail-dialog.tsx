@@ -44,6 +44,7 @@ import {
   describeExtensionVersions
 } from '../extensions/extension-status-presentation'
 import { shortenExtensionConfigPath } from '../extensions/extension-config-path'
+import { ExtensionChangedCommandNotice } from './extension-changed-command-notice'
 import { ExtensionHarnessRow } from './extension-harness-row'
 import { ExtensionRunPanel } from './extension-run-panel'
 import { ExtensionSettingFields } from './extension-setting-fields'
@@ -87,6 +88,10 @@ export function ExtensionDetailDialog({
   const { entry, state } = item
   const status = describeExtensionStatus(state.status)
   const action = resolveExtensionCommand(entry, state)
+  const changedCommand =
+    state.updateCommandChanged && state.autoUpdateEnabled && action?.kind === 'update'
+      ? action.command
+      : null
   const unavailable = state.status === 'unsupported-platform' || state.status === 'no-access'
   const running = run.phase === 'running'
   const autoUpdateLabel = translate(
@@ -237,6 +242,10 @@ export function ExtensionDetailDialog({
             </dl>
           ) : null}
 
+          {changedCommand && !running ? (
+            <ExtensionChangedCommandNotice command={changedCommand} />
+          ) : null}
+
           <ExtensionRunPanel
             run={run}
             updating={action?.kind === 'update'}
@@ -370,7 +379,7 @@ export function ExtensionDetailDialog({
               <Button
                 disabled={running}
                 variant={state.status === 'outdated' ? 'default' : 'outline'}
-                onClick={() => void run.start()}
+                onClick={() => void run.start('install', changedCommand ?? undefined)}
               >
                 {running ? <LoaderCircle className="animate-spin" /> : null}
                 {running

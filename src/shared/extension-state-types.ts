@@ -38,6 +38,8 @@ export type ExtensionState = {
   harnesses: ExtensionHarnessState[]
   autoUpdateSupported: boolean
   autoUpdateEnabled: boolean
+  /** The update command is neither this build's nor one the user ran, so only they may run it. */
+  updateCommandChanged?: boolean
   /** Undefined when the entry is public or the probe has not run. */
   accessGranted?: boolean
   /** Where a locally discovered skill actually lives, for entries Muster did not publish. */
@@ -101,6 +103,7 @@ export function eligibleExtensionAutoUpdates(
       state.status === 'outdated' &&
       state.autoUpdateSupported &&
       state.autoUpdateEnabled &&
+      state.updateCommandChanged !== true &&
       state.accessGranted !== false
   )
 }

@@ -3069,6 +3069,8 @@ export type GlobalSettings = {
   /** Why opt-in: lets agents create projects and write site config, each behind an approval card.
    *  Absent or false = the site write tools are hidden from agents. */
   agentCapabilitySiteSetup?: boolean
+  /** True = agents see every site tool up front instead of opening extra groups with show_tools. */
+  agentCapabilityAllSiteTools?: boolean
   /** Absent or true = a plan review opens as a tab in the agent's project; false = full-window popup. */
   planReviewInProjectTab?: boolean
   /** True = path/content plan reviews are also saved as pages (opt-in; page reviews always use Pages). */
@@ -3087,6 +3089,9 @@ export type GlobalSettings = {
   /** Why: `master` is only a DEFAULT for entries with no explicit choice — turning it on should
    *  set the policy going forward, not silently opt in tools the user had reasons to pin. */
   extensionAutoUpdate?: { master: boolean; entries: Record<string, boolean> }
+  /** The update command the user last ran per extension. Unattended updates run only this or the
+   *  command shipped in the build, never one a newly fetched catalog changed. */
+  extensionApprovedCommands?: Record<string, string>
   /** Why: dismissals are keyed `<id>@<version>` so the same update never nags twice, but a newer
    *  one still gets to ask. Bounded when written so it cannot grow without limit. */
   extensionUpdateDismissals?: string[]

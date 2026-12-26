@@ -27,7 +27,7 @@ export type ExtensionRun = {
   registered: string[]
   /** What the current or last run was, so the progress line can name it. */
   mode: 'install' | 'setup'
-  start: (mode?: 'install' | 'setup') => Promise<void>
+  start: (mode?: 'install' | 'setup', shownCommand?: string) => Promise<void>
   cancel: () => void
   reset: () => void
 }
@@ -94,20 +94,27 @@ export function useExtensionRun(id: string): ExtensionRun {
     })
   }, [])
 
-  const start = useCallback(async (next: 'install' | 'setup' = 'install') => {
-    setError(null)
-    setMissingTool(null)
-    setOutput('')
-    setRegistered([])
-    setPhase('running')
-    modeRef.current = next
-    setMode(next)
-    const result = await window.api.extensions.runCommand({ id: idRef.current, mode: next })
-    if (!result.ok) {
-      setPhase('failed')
-      setError(result.error)
-    }
-  }, [])
+  const start = useCallback(
+    async (next: 'install' | 'setup' = 'install', shownCommand?: string) => {
+      setError(null)
+      setMissingTool(null)
+      setOutput('')
+      setRegistered([])
+      setPhase('running')
+      modeRef.current = next
+      setMode(next)
+      const result = await window.api.extensions.runCommand({
+        id: idRef.current,
+        mode: next,
+        ...(shownCommand === undefined ? {} : { shownCommand })
+      })
+      if (!result.ok) {
+        setPhase('failed')
+        setError(result.error)
+      }
+    },
+    []
+  )
 
   const cancel = useCallback(() => {
     void window.api.extensions.cancelCommand()
