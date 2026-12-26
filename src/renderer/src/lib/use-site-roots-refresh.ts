@@ -19,6 +19,9 @@ import { useAppStore } from '@/store'
 /** Long enough to swallow a focus+watch pair, short enough to feel immediate. */
 const COALESCE_MS = 250
 
+/** Alt-tabbing refetches at most this often; watcher events are never held back. */
+export const FOCUS_REFRESH_COOLDOWN_MS = 15_000
+
 export function useSiteRootsRefresh(): void {
   const fetchSites = useAppStore((state) => state.fetchSites)
   const fetchRepos = useAppStore((state) => state.fetchRepos)
@@ -32,6 +35,8 @@ export function useSiteRootsRefresh(): void {
   useEffect(() => {
     let disposed = false
     let timer: ReturnType<typeof setTimeout> | null = null
+    let focusTimer: ReturnType<typeof setTimeout> | null = null
+    let lastRunAt = Number.NEGATIVE_INFINITY
     let running = false
     let queued = false
 
@@ -43,6 +48,9 @@ export function useSiteRootsRefresh(): void {
         return
       }
       running = true
+      lastRunAt = Date.now()
+      clearTimeout(focusTimer ?? undefined)
+      focusTimer = null
       try {
         await Promise.allSettled([fetchSitesRef.current(), fetchReposRef.current()])
       } finally {
@@ -64,7 +72,18 @@ export function useSiteRootsRefresh(): void {
       }, COALESCE_MS)
     }
 
-    const onFocus = (): void => schedule()
+    const onFocus = (): void => {
+      const wait = lastRunAt + FOCUS_REFRESH_COOLDOWN_MS - Date.now()
+      if (wait <= 0) {
+        schedule()
+      } else if (!disposed && !focusTimer) {
+        // Deferred, not dropped: focus is the only trigger when the watcher has gone quiet.
+        focusTimer = setTimeout(() => {
+          focusTimer = null
+          schedule()
+        }, wait)
+      }
+    }
     window.addEventListener('focus', onFocus)
     const unsubscribe = window.api.siteRoots?.onChanged(() => schedule())
     // Why: focus/watch triggers only fire after user activity; sidebar site identities (e.g.
@@ -74,6 +93,7 @@ export function useSiteRootsRefresh(): void {
     return () => {
       disposed = true
       clearTimeout(timer ?? undefined)
+      clearTimeout(focusTimer ?? undefined)
       window.removeEventListener('focus', onFocus)
       unsubscribe?.()
     }
