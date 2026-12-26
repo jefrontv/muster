@@ -65,6 +65,40 @@ describe('createRefreshingSiteMcpStore', () => {
     expect(fileReader.statSync).toHaveBeenCalledTimes(3)
   })
 
+  it('reads settings, sites and the step library from one parse', () => {
+    const payload = {
+      sites: [site({ id: 'tti' })],
+      siteStepLibrary: [{ id: 'step' }],
+      settings: { agentCapabilitySiteSetup: true }
+    }
+    const fileReader = reader(payload)
+    const store = createRefreshingSiteMcpStore(staleBase([]), {
+      dataFile: '/data.json',
+      reader: fileReader
+    })
+
+    expect(store.getSettings?.()).toEqual({ agentCapabilitySiteSetup: true })
+    expect(store.getSiteStepLibrary?.()).toEqual([{ id: 'step' }])
+    expect(store.listSites()).toHaveLength(1)
+    expect(fileReader.readFileSync).toHaveBeenCalledTimes(1)
+  })
+
+  it('sees a setting the user switched off while the server runs', () => {
+    const stamp = { mtimeMs: 1, size: 10 }
+    let allowed = true
+    const store = createRefreshingSiteMcpStore(staleBase([]), {
+      dataFile: '/data.json',
+      reader: {
+        statSync: () => ({ ...stamp }),
+        readFileSync: () => JSON.stringify({ settings: { agentCapabilitySiteSetup: allowed } })
+      }
+    })
+    expect(store.getSettings?.()).toEqual({ agentCapabilitySiteSetup: true })
+    allowed = false
+    stamp.mtimeMs = 2
+    expect(store.getSettings?.()).toEqual({ agentCapabilitySiteSetup: false })
+  })
+
   it('finds a site by path that only exists on disk', () => {
     const store = createRefreshingSiteMcpStore(staleBase([]), {
       dataFile: '/data.json',

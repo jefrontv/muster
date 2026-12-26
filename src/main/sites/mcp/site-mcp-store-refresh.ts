@@ -35,63 +35,53 @@ function samePath(left: string, right: string): boolean {
   return normalize(left) === normalize(right)
 }
 
+type DiskSlices = {
+  sites: Site[] | null
+  library: SiteCustomStep[] | null
+  settings: Record<string, unknown> | null
+}
+
+function pickSlices(document: {
+  sites?: unknown
+  siteStepLibrary?: unknown
+  settings?: unknown
+}): DiskSlices {
+  const { sites, siteStepLibrary, settings } = document
+  return {
+    sites: Array.isArray(sites) ? (sites as Site[]) : null,
+    library: Array.isArray(siteStepLibrary) ? (siteStepLibrary as SiteCustomStep[]) : null,
+    settings:
+      settings && typeof settings === 'object' ? (settings as Record<string, unknown>) : null
+  }
+}
+
 export function createRefreshingSiteMcpStore(
   base: SiteMcpStore,
   options: { dataFile: string; reader?: SiteStoreFileReader }
 ): SiteMcpStore {
   const reader = options.reader ?? NODE_READER
-  let cachedSites: Site[] | null = null
-  let cachedStamp = ''
+  // Why one cache: the file can be many MB, and a single tool call reads several of these slices.
+  let cached: { stamp: string; slices: DiskSlices } | null = null
 
-  const readSitesFromDisk = (): Site[] | null => {
+  const readSlicesFromDisk = (): DiskSlices | null => {
     try {
       const stats = reader.statSync(options.dataFile)
       const stamp = `${stats.mtimeMs}:${stats.size}`
-      if (stamp === cachedStamp && cachedSites) {
-        return cachedSites
+      if (cached?.stamp === stamp) {
+        return cached.slices
       }
-      const parsed = JSON.parse(reader.readFileSync(options.dataFile, 'utf-8')) as {
-        sites?: unknown
-      }
-      if (!Array.isArray(parsed.sites)) {
-        return null
-      }
-      cachedSites = parsed.sites as Site[]
-      cachedStamp = stamp
-      return cachedSites
+      const slices = pickSlices(JSON.parse(reader.readFileSync(options.dataFile, 'utf-8')))
+      cached = { stamp, slices }
+      return slices
     } catch {
       // Unreadable or mid-write: the startup snapshot is still a better answer than none.
       return null
     }
   }
+  const readSitesFromDisk = (): Site[] | null => readSlicesFromDisk()?.sites ?? null
 
   const freshSite = (siteId: string): Site | null =>
     readSitesFromDisk()?.find((site) => site.id === siteId) ?? null
-  const readLibraryFromDisk = (): SiteCustomStep[] | null => {
-    try {
-      const parsed = JSON.parse(reader.readFileSync(options.dataFile, 'utf-8')) as {
-        siteStepLibrary?: unknown
-      }
-      return Array.isArray(parsed.siteStepLibrary)
-        ? (parsed.siteStepLibrary as SiteCustomStep[])
-        : null
-    } catch {
-      return null
-    }
-  }
-
-  const readSettingsFromDisk = (): Record<string, unknown> | null => {
-    try {
-      const parsed = JSON.parse(reader.readFileSync(options.dataFile, 'utf-8')) as {
-        settings?: unknown
-      }
-      return parsed.settings && typeof parsed.settings === 'object'
-        ? (parsed.settings as Record<string, unknown>)
-        : null
-    } catch {
-      return null
-    }
-  }
 
   return {
     listSites: () => {
@@ -112,16 +102,15 @@ export function createRefreshingSiteMcpStore(
       const { id: _id, ...rebased } = { ...current, ...updates }
       const written = base.updateSite(siteId, rebased)
       // Our own save moves the file's stamp; drop the cache so the next read re-parses.
-      cachedSites = null
-      cachedStamp = ''
+      cached = null
       return written ?? base.upsertSite?.({ ...current, ...updates, id: siteId }) ?? null
     },
     ...(base.upsertSite ? { upsertSite: base.upsertSite } : {}),
     // Same staleness reason as sites: the GUI may have edited the library since this process
     // booted, so read the file rather than the startup snapshot.
-    getSiteStepLibrary: () => readLibraryFromDisk() ?? base.getSiteStepLibrary?.() ?? [],
+    getSiteStepLibrary: () => readSlicesFromDisk()?.library ?? base.getSiteStepLibrary?.() ?? [],
     ...(base.setSiteStepLibrary ? { setSiteStepLibrary: base.setSiteStepLibrary } : {}),
     // Fresh for the same reason: the setting is toggled in the GUI while this server runs.
-    getSettings: () => readSettingsFromDisk() ?? base.getSettings?.() ?? null
+    getSettings: () => readSlicesFromDisk()?.settings ?? base.getSettings?.() ?? null
   }
 }
