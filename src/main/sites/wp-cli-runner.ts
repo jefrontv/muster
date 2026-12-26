@@ -19,6 +19,7 @@ import {
 } from './local-wp-cli-command'
 import { createLocalWpHost } from './localwp-host'
 import { buildLocalWpWpEnv } from './localwp-wp-cli-environment'
+import { redactWpConfigOutput } from './wp-config-secret-redaction'
 import {
   quoteShellArgument,
   SiteRunCancelledError,
@@ -56,7 +57,8 @@ const WP_READ_ALLOWLIST: Record<string, readonly string[]> = {
   db: ['tables', 'size', 'check', 'search', 'prefix'],
   menu: ['list'],
   role: ['list', 'exists'],
-  rewrite: ['list', 'structure'],
+  // Not 'structure': it sets the permalink structure.
+  rewrite: ['list'],
   config: ['list', 'get', 'has', 'path'],
   cli: ['version', 'info', 'alias list', 'alias get', 'param-dump', 'completions'],
   transient: ['list', 'get'],
@@ -102,6 +104,12 @@ export function wpCliArgLooksDangerous(argument: string): string | null {
   return null
 }
 
+/** WP-CLI lets the last flag win, so `--no-dry-run` or `--dry-run=` would turn it off again. */
+function isDryRun(args: readonly string[]): boolean {
+  const flags = args.filter((argument) => /^--(no-)?dry-run(=|$)/.test(argument))
+  return flags.length > 0 && flags.every((flag) => flag === '--dry-run')
+}
+
 export function checkWpCliSafety(
   args: readonly string[],
   allowWrites: boolean
@@ -125,7 +133,12 @@ export function checkWpCliSafety(
     }
   }
 
-  const verb = args[0]
+  // WP-CLI accepts flags anywhere, so args[0] may not be the verb.
+  const words = args.filter((argument) => !argument.startsWith('-'))
+  const [verb = args[0], sub = '', leaf = ''] = words
+  if (verb.startsWith('@')) {
+    return { allowed: false, reason: 'Refusing a WP-CLI alias: it runs against another install.' }
+  }
   if (WP_HARD_BANNED.includes(verb)) {
     return {
       allowed: false,
@@ -135,18 +148,12 @@ export function checkWpCliSafety(
     }
   }
 
-  const subIndex = args.findIndex((argument, index) => index > 0 && !argument.startsWith('-'))
-  const sub = subIndex === -1 ? '' : args[subIndex]
   const allowed = WP_READ_ALLOWLIST[verb] ?? []
-  if (sub && allowed.includes(sub)) {
-    return { allowed: true, reason: 'Read-only allowlist match.' }
-  }
-  const pair = subIndex === -1 ? '' : `${sub} ${args[subIndex + 1] ?? ''}`.trim()
-  if (pair && allowed.includes(pair)) {
+  if (allowed.includes(sub) || allowed.includes(`${sub} ${leaf}`)) {
     return { allowed: true, reason: 'Read-only allowlist match.' }
   }
   // ocsites' one special case: a dry run of search-replace reports without touching a row.
-  if (verb === 'search-replace' && args.includes('--dry-run')) {
+  if (verb === 'search-replace' && isDryRun(args)) {
     return { allowed: true, reason: 'search-replace with --dry-run performs no writes.' }
   }
   if (allowWrites) {
@@ -254,7 +261,8 @@ export async function runLocalWpCli(
     null,
     verdict,
     buildLocalCommandLine(localStack, args),
-    result,
+    // Before finish() clips it: a clipped row can lose the name that marks it secret.
+    { ...result, stdout: redactWpConfigOutput(args, result.stdout) },
     request.maxOutputChars,
     request.tail
   )
@@ -290,7 +298,7 @@ export async function runRemoteWpCli(
     request.environment,
     verdict,
     command,
-    result,
+    { ...result, stdout: redactWpConfigOutput(request.args, result.stdout) },
     request.maxOutputChars,
     request.tail
   )

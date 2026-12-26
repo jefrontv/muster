@@ -11,7 +11,8 @@ import {
   runLocalWpCli,
   runRemoteWpCli,
   WP_CLI_MAX_ARGS,
-  WP_CLI_MAX_OUTPUT_CHARS
+  WP_CLI_MAX_OUTPUT_CHARS,
+  WP_CLI_MIN_OUTPUT_CHARS
 } from './wp-cli-runner'
 
 vi.mock('../lib/stream-command', () => ({ streamCommand: vi.fn() }))
@@ -405,5 +406,63 @@ describe('runLocalWpCli on a DDEV site', () => {
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
+  })
+})
+
+describe('checkWpCliSafety flag tricks', () => {
+  it.each([
+    [['--skip-plugins', 'eval', 'phpinfo']],
+    [['--quiet', '--skip-themes', 'shell']],
+    [['@production', 'plugin', 'list']]
+  ])('refuses %j even with writes allowed', (args) => {
+    expect(checkWpCliSafety(args, true).allowed).toBe(false)
+  })
+
+  it('finds the verb behind leading global flags', () => {
+    expect(checkWpCliSafety(['--skip-plugins', 'plugin', 'list'], false).allowed).toBe(true)
+    expect(checkWpCliSafety(['--skip-plugins', 'plugin', 'delete', 'x'], false).allowed).toBe(false)
+  })
+
+  it('needs the write opt-in to set the permalink structure', () => {
+    expect(checkWpCliSafety(['rewrite', 'structure', '/%postname%/'], false).allowed).toBe(false)
+    expect(checkWpCliSafety(['rewrite', 'structure', '/%postname%/'], true).allowed).toBe(true)
+  })
+
+  it.each([['--no-dry-run'], ['--dry-run='], ['--dry-run=0'], ['--no-dry-run=1']])(
+    'does not count search-replace as a dry run when %s follows',
+    (flag) => {
+      const args = ['search-replace', 'a.com', 'b.local', '--dry-run', flag]
+      expect(checkWpCliSafety(args, false).allowed).toBe(false)
+    }
+  )
+})
+
+describe('wp config output', () => {
+  const list = 'name\tvalue\ttype\nDB_PASSWORD\thunter2\tconstant\nDB_NAME\tacme\tconstant\n'
+
+  it('masks secrets from a local run, before the output is clipped', async () => {
+    streamCommandMock.mockResolvedValue(
+      commandResult({ stdout: `AUTH_KEY\t${'s'.repeat(2_000)}\tconstant` })
+    )
+    const result = await runLocalWpCli({
+      cwd: '/s',
+      args: ['config', 'list'],
+      allowWrites: false,
+      maxOutputChars: WP_CLI_MIN_OUTPUT_CHARS,
+      tail: true
+    })
+    expect(result.stdout).toBe('AUTH_KEY\t***')
+  })
+
+  it('masks secrets from a remote run', async () => {
+    const { session } = createFakeSshSession(() => ({ stdout: list }))
+    const result = await runRemoteWpCli(session, {
+      rootPath: '/srv',
+      environment: 'main',
+      args: ['config', 'list'],
+      allowWrites: false
+    })
+    expect(result.stdout).not.toContain('hunter2')
+    expect(result.stdout).toContain('DB_NAME\tacme')
   })
 })
