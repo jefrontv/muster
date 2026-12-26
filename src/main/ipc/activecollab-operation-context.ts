@@ -19,15 +19,16 @@ import { InvalidRequestError, NotConfiguredError } from './activecollab-argument
 
 export function toFailure(error: unknown): ActiveCollabFailure {
   if (error instanceof ActiveCollabApiError) {
-    // A rejected token means reconnect; status 0 means the request never reached the instance
-    // (offline, DNS, timeout) and is retryable; anything else is the instance misbehaving.
+    // A rejected token means reconnect; status 0 means no answer came back
+    // (offline, DNS, timeout), and only `neverSent` makes a write safe to replay; anything else is the instance misbehaving.
     // Collapsing them would put a reconnect prompt in front of a 503 and blame the instance
     // for a dropped wifi connection.
     return {
       ok: false,
       kind: error.isAuthError ? 'auth' : error.status === 0 ? 'network' : 'api',
       error: error.message,
-      status: error.status
+      status: error.status,
+      ...(error.neverSent ? { neverSent: true as const } : {})
     }
   }
   if (error instanceof NotConfiguredError) {

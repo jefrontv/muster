@@ -65,7 +65,8 @@ export type TaskDraftEdit = {
 export type TaskDraftResult<T> =
   | { ok: true; value: T }
   | { ok: false; reason: 'conflict'; message: string; draft: TaskDraft }
-  | { ok: false; reason: 'gone' | 'unavailable' | 'error'; message: string }
+  /** `maybe-created`: no answer came back, so a retry could make the task twice. */
+  | { ok: false; reason: 'gone' | 'unavailable' | 'maybe-created' | 'error'; message: string }
   | { ok: false; reason: 'create-failed'; failure: ActiveCollabFailure }
 
 export function taskDraftSourceName(source: TaskDraftSource): string {

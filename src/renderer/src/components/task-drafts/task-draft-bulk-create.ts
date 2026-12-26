@@ -112,8 +112,8 @@ export async function createAllTaskDrafts(drafts: readonly TaskDraft[]): Promise
         created += 1
       } else {
         failed.push({ name: draft.name, message: taskDraftFailureMessage(result) })
-        // Offline or signed out: the rest would fail the same way.
-        if (result.reason === 'unavailable') {
+        // Offline, signed out or not answering: the rest would fail the same way.
+        if (result.reason === 'unavailable' || result.reason === 'maybe-created') {
           break
         }
       }

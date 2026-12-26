@@ -37,7 +37,9 @@ export async function releaseTaskEntry(
         status: 'failed',
         failure: { ok: false, reason: 'post-failed', failure: result.failure }
       }
-    default:
+    case 'maybe-created':
+    case 'conflict':
+    case 'error':
       return {
         entry,
         status: 'failed',

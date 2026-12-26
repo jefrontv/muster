@@ -1,5 +1,6 @@
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
 import { ActiveCollabApiError } from './api-error'
+import { acNetworkFault } from './request-never-sent'
 import { acAssertNotBlocked, acNoteRefusal } from './auth-gate'
 import { acIsRecord, acMimeEssence } from './codecs'
 import { acMultipartBody, type AcMultipartPart } from './multipart'
@@ -266,7 +267,7 @@ async function acFetchOnce(
       throw error
     }
     const message = error instanceof Error ? error.message : String(error)
-    throw new ActiveCollabApiError(redactAcToken(message, token), 0, false)
+    throw acNetworkFault(redactAcToken(message, token), error)
   }
 }
 

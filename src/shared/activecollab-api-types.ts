@@ -35,8 +35,8 @@ export type ActiveCollabFailureKind =
   | 'auth'
   | 'invalid-request'
   | 'api'
-  /** The request never reached the instance — offline, DNS, or a timed-out socket. Retryable by
-   *  definition, and must not be dressed as an instance fault ("reconnecting will not fix"). */
+  /** No answer came back — offline, DNS, or a timed-out socket. A read can be retried; a write only
+   *  when `neverSent` is set. Not an instance fault ("reconnecting will not fix"). */
   | 'network'
   | 'unknown'
 
@@ -52,6 +52,8 @@ export type ActiveCollabFailure = {
   kind: ActiveCollabFailureKind
   error: string
   status: number | null
+  /** The connection was never made, so the instance cannot have acted on the request. */
+  neverSent?: true
 }
 
 export type ActiveCollabResult<T> = { ok: true; value: T } | ActiveCollabFailure
