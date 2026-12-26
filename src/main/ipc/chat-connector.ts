@@ -146,5 +146,6 @@ export function registerChatConnectorHandlers(): void {
   setChatConnectorConfirmSender((request) =>
     broadcastToAllWindows(CHAT_CONNECTOR_CONFIRM_REQUEST_CHANNEL, request)
   )
-  app.on('before-quit', () => stopChatConnectorServer())
+  // Why: before-quit can still be cancelled, and running chats would lose their tokens.
+  app.on('will-quit', () => stopChatConnectorServer())
 }

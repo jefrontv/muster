@@ -2698,8 +2698,6 @@ app.whenReady().then(async () => {
 })
 
 app.on('before-quit', () => {
-  // Drops the discovery file so a later MCP process cannot post to a dead port.
-  void siteWriteBridgeServer.stop().catch(() => {})
   if (isQuittingForUpdate()) {
     recordUpdaterLifecycle('before_quit_allowed', undefined, {
       message: 'before-quit allowed for update install'
@@ -2731,6 +2729,8 @@ app.on('will-quit', (e) => {
   }
   // Why: before-quit can still be aborted by renderer beforeunload; only remove the Windows tray icon on the committed quit path.
   destroySystemTray()
+  // Drops the discovery file so a later MCP process cannot post to a dead port.
+  void siteWriteBridgeServer.stop().catch(() => {})
   automations?.stop()
   setUnreadDockBadgeCount(0)
   agentHookServer.stop()
