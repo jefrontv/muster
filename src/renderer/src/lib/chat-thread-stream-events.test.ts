@@ -162,6 +162,16 @@ describe('installChatThreadStreamEvents', () => {
     stop()
   })
 
+  it('drops the session without an ended notice when main stops an idle chat', () => {
+    const stop = installChatThreadStreamEvents()
+
+    listener?.({ kind: 'exit', threadId: 't1', code: null, reason: 'idle' })
+    expect(storeState.setChatThreadSessionEnd).not.toHaveBeenCalled()
+    // With no session recorded, the next send launches a process that resumes the chat.
+    expect(storeState.setChatThreadSession).toHaveBeenCalledWith('t1', null)
+    stop()
+  })
+
   it('warns about attachments main dropped from a send', () => {
     const stop = installChatThreadStreamEvents()
 

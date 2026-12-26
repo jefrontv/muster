@@ -168,8 +168,7 @@ export function registerChatThreadStreamHandlers(
             ...(mcp ? { mcp } : {}),
             claudeAuth,
             onClaudeQuota,
-            // Off until the new thread view resumes parked chats; the old view shows them as ended.
-            idleReap: false,
+            idleReap: true,
             engine: { engine: chatEngine(), initialize: {} }
           }
         )

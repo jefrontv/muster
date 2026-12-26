@@ -234,18 +234,21 @@ export function installChatThreadStreamEvents(): () => void {
         break
       }
       case 'exit': {
-        // Only unexpected deaths arrive here (intentional stops are silent);
-        // the thread keeps its history and shows a one-line notice with Resume.
+        // Unexpected deaths and idle stops arrive here (other intentional stops are
+        // silent). After a death the thread keeps its history and shows a one-line notice with Resume.
         const session = store.chatThreadSessions[event.threadId]
         if (session) {
           store.clearAgentLaunchConfig(session.paneKey)
           // The pane outlives the process now, so a mid-turn death must not leave it "Working".
           store.settleAgentStatusWorking(session.paneKey, Date.now())
         }
-        store.setChatThreadSessionEnd(event.threadId, {
-          failed: false,
-          message: event.error ?? null
-        })
+        // An idle stop is not an ending: the next send resumes the chat, so nothing is shown.
+        if (event.reason !== 'idle') {
+          store.setChatThreadSessionEnd(event.threadId, {
+            failed: false,
+            message: event.error ?? null
+          })
+        }
         cancelSealClear(event.threadId)
         store.clearChatThreadStreamingText(event.threadId)
         store.clearChatThreadPermissionRequests(event.threadId)
