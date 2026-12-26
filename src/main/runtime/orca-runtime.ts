@@ -25366,6 +25366,10 @@ export class OrcaRuntimeService {
   }
 
   private pruneLineageForMissingRepoWorktrees(repo: Repo, gitWorktrees: GitWorktreeInfo[]): void {
+    // Why: git always lists the main worktree, so an empty list is a failed scan.
+    if (gitWorktrees.length === 0) {
+      return
+    }
     const store = this.store
     if (
       !store ||

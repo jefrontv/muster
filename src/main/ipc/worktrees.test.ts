@@ -5092,6 +5092,23 @@ describe('registerWorktreeHandlers', () => {
     expect(provider.addWorktree).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps lineage when a local scan fails and reads as an empty list', async () => {
+    listWorktreesMock.mockResolvedValue([])
+    store.getAllWorktreeLineage.mockReturnValue({
+      'repo-1::/workspace/child': {
+        parentWorktreeId: 'repo-1::/workspace/parent',
+        parentWorktreeInstanceId: 'parent-instance'
+      }
+    })
+    store.getWorktreeMeta.mockReturnValue({ instanceId: 'parent-instance' })
+
+    await handlers['worktrees:list'](null, { repoId: 'repo-1' })
+
+    expect(listWorktreesMock).toHaveBeenCalled()
+    expect(store.removeWorktreeLineage).not.toHaveBeenCalled()
+    expect(store.setWorktreeMeta).not.toHaveBeenCalled()
+  })
+
   it('prunes stale child lineage after a successful SSH worktree scan proves the child is missing', async () => {
     const repo = {
       id: 'repo-ssh',

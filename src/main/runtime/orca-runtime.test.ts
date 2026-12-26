@@ -31736,7 +31736,10 @@ describe('OrcaRuntimeService', () => {
     )
   })
 
-  it('does not prune lineage when a runtime local worktree scan fails', async () => {
+  it.each([
+    ['throws', () => Promise.reject(new Error('git unavailable'))],
+    ['reads as an empty list', () => Promise.resolve([])]
+  ])('does not prune lineage when a runtime local worktree scan %s', async (_case, scan) => {
     const parentPath = '/tmp/worktree-parent'
     const childPath = '/tmp/worktree-child'
     const parentId = `${TEST_REPO_ID}::${parentPath}`
@@ -31770,7 +31773,7 @@ describe('OrcaRuntimeService', () => {
       getAllWorktreeLineage: () => lineageById,
       removeWorktreeLineage
     }
-    vi.mocked(listWorktrees).mockRejectedValueOnce(new Error('git unavailable'))
+    vi.mocked(listWorktrees).mockImplementationOnce(scan)
     const runtime = new OrcaRuntimeService(runtimeStore as never)
 
     await expect(runtime.showManagedWorktree(`id:${childId}`)).rejects.toThrow('selector_not_found')
