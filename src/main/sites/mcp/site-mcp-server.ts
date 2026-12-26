@@ -36,6 +36,12 @@ export const SITE_MCP_DEFAULT_PROTOCOL_VERSION = '2024-11-05'
 /** Versions whose tools surface is identical to ours; anything else negotiates down to the default. */
 const KNOWN_PROTOCOL_VERSIONS: readonly string[] = ['2024-11-05', '2025-03-26', '2025-06-18']
 
+const SERVER_INSTRUCTIONS =
+  'WordPress site import/deploy for the checkout you are working in. Omit `site` to target the current directory. Call preview_run before run_import_functions or run_deploy_functions; a deploy off a branch that matches no environment is refused unless you pass env= or confirm=true. Passwords are never returned and cannot be set here. A result with locked: true means SSH to that environment is locked after a failed login: stop, never retry it or fall back to raw ssh/scp/rsync, and ask the user to fix or unlock it in Muster. Waiting on the user (collect_plan_review, collect_setup_approval, wait_for_site_setup): each call holds about 25s and answers pending while they work. Pending is normal and can last many minutes, so call again straight away and never sleep, end your turn or ask in chat instead.'
+
+const HIDDEN_TOOLS_INSTRUCTION =
+  ' Not every tool is listed: call show_tools for WordPress and ACF fields, custom steps, environments, project setup, HTTP requests, Lighthouse, page databases and diagrams.'
+
 export type SiteMcpServerOptions = {
   context: SiteMcpContext
   /** Receives one complete frame, newline included. */
@@ -99,10 +105,12 @@ async function handleRequest(
       rememberSiteMcpClient(params.clientInfo)
       return successResponse(id, {
         protocolVersion: negotiated,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: true } },
         serverInfo: { name: SITE_MCP_SERVER_NAME, version },
         instructions:
-          'WordPress site import/deploy for the checkout you are working in. Omit `site` to target the current directory. Call preview_run before run_import_functions or run_deploy_functions; a deploy off a branch that matches no environment is refused unless you pass env= or confirm=true. Passwords are never returned and cannot be set here. A result with locked: true means SSH to that environment is locked after a failed login: stop, never retry it or fall back to raw ssh/scp/rsync, and ask the user to fix or unlock it in Muster. Waiting on the user (collect_plan_review, collect_setup_approval, wait_for_site_setup): each call holds about 25s and answers pending while they work. Pending is normal and can last many minutes, so call again straight away and never sleep, end your turn or ask in chat instead.'
+          context.allToolsListed?.() === false
+            ? `${SERVER_INSTRUCTIONS}${HIDDEN_TOOLS_INSTRUCTION}`
+            : SERVER_INSTRUCTIONS
       })
     }
     case 'ping':
@@ -168,6 +176,14 @@ export function createSiteMcpServer(options: SiteMcpServerOptions): SiteMcpServe
     options.write(encodeJsonRpcFrame(notification as never))
   }
 
+  // Opened groups last as long as this connection, which serves one agent.
+  const context: SiteMcpContext = {
+    ...options.context,
+    shownToolGroups: new Set(),
+    announceToolsChanged: () =>
+      notify({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })
+  }
+
   // One frame's failure must never poison the queue: a rejected link would skip every `.then`
   // after it and the server would go silent while the client waits forever.
   const enqueue = (work: () => Promise<void> | void): void => {
@@ -179,7 +195,7 @@ export function createSiteMcpServer(options: SiteMcpServerOptions): SiteMcpServe
   // call behind it. Those tools run off-chain; ordering still holds for everything else.
   const runFrame = async (request: JsonRpcRequest): Promise<void> => {
     try {
-      respond(await handleRequest(options.context, request, version, notify))
+      respond(await handleRequest(context, request, version, notify))
     } catch (error) {
       // Belt and braces: dispatchSiteMcpTool already converts tool failures into isError
       // results, so reaching this means a protocol-level bug. Answer it rather than die.

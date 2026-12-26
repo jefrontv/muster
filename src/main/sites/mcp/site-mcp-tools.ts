@@ -14,6 +14,12 @@ import { formatSiteMcpToolResult, type SiteMcpToolResult } from './site-mcp-resp
 import { SITE_MCP_APPROVAL_TOOLS } from './site-mcp-approval-tools'
 import { SITE_MCP_CONFIG_TOOLS } from './site-mcp-config-tools'
 import type { SiteMcpContext, SiteMcpJsonSchema, SiteMcpTool } from './site-mcp-context'
+import {
+  isSiteMcpToolAllowed,
+  readSiteMcpToolGates,
+  type SiteMcpToolGateSource
+} from './site-mcp-tool-gates'
+import { SHOW_TOOLS_NAME, SITE_MCP_SHOW_TOOLS, siteMcpToolGroupOf } from './site-mcp-tool-groups'
 import { SITE_MCP_CUSTOM_STEP_TOOLS } from './site-mcp-custom-step-tools'
 import { SITE_MCP_STEP_LIBRARY_TOOLS } from './site-mcp-step-library-tools'
 import { SITE_MCP_DISCOVERY_TOOLS } from './site-mcp-discovery-tools'
@@ -65,7 +71,8 @@ export const SITE_MCP_TOOLS: readonly SiteMcpTool[] = [
   ...SITE_MCP_SITE_WRITE_TOOLS,
   ...SITE_MCP_SITE_SETUP_TOOLS,
   ...SITE_MCP_LOCAL_SETUP_TOOLS,
-  ...SITE_MCP_APPROVAL_TOOLS
+  ...SITE_MCP_APPROVAL_TOOLS,
+  ...SITE_MCP_SHOW_TOOLS
 ]
 
 export type SiteMcpToolDescriptor = {
@@ -74,23 +81,30 @@ export type SiteMcpToolDescriptor = {
   inputSchema: SiteMcpJsonSchema
 }
 
-type ToolGates = Pick<SiteMcpContext, 'siteSetupEnabled' | 'projectPagesAccess'>
-
-/** Hidden rather than refused when the setting is off, so a model does not try other spellings. */
-function isToolAvailable(tool: SiteMcpTool, context?: ToolGates): boolean {
-  if (!context) {
-    return true
-  }
-  if (tool.requiresSiteSetup && !context.siteSetupEnabled()) {
-    return false
-  }
-  const pages = context.projectPagesAccess?.() ?? 'off'
-  return !tool.pagesAccess || pages === 'write' || pages === tool.pagesAccess
+/**
+ * What this agent sees. A tool its settings switch off is hidden rather than refused, so a model
+ * does not try other spellings; a tool in an unopened group is hidden to save context.
+ */
+function listedTools(context: SiteMcpToolGateSource): SiteMcpTool[] {
+  const gates = readSiteMcpToolGates(context)
+  const listAll = context.allToolsListed?.()
+  return SITE_MCP_TOOLS.filter((tool) => {
+    if (!isSiteMcpToolAllowed(tool, gates)) {
+      return false
+    }
+    if (listAll !== false) {
+      return listAll === undefined || tool.name !== SHOW_TOOLS_NAME
+    }
+    const group = siteMcpToolGroupOf(tool.name)
+    return group === null || context.shownToolGroups?.has(group) === true
+  })
 }
 
 /** The `tools/list` payload: descriptors only, never the handlers. No context lists every tool. */
-export function listSiteMcpToolDescriptors(context?: ToolGates): SiteMcpToolDescriptor[] {
-  return SITE_MCP_TOOLS.filter((tool) => isToolAvailable(tool, context)).map((tool) => ({
+export function listSiteMcpToolDescriptors(
+  context?: SiteMcpToolGateSource
+): SiteMcpToolDescriptor[] {
+  return (context ? listedTools(context) : SITE_MCP_TOOLS).map((tool) => ({
     name: tool.name,
     description: tool.description,
     inputSchema: tool.inputSchema
@@ -125,7 +139,8 @@ export async function dispatchSiteMcpTool(
   tool: SiteMcpTool,
   args: Record<string, unknown>
 ): Promise<SiteMcpToolResult> {
-  if (!isToolAvailable(tool, context)) {
+  const gated = tool.requiresSiteSetup || tool.pagesAccess
+  if (gated && !isSiteMcpToolAllowed(tool, readSiteMcpToolGates(context))) {
     return formatSiteMcpToolResult(
       tool.name,
       {

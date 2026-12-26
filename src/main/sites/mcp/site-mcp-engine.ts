@@ -28,6 +28,7 @@ import {
   type SiteWriteBridgeBody
 } from './site-mcp-store-bridge'
 import {
+  areAllSiteToolsListed,
   isSiteSetupExposedToAgents,
   projectPagesAgentAccess
 } from '../../../shared/agent-capabilities'
@@ -177,6 +178,7 @@ export function createSiteMcpContext(options: SiteMcpEngineOptions): SiteMcpCont
         waitMs: args.waitMs
       }),
     siteSetupEnabled: () => isSiteSetupExposedToAgents(store.getSettings?.()),
+    allToolsListed: () => areAllSiteToolsListed(store.getSettings?.()),
     projectPagesAccess: () => projectPagesAgentAccess(store.getSettings?.()),
     projectPagesTool: async (op, args) => {
       const answer = (await postToGuiBridge({

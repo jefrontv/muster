@@ -39,7 +39,10 @@ export type SiteMcpStore = {
   /** Read fresh, so a toggle in the GUI reaches a server that is already running. */
   getSettings?: () => Pick<
     GlobalSettings,
-    'agentCapabilitySiteSetup' | 'experimentalProjectPages' | 'agentCapabilityProjectPages'
+    | 'agentCapabilitySiteSetup'
+    | 'agentCapabilityAllSiteTools'
+    | 'experimentalProjectPages'
+    | 'agentCapabilityProjectPages'
   > | null
 }
 
@@ -80,6 +83,12 @@ export type SiteMcpContext = {
   collectPlanReview: SiteMcpCollectPlanReview
   /** The opt-in "Let agents create and set up projects" setting. Off hides every write tool. */
   siteSetupEnabled: () => boolean
+  /** The "Show agents every site tool" setting. False lists the everyday tools plus show_tools. */
+  allToolsListed?: () => boolean
+  /** Tool groups this session opened with show_tools. */
+  shownToolGroups?: Set<string>
+  /** Tells the client to read tools/list again. */
+  announceToolsChanged?: () => void
   /** Stages an approval card in the GUI. A decision is set when the site is already approved. */
   requestSetupApproval: (
     input: SiteSetupApprovalInput

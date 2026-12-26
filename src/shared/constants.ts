@@ -357,6 +357,7 @@ export function getDefaultSettings(homedir: string): GlobalSettings {
     // match what agents already get. Turning it off is the deliberate hardening step.
     agentCapabilitySitesMcp: true,
     agentCapabilitySiteSetup: false,
+    agentCapabilityAllSiteTools: false,
     // Why empty: a missing key reads as enabled, so opting out is the only thing ever recorded.
     agentCapabilityBundledSkills: {},
     tabAutoGenerateTitle: false,

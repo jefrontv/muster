@@ -22,6 +22,13 @@ export function isSiteSetupExposedToAgents(
   return settings?.agentCapabilitySiteSetup === true
 }
 
+/** Absent = the everyday tools, with the rest one show_tools call away. Every listed tool costs context. */
+export function areAllSiteToolsListed(
+  settings: Pick<GlobalSettings, 'agentCapabilityAllSiteTools'> | null | undefined
+): boolean {
+  return settings?.agentCapabilityAllSiteTools === true
+}
+
 export type ProjectPagesAgentAccess = 'off' | 'read' | 'write'
 
 /** Off while Pages is experimental and off; otherwise write unless the user narrowed it. */

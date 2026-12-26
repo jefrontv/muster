@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   createEmptySiteEnvironment,
   resolveSiteEnvironment,
@@ -151,7 +151,7 @@ describe('initialize', () => {
       id: 1,
       result: {
         protocolVersion: '2024-11-05',
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: true } },
         serverInfo: { name: SITE_MCP_SERVER_NAME, version: '1.2.3' }
       }
     })
@@ -170,6 +170,78 @@ describe('initialize', () => {
     const harness = createHarness()
     const frames = await harness.send({ jsonrpc: '2.0', method: 'notifications/initialized' })
     expect(frames).toEqual([])
+  })
+})
+
+describe('the everyday tool list', () => {
+  const listedNames = async (harness: ReturnType<typeof createHarness>): Promise<string[]> => {
+    const frames = await harness.send(request(9, 'tools/list'))
+    const result = frames.at(-1)?.result as { tools: { name: string }[] }
+    return result.tools.map((tool) => tool.name)
+  }
+  const small = { allToolsListed: () => false, projectPagesAccess: () => 'write' as const }
+
+  it('hides the extra groups and offers show_tools', async () => {
+    const names = await listedNames(createHarness(small))
+    expect(names).toContain('show_tools')
+    expect(names).toContain('run_deploy_functions')
+    expect(names).toContain('annotate_plan')
+    expect(names).not.toContain('get_wp_fields')
+    expect(names).not.toContain('open_request')
+    expect(names).not.toContain('edit_diagram')
+  })
+
+  it('costs less than half of the full list', async () => {
+    const size = async (overrides: Partial<SiteMcpContext>): Promise<number> => {
+      const [frame] = await createHarness(overrides).send(request(9, 'tools/list'))
+      return JSON.stringify(frame).length
+    }
+    const base = { projectPagesAccess: () => 'off' as const, siteSetupEnabled: () => false }
+    const full = await size({ ...base, allToolsListed: () => true })
+    expect(await size({ ...base, allToolsListed: () => false })).toBeLessThan(full / 2)
+  })
+
+  it('lists a group after show_tools and tells the client to look again', async () => {
+    const harness = createHarness(small)
+    const frames = await harness.send(
+      request(3, 'tools/call', { name: 'show_tools', arguments: { groups: ['requests'] } })
+    )
+    expect(frames.map((frame) => frame.method)).toContain('notifications/tools/list_changed')
+    const names = await listedNames(harness)
+    expect(names).toContain('open_request')
+    expect(names).not.toContain('get_wp_fields')
+  })
+
+  it("keeps one connection's opened groups out of the next", async () => {
+    const first = createHarness(small)
+    await first.send(
+      request(3, 'tools/call', { name: 'show_tools', arguments: { groups: ['requests'] } })
+    )
+    expect(await listedNames(createHarness(small))).not.toContain('open_request')
+  })
+
+  it('never lists a tool its setting switched off, even in an opened group', async () => {
+    const harness = createHarness({ ...small, siteSetupEnabled: () => false })
+    await harness.send(
+      request(3, 'tools/call', { name: 'show_tools', arguments: { groups: ['project_setup'] } })
+    )
+    const names = await listedNames(harness)
+    expect(names).toContain('list_projects')
+    expect(names).not.toContain('create_project')
+  })
+
+  it('lists everything but show_tools when the user asks for every tool', async () => {
+    const names = await listedNames(createHarness({ ...small, allToolsListed: () => true }))
+    expect(names).toContain('get_wp_fields')
+    expect(names).not.toContain('show_tools')
+  })
+
+  it('reads each setting once per list, not once per tool', async () => {
+    const siteSetupEnabled = vi.fn(() => true)
+    const projectPagesAccess = vi.fn(() => 'write' as const)
+    await createHarness({ siteSetupEnabled, projectPagesAccess }).send(request(4, 'tools/list'))
+    expect(siteSetupEnabled).toHaveBeenCalledTimes(1)
+    expect(projectPagesAccess).toHaveBeenCalledTimes(1)
   })
 })
 

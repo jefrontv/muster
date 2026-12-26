@@ -7,6 +7,7 @@ import type React from 'react'
 import { AlertTriangle } from 'lucide-react'
 import type { GlobalSettings } from '../../../../shared/types'
 import {
+  areAllSiteToolsListed,
   isSiteSetupExposedToAgents,
   isSitesMcpExposedToAgents
 } from '../../../../shared/agent-capabilities'
@@ -36,7 +37,8 @@ export function AgentCapabilitiesPane({
     sitesMcpInstallEntry,
     alwaysAllowEntry,
     planReviewTabEntry,
-    planReviewPagesEntry
+    planReviewPagesEntry,
+    allSiteToolsEntry
   ] = entries
   const planReviewInTab = settings.planReviewInProjectTab !== false
   const planReviewsToPages = settings.planReviewsToPages === true
@@ -44,6 +46,7 @@ export function AgentCapabilitiesPane({
 
   const sitesMcpEnabled = isSitesMcpExposedToAgents(settings)
   const siteSetupEnabled = isSiteSetupExposedToAgents(settings)
+  const allSiteTools = areAllSiteToolsListed(settings)
 
   return (
     <div className="space-y-6">
@@ -74,6 +77,15 @@ export function AgentCapabilitiesPane({
             description={sitesMcpEntry.description}
             checked={sitesMcpEnabled}
             onChange={() => updateSettings({ agentCapabilitySitesMcp: !sitesMcpEnabled })}
+          />
+        </SearchableSetting>
+        <SearchableSetting {...allSiteToolsEntry}>
+          <SettingsSwitchRow
+            label={allSiteToolsEntry.title}
+            description={allSiteToolsEntry.description}
+            checked={sitesMcpEnabled && allSiteTools}
+            disabled={!sitesMcpEnabled}
+            onChange={() => updateSettings({ agentCapabilityAllSiteTools: !allSiteTools })}
           />
         </SearchableSetting>
         <SearchableSetting {...siteSetupEntry}>

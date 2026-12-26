@@ -207,6 +207,27 @@ export const getAgentCapabilitiesPaneSearchEntries = createLocalizedCatalog(
           'pages'
         )
       ]
+    },
+    {
+      title: translate(
+        'auto.components.settings.agentCapabilities.search.allSiteToolsTitle',
+        'Show agents every site tool'
+      ),
+      description: translate(
+        'auto.components.settings.agentCapabilities.search.allSiteToolsDescription',
+        'Off, agents start with the everyday tools and open the rest when needed, which saves context. Turn on if your agent cannot find a tool. Applies to new sessions.'
+      ),
+      keywords: [
+        ...sharedKeywords(),
+        ...translateSearchKeyword('auto.components.settings.agentCapabilities.search.mcp', 'mcp', {
+          englishOnly: true
+        }),
+        ...translateSearchKeyword(
+          'auto.components.settings.agentCapabilities.search.musterSites',
+          'muster-sites',
+          { englishOnly: true }
+        )
+      ]
     }
     // Bundled-skills entry removed with its Settings section: a search hit that navigates to a
     // section that no longer renders is worse than no hit.

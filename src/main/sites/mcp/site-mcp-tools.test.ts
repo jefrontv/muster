@@ -188,7 +188,8 @@ const TOOL_ARGUMENTS: Record<string, Record<string, unknown>> = {
   import_http_file: { path: 'api.http' },
   get_lighthouse_audit: { run_id: 'run-1', audit_id: 'render-blocking-resources' },
   add_lighthouse_note: { run_id: 'run-1', target: 'run', markdown: 'x' },
-  set_lighthouse_summary: { run_id: 'run-1', markdown: 'x' }
+  set_lighthouse_summary: { run_id: 'run-1', markdown: 'x' },
+  show_tools: { groups: ['requests'] }
 }
 
 describe('site MCP tool table', () => {
@@ -215,7 +216,8 @@ describe('site MCP tool table', () => {
 
   it('keeps the full tools/list schema payload within a tight byte budget', () => {
     const pages = new Set(SITE_MCP_PAGES_TOOLS.map((tool) => tool.name))
-    const all = listSiteMcpToolDescriptors()
+    // show_tools only appears in the short list, which is far below this.
+    const all = listSiteMcpToolDescriptors().filter((tool) => tool.name !== 'show_tools')
     const bytes = (tools: typeof all): number => Buffer.byteLength(JSON.stringify(tools), 'utf8')
     // Pages tools only appear once the user turns Pages on, so they get their own budget.
     // The four task draft tools take about 2.3 KB of this, the two discard tools about 0.7 KB, the eleven Requests and Lighthouse tools about 5 KB.
