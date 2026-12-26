@@ -60,7 +60,6 @@ function snapshotFromState(
 ): AgentHibernationPlannerSnapshot {
   return {
     settings: state.settings,
-    activeWorktreeId: state.activeWorktreeId,
     foregroundTerminalTabIds: getForegroundTerminalTabIds(),
     tabsByWorktree: state.tabsByWorktree,
     terminalLayoutsByTabId: state.terminalLayoutsByTabId,

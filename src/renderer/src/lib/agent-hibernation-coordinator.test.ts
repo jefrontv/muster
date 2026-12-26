@@ -281,10 +281,21 @@ describe('agent sleep coordinator', () => {
     startAgentHibernationCoordinator({ intervalMs: 1000, now: () => NOW })
 
     await vi.advanceTimersByTimeAsync(1000)
-    useAppStore.setState({ activeWorktreeId: 'wt-bg' })
+    setForegroundTerminalTabIds(['tab-1'])
     await vi.advanceTimersByTimeAsync(1000)
 
     expect(shutdown).not.toHaveBeenCalled()
+  })
+
+  it('hibernates a hidden tab of the worktree the user has open', async () => {
+    vi.useFakeTimers()
+    const shutdown = installEligibleState(vi.fn().mockResolvedValue(undefined))
+    useAppStore.setState({ activeWorktreeId: 'wt-bg' })
+    startAgentHibernationCoordinator({ intervalMs: 1000, now: () => NOW })
+
+    await vi.advanceTimersByTimeAsync(3000)
+
+    expect(shutdown).toHaveBeenCalled()
   })
 
   it('does not hibernate a foreground terminal tab that is not in the active worktree', async () => {
@@ -539,7 +550,7 @@ describe('agent sleep coordinator', () => {
 
     await vi.advanceTimersByTimeAsync(1000)
     await vi.advanceTimersByTimeAsync(1000)
-    useAppStore.setState({ activeWorktreeId: 'wt-bg' })
+    setForegroundTerminalTabIds(['tab-1'])
     delayed.resolve(runtimeListResult(['pty-1']))
     await Promise.resolve()
 
